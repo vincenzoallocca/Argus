@@ -13,7 +13,7 @@ use super::*;
 use crate::frontend::plain::{PlainStyled, Prepainted};
 use gpui_kit::gpui::Refineable as _;
 
-const SHAPE_GEN_LIMIT: usize = 512;
+const SHAPE_GEN_LIMIT: usize = 256;
 
 fn hsla_bits(color: Option<Hsla>) -> Option<[u32; 4]> {
     color.map(|c| [c.h.to_bits(), c.s.to_bits(), c.l.to_bits(), c.a.to_bits()])

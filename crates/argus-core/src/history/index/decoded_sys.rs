@@ -4,7 +4,7 @@
 use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-const MAX_DECODED_SYS_CACHE_BYTES: usize = 6 * 1024 * 1024;
+const MAX_DECODED_SYS_CACHE_BYTES: usize = 2 * 1024 * 1024;
 /// What the decoded values kept by every index take now. Index cache
 /// eviction counts it against `INDEX_CACHE_BYTES`.
 pub(super) static CACHED_DECODED_SYS_BYTES: AtomicUsize = AtomicUsize::new(0);
@@ -46,7 +46,7 @@ impl<T> Drop for CachedDecodedSys<T> {
 
 /// Channels a decoded chunk keeps at most (`V5DecodedSysChunk`): about
 /// 23 KiB per 15-minute chunk. Queries asking for more read the chunk again.
-pub(in crate::history) const MAX_CACHED_SYS_COLUMNS: usize = 16;
+pub(in crate::history) const MAX_CACHED_SYS_COLUMNS: usize = 8;
 
 /// The system values of a settled chunk's frames, for the channels series
 /// queries asked for: decoding a chunk yields every channel, but a query

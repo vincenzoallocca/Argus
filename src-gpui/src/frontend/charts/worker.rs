@@ -18,14 +18,14 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// than it saves.
 const THREAD_PIXELS: usize = 1 << 17;
 /// At most this many threads per raster, leaving cores to the rest of the app.
-const MAX_THREADS: usize = 8;
+const MAX_THREADS: usize = 2;
 /// Bands per thread, taken in turn down the texture: an area fills the lower
 /// rows far more than the upper ones, and one band per thread left the lowest
 /// to do most of the work.
 const BANDS_PER_THREAD: usize = 2;
 // Keep tiny-skia's clip boundaries identical in both formats. Changing those
 // boundaries changes the subdivision and antialiasing of sloped curves.
-const COVERAGE_SCRATCH_BYTES: usize = 12 << 20;
+const COVERAGE_SCRATCH_BYTES: usize = 4 << 20;
 
 pub(super) fn band_layout(
     width: u32,

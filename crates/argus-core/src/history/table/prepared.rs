@@ -34,7 +34,7 @@ impl PreparedDayTable {
 }
 
 /// The byte budget shared by the days of one query.
-pub(super) const MAX_PREPARED_TABLE_BYTES: usize = 24 << 20;
+pub(super) const MAX_PREPARED_TABLE_BYTES: usize = 8 << 20;
 
 /// What a prepared day folds in: a summary, or one frame's metrics of an
 /// instance (`Totals::observation`) at `ts` for `span` ms.

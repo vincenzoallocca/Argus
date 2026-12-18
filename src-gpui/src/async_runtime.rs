@@ -2,6 +2,8 @@
 use std::{future::Future, sync::LazyLock};
 static RUNTIME: LazyLock<tokio::runtime::Runtime> = LazyLock::new(|| {
     tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(1)
+        .thread_stack_size(512 * 1024)
         .enable_all()
         .thread_name("argus-worker")
         .on_thread_start(argus_core::privilege::lower_current_thread_priority)

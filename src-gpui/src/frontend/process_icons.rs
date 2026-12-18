@@ -12,14 +12,14 @@ use std::{
 
 /// Maximum decoded `Image` / GPU atlas entries retained while the main window
 /// is visible (~3–4 full viewports of unique icons during rapid scrolling).
-const MAX_DECODED_VISIBLE: usize = 128;
+const MAX_DECODED_VISIBLE: usize = 64;
 
 /// Decoded `Image` assets kept in CPU RAM immediately upon hiding or
 /// minimizing, while their GPU/WARP `DirectXAtlas` tiles are dropped at once
 /// so `Polychrome` texture pages can be reclaimed by `IDXGIDevice3::Trim()`.
 /// Restoring the window re-uploads those visible icons on frame 1 without
 /// waiting for async PNG decoding.
-const MAX_DECODED_HIDDEN: usize = 24;
+const MAX_DECODED_HIDDEN: usize = 8;
 
 struct Entry {
     // Pin the core's PNG while a paused or hidden snapshot can still show it.

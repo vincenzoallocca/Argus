@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 pub(super) const FAST: Duration = Duration::from_millis(167);
 pub(super) const SLOW: Duration = Duration::from_millis(250);
 /// How many answers for other windows are kept (`HistoryState::stash`).
-const STASHED: usize = 4;
+const STASHED: usize = 1;
 /// The narrowest a lane can be dragged, header included.
 pub(super) const MIN_LANE: f32 = 76.;
 /// The lanes as a list arranged by dragging (`reorder`), each by its id.
@@ -699,6 +699,9 @@ impl HistoryState {
     /// Drops transient render caches and hover/glide scratch when leaving the history page.
     pub(in crate::frontend) fn release_detached(&mut self) {
         self.table_cache = None;
+        self.previous = None;
+        self.stash.clear();
+        self.stash.shrink_to_fit();
         self.gliding = None;
         self.glides.clear();
         self.glides.shrink_to_fit();

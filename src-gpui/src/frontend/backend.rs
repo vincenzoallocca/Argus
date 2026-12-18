@@ -919,9 +919,11 @@ impl Desktop {
         for (state, _) in self.table_chrome.tables.values() {
             state.update(cx, |state, _| state.delegate_mut().release_caches());
         }
-        // Drop transient history render/table caches while hidden.
+        // Drop transient history render/table caches and unused tab lists while hidden.
         self.perf.history.release_detached();
         self.perf.history_parked.release_detached();
+        self.net_lists.startup = None;
+        self.net_lists.connections = None;
         // The text of pages left earlier, shaped again when they are shown.
         window.text_system().release_parked_layouts();
         // The pointer reaching the tray icon makes it again before a click.
@@ -957,19 +959,16 @@ impl Desktop {
             return;
         }
         self.prefetched = true;
-        for (command, cache) in [
-            (AppCommand::ListServices, Answer::Services),
-            (AppCommand::ListStartup, Answer::Startup),
-            (AppCommand::ListConnections, Answer::Connections),
-        ] {
-            let read = match cache {
-                Answer::Services => self.net_lists.services.is_some(),
-                Answer::Startup => self.net_lists.startup.is_some(),
-                _ => self.net_lists.connections.is_some(),
-            };
-            if !read {
-                self.request(command, Some(cache), RequestMeta::default(), window, cx);
-            }
+        // Only prefetch Services (also used by the Processes page); Startup and
+        // Connections are loaded on demand when opened to save RAM.
+        if self.net_lists.services.is_none() {
+            self.request(
+                AppCommand::ListServices,
+                Some(Answer::Services),
+                RequestMeta::default(),
+                window,
+                cx,
+            );
         }
     }
     pub(in crate::frontend) fn poll_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {

@@ -4,8 +4,8 @@ use super::*;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub(super) const MAX_DIMENSION: u32 = 16_384;
-pub(super) const MAX_BUILD_BYTES: usize = 128 << 20;
-pub(super) const MAX_IN_FLIGHT_BYTES: usize = 192 << 20;
+pub(super) const MAX_BUILD_BYTES: usize = 48 << 20;
+pub(super) const MAX_IN_FLIGHT_BYTES: usize = 64 << 20;
 
 #[derive(Default)]
 pub(super) struct RasterBudget {
