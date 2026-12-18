@@ -96,7 +96,16 @@ GPUI 提供应用的 Windows manifest，声明普通权限、PerMonitorV2 DPI �
 
 ## quick 构建
 
-`node scripts/build.mjs --quick` 以 `quick` 配置构建 `target/quick/argus.exe`，同样先构建并嵌入辅助程序。`target/quick` 是又一份完整的依赖缓存。
+日常迭代可运行 `pnpm build:quick`，以 `quick` 配置构建 `target/quick/argus.exe`，并先构建、嵌入辅助程序。该命令等同于 `node scripts/build.mjs --quick`。`target/quick` 是又一份完整的依赖缓存。
+
+需要减少编译器并行任务时，在 PowerShell 中设置 Cargo 的任务数后运行快速构建：
+
+```powershell
+$env:CARGO_BUILD_JOBS = "2"
+pnpm build:quick
+```
+
+较少的并行任务会减少 CPU 与内存争用，但可能延长构建时间。关闭 PowerShell 后，环境变量随进程结束，不影响其他终端。
 
 ### 配置与耗时
 

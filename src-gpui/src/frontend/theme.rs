@@ -886,6 +886,30 @@ mod tests {
     use gpui_kit::gpui::LineWrapper;
 
     #[test]
+    fn theme_defaults_match_rust_explorer_palette() {
+        let theme = super::design();
+        assert_eq!(theme["light"]["accent"], "#1e5bc6");
+        assert_eq!(theme["light"]["ink"], "#1b2233");
+        assert_eq!(theme["light"]["window-bg"], "#f6f5f1");
+        assert_eq!(theme["dark"]["accent"], "#8db2f7");
+        assert_eq!(theme["dark"]["window-bg"], "#0f1626");
+    }
+
+    #[test]
+    fn font_fallbacks_start_with_bahnschrift() {
+        for kind in ["sans", "display"] {
+            let fonts = super::theme_list(kind);
+            assert_eq!(fonts.first().copied(), Some("Bahnschrift"));
+            assert!(
+                fonts
+                    .iter()
+                    .any(|font| font.starts_with("Segoe UI Variable"))
+            );
+            assert!(fonts.contains(&"Segoe UI"));
+        }
+    }
+
+    #[test]
     fn heat_is_limited_to_live_resource_usage() {
         for field in [
             "virtualSize",

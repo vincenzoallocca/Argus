@@ -18,6 +18,7 @@
   "scripts": {
     "app": "node scripts/desktop.mjs dev",
     "build": "node scripts/build.mjs",
+    "build:quick": "node scripts/build.mjs --quick",
     "bundle": "node scripts/build.mjs --installer",
     "site:dev": "pnpm --dir website run dev",
     "site:build": "pnpm --filter @argus/website run build",
