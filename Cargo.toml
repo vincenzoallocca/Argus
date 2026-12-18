@@ -14,8 +14,8 @@ edition = "2024"
 rust-version = "1.100.0"
 license = "AGPL-3.0-or-later"
 authors = ["Argus contributors"]
-repository = "https://github.com/Ray-lea/Argus"
-homepage = "https://argustask.com"
+repository = "https://github.com/vincenzoallocca/Argus"
+homepage = "https://vincenzoallocca.dev"
 
 [workspace.dependencies]
 # Shared Windows API features used by collection, services and the native host.

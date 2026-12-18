@@ -248,7 +248,7 @@ mod tests {
     use super::{Help, fragment};
     use argus_core::i18n::Locale;
 
-    const HOME: &str = "https://argustask.com";
+    const HOME: &str = "https://vincenzoallocca.dev";
 
     #[test]
     fn every_section_has_a_name_and_both_guides() {

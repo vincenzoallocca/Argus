@@ -1995,69 +1995,69 @@ mod tests {
     fn the_download_page_follows_the_interface_language() {
         // The website keeps Simplified Chinese at its root.
         assert_eq!(
-            website_page("https://argustask.com", Locale::ZhCn, "/download/"),
-            "https://argustask.com/download/"
+            website_page("https://vincenzoallocca.dev", Locale::ZhCn, "/download/"),
+            "https://vincenzoallocca.dev/download/"
         );
         assert_eq!(
-            website_page("https://argustask.com/", Locale::ZhTw, "/download/"),
-            "https://argustask.com/zh-TW/download/"
+            website_page("https://vincenzoallocca.dev/", Locale::ZhTw, "/download/"),
+            "https://vincenzoallocca.dev/zh-TW/download/"
         );
         // The website has no Hebrew pages: Hebrew opens the English ones.
         assert_eq!(
-            website_page("https://argustask.com", Locale::HeIl, "/download/"),
-            website_page("https://argustask.com", Locale::EnUs, "/download/")
+            website_page("https://vincenzoallocca.dev", Locale::HeIl, "/download/"),
+            website_page("https://vincenzoallocca.dev", Locale::EnUs, "/download/")
         );
         // Every language the website offers has its own address.
         let pages = Locale::ALL
             .iter()
             .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa))
-            .map(|locale| website_page("https://argustask.com", *locale, "/download/"))
+            .map(|locale| website_page("https://vincenzoallocca.dev", *locale, "/download/"))
             .collect::<std::collections::HashSet<_>>();
         assert_eq!(pages.len(), Locale::ALL.len() - 3);
         assert_eq!(
-            website_page("https://argustask.com", Locale::KoKr, "/download/"),
-            "https://argustask.com/ko/download/"
+            website_page("https://vincenzoallocca.dev", Locale::KoKr, "/download/"),
+            "https://vincenzoallocca.dev/ko/download/"
         );
         assert_eq!(
-            website_page("https://argustask.com", Locale::TrTr, "/download/"),
-            "https://argustask.com/tr/download/"
+            website_page("https://vincenzoallocca.dev", Locale::TrTr, "/download/"),
+            "https://vincenzoallocca.dev/tr/download/"
         );
         assert_eq!(
-            website_page("https://argustask.com", Locale::UkUa, "/download/"),
-            "https://argustask.com/uk/download/"
+            website_page("https://vincenzoallocca.dev", Locale::UkUa, "/download/"),
+            "https://vincenzoallocca.dev/uk/download/"
         );
         assert_eq!(
-            website_page("https://argustask.com/", Locale::ZhCn, "/"),
-            "https://argustask.com/"
+            website_page("https://vincenzoallocca.dev/", Locale::ZhCn, "/"),
+            "https://vincenzoallocca.dev/"
         );
         assert_eq!(
-            website_page("https://argustask.com", Locale::EnUs, "/"),
-            "https://argustask.com/en/"
+            website_page("https://vincenzoallocca.dev", Locale::EnUs, "/"),
+            "https://vincenzoallocca.dev/en/"
         );
     }
 
     #[test]
     fn project_links_open_only_known_destinations() {
         let repo = "https://github.com/example/argus";
-        let page = |locale, name| project_page("https://argustask.com/", repo, locale, name);
+        let page = |locale, name| project_page("https://vincenzoallocca.dev/", repo, locale, name);
         assert_eq!(
             page(Locale::EnUs, "changelog").as_deref(),
-            Some("https://argustask.com/en/changelog/")
+            Some("https://vincenzoallocca.dev/en/changelog/")
         );
         assert_eq!(
             page(Locale::ZhCn, "download").as_deref(),
-            Some("https://argustask.com/download/")
+            Some("https://vincenzoallocca.dev/download/")
         );
         // Chinese interfaces open the Chinese guide; every other language
         // opens the English guide.
         for locale in [Locale::ZhCn, Locale::ZhTw] {
             assert_eq!(
                 page(locale, "guide").as_deref(),
-                Some("https://argustask.com/docs/guide/")
+                Some("https://vincenzoallocca.dev/docs/guide/")
             );
             assert_eq!(
                 page(locale, "aiAccess").as_deref(),
-                Some("https://argustask.com/docs/guide/settings/ai-access/")
+                Some("https://vincenzoallocca.dev/docs/guide/settings/ai-access/")
             );
         }
         for locale in Locale::ALL
@@ -2067,11 +2067,11 @@ mod tests {
         {
             assert_eq!(
                 page(locale, "guide").as_deref(),
-                Some("https://argustask.com/en/docs/guide/")
+                Some("https://vincenzoallocca.dev/en/docs/guide/")
             );
             assert_eq!(
                 page(locale, "aiAccess").as_deref(),
-                Some("https://argustask.com/en/docs/guide/settings/ai-access/")
+                Some("https://vincenzoallocca.dev/en/docs/guide/settings/ai-access/")
             );
         }
         for name in ["issues", "discussions", "releases"] {

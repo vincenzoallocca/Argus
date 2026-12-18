@@ -720,30 +720,30 @@ mod tests {
         use argus_core::i18n::Locale;
         // The website keeps Simplified Chinese at its root.
         assert_eq!(
-            app_commands::website_page("https://argustask.com", Locale::ZhCn, "/download/"),
-            "https://argustask.com/download/"
+            app_commands::website_page("https://vincenzoallocca.dev", Locale::ZhCn, "/download/"),
+            "https://vincenzoallocca.dev/download/"
         );
         assert_eq!(
-            app_commands::website_page("https://argustask.com/", Locale::ZhTw, "/download/"),
-            "https://argustask.com/zh-TW/download/"
+            app_commands::website_page("https://vincenzoallocca.dev/", Locale::ZhTw, "/download/"),
+            "https://vincenzoallocca.dev/zh-TW/download/"
         );
         // The website has no Hebrew pages: Hebrew opens the English ones.
         assert_eq!(
-            app_commands::website_page("https://argustask.com", Locale::HeIl, "/download/"),
-            app_commands::website_page("https://argustask.com", Locale::EnUs, "/download/")
+            app_commands::website_page("https://vincenzoallocca.dev", Locale::HeIl, "/download/"),
+            app_commands::website_page("https://vincenzoallocca.dev", Locale::EnUs, "/download/")
         );
         // Every language the website offers has its own address.
         let pages = Locale::ALL
             .iter()
             .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa))
             .map(|locale| {
-                app_commands::website_page("https://argustask.com", *locale, "/download/")
+                app_commands::website_page("https://vincenzoallocca.dev", *locale, "/download/")
             })
             .collect::<std::collections::HashSet<_>>();
         assert_eq!(pages.len(), Locale::ALL.len() - 3);
         assert_eq!(
-            app_commands::website_page("https://argustask.com", Locale::KoKr, "/download/"),
-            "https://argustask.com/ko/download/"
+            app_commands::website_page("https://vincenzoallocca.dev", Locale::KoKr, "/download/"),
+            "https://vincenzoallocca.dev/ko/download/"
         );
     }
 
@@ -751,32 +751,32 @@ mod tests {
     fn the_link_cards_open_only_their_own_pages() {
         use argus_core::i18n::Locale;
         let page = |locale, name| {
-            app_commands::project_page("https://argustask.com/", updater::REPO, locale, name)
+            app_commands::project_page("https://vincenzoallocca.dev/", updater::REPO, locale, name)
         };
         assert_eq!(
             page(Locale::EnUs, "changelog").as_deref(),
-            Some("https://argustask.com/en/changelog/")
+            Some("https://vincenzoallocca.dev/en/changelog/")
         );
         assert_eq!(
             page(Locale::ZhCn, "download").as_deref(),
-            Some("https://argustask.com/download/")
+            Some("https://vincenzoallocca.dev/download/")
         );
         // The guide is offered in Chinese and English, as `help` routes it.
         assert_eq!(
             page(Locale::ZhCn, "guide").as_deref(),
-            Some("https://argustask.com/docs/guide/")
+            Some("https://vincenzoallocca.dev/docs/guide/")
         );
         assert_eq!(
             page(Locale::ZhTw, "guide").as_deref(),
-            Some("https://argustask.com/docs/guide/")
+            Some("https://vincenzoallocca.dev/docs/guide/")
         );
         assert_eq!(
             page(Locale::JaJp, "guide").as_deref(),
-            Some("https://argustask.com/en/docs/guide/")
+            Some("https://vincenzoallocca.dev/en/docs/guide/")
         );
         assert_eq!(
             page(Locale::EnUs, "aiAccess").as_deref(),
-            Some("https://argustask.com/en/docs/guide/settings/ai-access/")
+            Some("https://vincenzoallocca.dev/en/docs/guide/settings/ai-access/")
         );
         for name in ["issues", "discussions", "releases"] {
             let address = page(Locale::DeDe, name).expect("repository page");
