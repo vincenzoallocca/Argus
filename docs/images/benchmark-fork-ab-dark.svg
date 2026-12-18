@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="296" viewBox="0 0 980 296" role="img" aria-label="This fork vs upstream Argus A/B hot-path timings">
+  <defs>
+    <linearGradient id="forkGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#238636"/>
+      <stop offset="100%" stop-color="#3fb950"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="980" height="296" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+  <text x="28" y="40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e6edf3">This Fork vs. Upstream Argus (cb23ea30)</text>
+  <text x="28" y="62" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" fill="#8b949e">Cumulative hot-path CPU time · median of 3 alternating A/B pairs (µs · shorter bar = faster)</text>
+
+  <rect x="704" y="25" width="12" height="12" rx="3" fill="url(#forkGrad)"/>
+  <text x="722" y="35.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">This fork</text>
+  <rect x="792" y="25" width="12" height="12" rx="3" fill="#545d68"/>
+  <text x="810" y="35.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="500" fill="#8b949e">Upstream Argus</text>
+  <line x1="238.0" y1="84" x2="238.0" y2="244" stroke="#21262d" stroke-width="1"/>
+  <text x="238.0" y="260" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="10" fill="#8b949e">0</text>
+  <line x1="418.7" y1="84" x2="418.7" y2="244" stroke="#21262d" stroke-width="1"/>
+  <text x="418.7" y="260" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="10" fill="#8b949e">10 ms</text>
+  <line x1="599.3" y1="84" x2="599.3" y2="244" stroke="#21262d" stroke-width="1"/>
+  <text x="599.3" y="260" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="10" fill="#8b949e">20 ms</text>
+  <line x1="780.0" y1="84" x2="780.0" y2="244" stroke="#21262d" stroke-width="1"/>
+  <text x="780.0" y="260" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="10" fill="#8b949e">30 ms</text>
+  <text x="28" y="124" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">timelineUs (fast scroll)</text>
+  <rect x="238" y="104" width="255.8" height="14" rx="4" fill="url(#forkGrad)"/>
+  <rect x="238" y="122" width="365.1" height="14" rx="4" fill="#545d68"/>
+  <text x="501.8" y="115" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#56d364">14,156 µs</text>
+  <text x="611.1" y="133" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="10.5" font-weight="500" fill="#8b949e">20,210 µs</text>
+  <rect x="864" y="110" width="84" height="22" rx="11" fill="rgba(63, 185, 80, 0.16)" stroke="rgba(63, 185, 80, 0.38)" stroke-width="1"/>
+  <text x="906" y="125" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#56d364">-30.0%</text>
+  <text x="28" y="176" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">timelineUs (live fluid)</text>
+  <rect x="238" y="156" width="110.1" height="14" rx="4" fill="url(#forkGrad)"/>
+  <rect x="238" y="174" width="142.9" height="14" rx="4" fill="#545d68"/>
+  <text x="356.1" y="167" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#56d364">6,092 µs</text>
+  <text x="388.9" y="185" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="10.5" font-weight="500" fill="#8b949e">7,908 µs</text>
+  <rect x="864" y="162" width="84" height="22" rx="11" fill="rgba(63, 185, 80, 0.16)" stroke="rgba(63, 185, 80, 0.38)" stroke-width="1"/>
+  <text x="906" y="177" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#56d364">-23.0%</text>
+  <text x="28" y="228" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#e6edf3">backgroundGroupUs (live)</text>
+  <rect x="238" y="208" width="378.4" height="14" rx="4" fill="url(#forkGrad)"/>
+  <rect x="238" y="226" width="439.7" height="14" rx="4" fill="#545d68"/>
+  <text x="624.4" y="219" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#56d364">20,944 µs</text>
+  <text x="685.7" y="237" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="10.5" font-weight="500" fill="#8b949e">24,338 µs</text>
+  <rect x="864" y="214" width="84" height="22" rx="11" fill="rgba(63, 185, 80, 0.16)" stroke="rgba(63, 185, 80, 0.38)" stroke-width="1"/>
+  <text x="906" y="229" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Segoe UI Mono', Consolas, monospace" font-size="11" font-weight="700" fill="#56d364">-13.9%</text>
+  <text x="28" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" font-size="10.8" fill="#8b949e">Measured via scripts/perf-ab.mjs (--profile quick, --no-capture, performance cores only). draw P50 ms &amp; Mcycles/s stayed flat within ±1–3% noise on quick builds.</text>
+</svg>

@@ -1,128 +1,143 @@
 <div align="center">
 
-<img src="resources/logo.svg" width="112" height="112" alt="Argus logo">
+<img src="resources/logo.svg" width="88" height="88" alt="Argus">
 
-# Argus (Optimized & Ad-Free Fork)
+# Argus
 
-**A faster, stripped-down, zero-nag fork of [Ray-lea/Argus](https://github.com/Ray-lea/Argus) — a native Rust Windows Task Manager**
+### Fast. Native. Zero-BS Windows Task Manager.
 
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20(x64%20%C2%B7%20ARM64)-0078D4)](#system-requirements)
-[![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-A42E2B?logo=gnu&logoColor=white)](LICENSE)
+An optimized, ad-free, zero-nag fork of **[Ray-lea/Argus](https://github.com/Ray-lea/Argus)** — built in Rust on top of GPUI Kit, replacing bloated default Windows Task Manager (`Taskmgr.exe`) with instant response times and smooth refresh-rate-locked graphs.
 
-[Speed vs. Windows Task Manager](#faster-than-windows-task-manager) · [Fork Optimizations](#fork-optimizations-vs-upstream-argus) · [Removed Bloat & Nags](#removed-bloat--anti-user-friendly-ui) · [Build from Source](#build-from-source)
-
-</div>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-en-dark.png">
-  <img src="docs/images/screenshot-en-light.png" alt="The Argus Processes page with apps sorted by name and live resource charts above the list.">
-</picture>
+![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64%20%C2%B7%20ARM64)-0078D4?style=flat-square)
+![Rust](https://img.shields.io/badge/Built%20with-Rust%20%2B%20GPUI-2f81f7?style=flat-square)
+![No Ads](https://img.shields.io/badge/Ads%20%2F%20Nags-None-3fb950?style=flat-square)
+![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-6e7681?style=flat-square)
 
 <br>
 
-Argus queries Windows native APIs directly in Rust with a GPU-accelerated GPUI Kit interface that updates charts smoothly at the display's refresh rate.
+**[Speed vs. Task Manager](#-faster-than-windows-task-manager)** · **[Fork Benchmarks](#-this-fork-vs-upstream-argus)** · **[Screenshot](#-interface)** · **[What Was Cut](#-stripped-clean)** · **[Build](#-build)**
 
-This fork builds on [Ray-lea/Argus](https://github.com/Ray-lea/Argus) (`AGPL-3.0-or-later`) with targeted hot-path performance optimizations, dead-code removal, and zero ads, sponsors, star nags, or promotional popups.
+</div>
 
-> **Note:** Argus replaces **Windows Task Manager (`Taskmgr.exe`)**, not File Explorer (`explorer.exe`).
+---
 
-## Faster than Windows Task Manager
+## ⚡ Faster Than Windows Task Manager
 
-Measurements below compare Argus against Windows' built-in Task Manager (`Taskmgr.exe`), reporting median latency from mouse click (or process launch for cold start) until the window displays the complete target view:
+> Replaces **`Taskmgr.exe`** (Windows Task Manager), not File Explorer (`explorer.exe`).
 
-| Operation | Idle PC: Argus | Idle PC: Task Manager | Busy PC: Argus | Busy PC: Task Manager |
-| --- | --- | --- | --- | --- |
-| Processes → CPU performance | **30 ms** | 204 ms | **70 ms** | 604 ms |
-| CPU performance → Processes | **33 ms** | 236 ms | **88 ms** | 441 ms |
-| Services → Processes | **28 ms** | 159 ms | **86 ms** | 293 ms |
-| Processes → Services | **29 ms** | 127 ms | **78 ms** | 302 ms |
-| Sort by PID | **52 ms** | 871 ms | **73 ms** | 2550 ms |
-| Select another row | **28 ms** | 251 ms | **71 ms** | 4858 ms |
-| Cold start | **739 ms** | 2970 ms | **1015 ms** | 6215 ms |
-| Reopen while running | **192 ms** | 616 ms | **339 ms** | 1332 ms |
-| Restore from minimized | **177 ms** | 253 ms | **117 ms** | 1246 ms |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmark-vs-taskmgr-dark.svg">
+    <img src="docs/images/benchmark-vs-taskmgr-light.svg" alt="Bar chart comparing Argus vs Windows Task Manager latency on Idle and Busy PCs" width="100%">
+  </picture>
+</p>
 
-- **Page switching, sorting & selection:** Argus stays under **90 ms** on both PCs. Windows Task Manager takes **127–871 ms** when idle (**4–17× slower**) and **2.5–4.9 seconds** when sorting or selecting under load.
-- **Cold start:** **4× faster** on an idle PC and **6× faster** on a busy PC.
-- **Reopen from tray / minimized:** **3.2–3.9× faster** than Task Manager.
+| Headline | Idle PC | Busy PC (~76% CPU) |
+| --- | ---: | ---: |
+| **Sorting by PID** | **16.7× faster** (`52 ms` vs `871 ms`) | **34.7× faster** (`73 ms` vs `2,550 ms`) |
+| **Selecting another row** | **9.1× faster** (`28 ms` vs `251 ms`) | **68.1× faster** (`71 ms` vs `4,858 ms`) |
+| **Switching pages** | **4.4–7.1× faster** (`28–33 ms` vs `127–236 ms`) | **3.4–8.6× faster** (`70–88 ms` vs `293–604 ms`) |
+| **Cold start** | **4.0× faster** (`739 ms` vs `2,970 ms`) | **6.1× faster** (`1,015 ms` vs `6,215 ms`) |
+| **Reopen from tray** | **3.2× faster** (`192 ms` vs `616 ms`) | **3.9× faster** (`339 ms` vs `1,332 ms`) |
+| **Restore minimized** | **1.4× faster** (`177 ms` vs `253 ms`) | **10.6× faster** (`117 ms` vs `1,246 ms`) |
 
-*Source & test conditions ([upstream benchmark data](docs/start/comparison.md) / [`website/src/data/windows-interaction.json`](website/src/data/windows-interaction.json)):* Windows 11 26H2, upstream Argus release build `0.8.0+1736` vs. built-in Task Manager, both elevated, 1240×800 DIP client area. Idle PC: AMD Ryzen 9 9950X (3840×2160, 150%, 165 Hz, ~12% CPU). Busy PC: Intel Core i5-13500HX (3200×1800, 125%, 100 Hz, ~76% CPU). Each page switch/start/restore measured 6×; sort/selection measured 12×.
+<details>
+<summary><b>Test conditions &amp; methodology</b></summary>
 
-### Feature comparison
+- **Data source:** [`website/src/data/windows-interaction.json`](website/src/data/windows-interaction.json) (upstream release `0.8.0+1736` vs. Windows 11 26H2 built-in `Taskmgr.exe`).
+- **Idle PC:** AMD Ryzen 9 9950X · 94 GiB RAM · RTX 4080 SUPER · 3840×2160 @ 150%, 165 Hz (~11.5% median CPU load).
+- **Busy PC:** Intel Core i5-13500HX · 96 GiB RAM · RTX 4060 Laptop · 3200×1800 @ 125%, 100 Hz (~76.2% median CPU load).
+- **Measurement:** QPC timestamp from mouse click / `CreateProcess` / restore until the matching Windows Graphics Capture frame displays the complete target view (1240×800 DIP, administrator, dark theme, 6–12 trials per operation).
 
-| | Argus | Windows Task Manager |
+</details>
+
+---
+
+## 🚀 This Fork vs. Upstream Argus
+
+Hot-path allocation and lookup fixes measured against upstream `cb23ea30` on the same machine (**3 alternating A/B pairs**, performance cores only):
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmark-fork-ab-dark.svg">
+    <img src="docs/images/benchmark-fork-ab-light.svg" alt="Bar chart comparing this fork vs upstream Argus hot-path CPU timings" width="100%">
+  </picture>
+</p>
+
+| Metric | Upstream (`cb23ea30`) | This Fork | Delta (3 pairs) |
+| --- | ---: | ---: | --- |
+| `timelineUs` · fast scroll | `20,002–20,531 µs` | **`14,124–14,545 µs`** | **−28.0% to −31.2%** (3/3 faster) |
+| `timelineUs` · live `fluid` | `7,703–8,892 µs` | **`5,524–7,401 µs`** | **−6.4% to −37.9%** (3/3 faster) |
+| `backgroundGroupUs` · live `fluid` | `22,329–28,239 µs` | **`20,485–23,968 µs`** | **−1.5% to −25.8%** (3/3 faster) |
+
+<sub>Measured with <code>scripts/perf-ab.mjs</code> using <code>--profile quick --no-capture</code>. Overall <code>draw P50 ms</code> and <code>Mcycles/s</code> stayed flat within ±1–3% noise on <code>quick</code> builds; full <code>release</code> A/B numbers have not yet been captured for this fork.</sub>
+
+<details>
+<summary><b>Every hot-path optimization in this fork</b></summary>
+
+- **`timeline.rs`:** Zero-alloc `KeyRef`/`AsKeyRef` borrow lookup for `SeriesKey`, stack-allocated `[u8; 40]` `format_identity` in `push_usage`, removed redundant linear scans.
+- **`collation.rs`:** `Keys::compare_cached` compares cached sort keys under read lock without cloning `Arc<SortKey>`.
+- **`app_keys.rs` & `process_rows.rs`:** Pre-sized `by_pid`, single-alloc `prefixed_lowercase`, flattened `Row::place_under` sibling buffer, inline `Members::One(u32)` for single-process apps, static section labels.
+- **`collector.rs` & `meta.rs`:** Reusable `busy_gpus` and sorted `app_pids` buffers (zero per-sample `HashSet`s), guard before cloning `unknown_adapters`, `gpu_engines.reserve`, zero-alloc `AppKey` lookup, slice `eq_ignore_ascii_case` in `is_remote_path`.
+- **`lists.rs`, `history/table.rs`, `tables/body.rs` & `cell_text.rs`:** Precomputed `Owner::name_lower`, hoisted numeric search parsing, zero-alloc `OptPort` `Display`, in-place `HistoryTable` cache comparison, packed `TableBody::Frame::columns`, guarded `needs_mask` in `prepaint`, deduplicated per-cell mask in `paint`.
+
+</details>
+
+---
+
+## 🖥 Interface
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-en-dark.png">
+  <img src="docs/images/screenshot-en-light.png" alt="Argus Processes view with live CPU, memory, disk, network, and GPU graphs." width="100%">
+</picture>
+
+| Capability | Argus | Windows Task Manager |
 | --- | --- | --- |
-| Resource history | 30 days by default; inspect busiest processes at any past moment | Last 60 seconds only |
-| Hardware sensors | CPU temperature (optional kernel sensor), power, disk health & SMART | No CPU temperature or disk health |
-| Network & file locks | Connections, ports, disconnect IPv4 TCP, drag-and-drop file lock lookup | Requires Resource Monitor |
-| Services & startup | Start/stop/restart/delete services, change startup type, detect invalid startup items | Basic controls only |
-| Resource leaks | Flags suspected handle / leftover process leaks | None |
-| Ads / nags (this fork) | None | None |
+| Live charts | Refresh-rate-locked GPU rendering | 1 Hz stepped |
+| History | **30 days** default, inspect any past spike | 60 seconds only |
+| Hardware sensors | CPU temp (optional kernel sensor), power, SMART disk health | No temp or disk health |
+| Network & file locks | Ports, connections, close IPv4 TCP, drag-and-drop lock lookup | Requires Resource Monitor |
+| Services & startup | Start/stop/restart/delete, startup type, broken entry flags | Basic controls only |
+| Leak detection | Flags suspected handle / orphan process leaks | None |
 
-## Fork Optimizations vs. Upstream Argus
+---
 
-Compared against upstream `cb23ea30` on the same machine using alternating 3-pair A/B runs (`scripts/perf-ab.mjs`, `--profile quick`, `--no-capture`, performance cores only):
+## 🧹 Stripped Clean
 
-| Metric | Workload | Upstream (`cb23ea30`) | This Fork | Change (3 pairs) |
-| --- | --- | --- | --- | --- |
-| `timelineUs` (cumulative) | `high-speed-scroll` | 20,002–20,531 µs | **14,124–14,545 µs** | **−28.0% to −31.2%** (3/3 faster) |
-| `timelineUs` (cumulative) | Live `fluid` (`processes`→`performance`→`logical`) | 7,703–8,892 µs | **5,524–7,401 µs** | **−6.4% to −37.9%** (3/3 faster) |
-| `backgroundGroupUs` (cumulative) | Live `fluid` | 22,329–28,239 µs | **20,485–23,968 µs** | **−1.5% to −25.8%** (3/3 faster) |
+Everything annoying, promotional, or dead was removed from this fork:
 
-*Note on methodology:* `draw P50 ms` and `Mcycles/s` on `quick` builds were essentially flat (within ±1–3% noise on `high-speed-scroll`), and release-profile A/B numbers for this fork have not been separately captured yet.
+- **No GitHub star nag popup** — deleted `star.rs`, settings toggle, toast ticker, sparkles overlay, and test/probe hooks.
+- **No portable download nag toast** — stripped the nagging notice from `portable.rs` (kept only `Desktop::portable()` detection).
+- **No community promo clutter** — removed `about/community.rs` (QQ/Discord/Telegram block) and dead `OpenCommunity`/`OpenChannel` commands.
+- **No sponsor banners or growth widgets** — removed ZhenAPI sponsor ads, Trendshift/Upstar badges, star-history charts, and OSS Insight cards from `README.md` and `readme/README.en.md`.
+- **Dead code cleaned up** — removed `frontend/gpu_usage.rs`, unused `COLUMN_FILTER`/`WidthSource` re-exports, `admin::follow_layout_once`, and gated test-only `BoundedWorker::spawn_with_limits` behind `#[cfg(test)]`.
 
-### What was optimized
+---
 
-- **Timeline (`crates/argus-view-logic/src/model/timeline.rs`):** Zero-allocation `KeyRef`/`AsKeyRef` borrow lookups for `SeriesKey`, stack-allocated `format_identity` (`[u8; 40]`) in `push_usage`, removed redundant linear scans.
-- **Collation (`crates/argus-view-logic/src/collation.rs`):** `Keys::compare_cached` compares cached sort keys under read lock without cloning `Arc` `SortKey`s.
-- **App keys & process rows (`app_keys.rs`, `process_rows.rs`):** Pre-sized `by_pid`, single-allocation `prefixed_lowercase`, flattened `Row::place_under` sibling buffer, inline `Members::One(u32)` for single-process apps, static section label matching.
-- **Collector & metadata (`crates/argus-core/src/collector.rs`, `meta.rs`):** Reusable `busy_gpus` and sorted `app_pids` buffers (eliminating per-sample `HashSet` allocations), early check before cloning `unknown_adapters`, `gpu_engines.reserve`, zero-alloc `AppKey` borrow lookup, slice `eq_ignore_ascii_case` in `is_remote_path`.
-- **UI lists & tables (`lists.rs`, `history/table.rs`, `tables/body.rs`, `tables/cell_text.rs`):** Precomputed `Owner::name_lower`, hoisted numeric search term parsing, zero-alloc `OptPort` `Display` wrapper, in-place `HistoryTable` cache comparison, packed `TableBody::Frame::columns`, guarded `needs_mask` in `prepaint`, removed duplicate per-cell content mask in `paint`.
+## 🔧 Build
 
-## Removed Bloat & Anti-User-Friendly UI
-
-- Deleted the **daily GitHub star nag popup** (`src-gpui/src/frontend/star.rs`), its settings toggle, toast ticker, sparkles overlay, test controls, and probe step.
-- Stripped the **portable download nag toast** from `src-gpui/src/frontend/portable.rs` (kept only `Desktop::portable()` detection).
-- Deleted the **About page community/promo links block** (`src-gpui/src/frontend/pages/about/community.rs`) and its dead `OpenCommunity` / `OpenChannel` command chain.
-- Removed **sponsor banners, promotional badges, and star-history widgets** from the READMEs.
-- Removed dead code (`frontend/gpu_usage.rs`, unused `COLUMN_FILTER` / `WidthSource` re-exports, dead `admin::follow_layout_once`), and gated test-only `BoundedWorker::spawn_with_limits` behind `#[cfg(test)]`.
-
-## System Requirements
-
-- **OS:** Windows 10 22H2 (build 19045) or later, including Windows 11 (x64 and ARM64)
-- **Graphics:** DirectX 11-capable GPU and driver
-
-## Build from Source
-
-Prerequisites:
-
-- Rust `stable-x86_64-pc-windows-msvc` or `stable-aarch64-pc-windows-msvc` (1.100.0+)
-- Node.js 24.24.0+ / 26.15.0+ and pnpm 12.29.0
-- Visual Studio Build Tools ("Desktop development with C++" workload)
+**Requirements:** Windows 10 22H2+ / Windows 11 (x64 or ARM64) · DirectX 11 · Rust 1.100+ · Node.js 24.24+ / 26.15+ · pnpm 12.29+ · VS Build Tools (C++)
 
 ```powershell
-.\start.bat           # development mode
-.\start.bat build     # release build -> target\release\argus.exe
-node scripts/build.mjs --quick --skip-helpers   # fast iteration build
+.\start.bat                                    # Dev mode
+.\start.bat build                              # Release build -> target\release\argus.exe
+node scripts/build.mjs --quick --skip-helpers  # Fast iteration build
 ```
 
-## Verification
+## ✅ Verification
 
-Unit tests passing in this fork:
+| Crate / Suite | Result |
+| --- | --- |
+| `argus-view-logic` | `307 passed · 0 failed` |
+| `argus-core` | `755 passed · 0 failed` (`27 ignored`) |
+| `argus-app` | `188 passed · 0 failed` (`11 ignored`) |
+| `argus` (`src-gpui`) | `611 passed · 0 failed` (`18 ignored`) |
+| `scripts/tests/verify.test.mjs` | `15 passed · 0 failed` |
 
-- `argus-view-logic`: 307 passed, 0 failed
-- `argus-core`: 755 passed, 0 failed (27 ignored)
-- `argus-app`: 188 passed, 0 failed (11 ignored)
-- `argus` (`src-gpui`): 611 passed, 0 failed (18 ignored)
-- `scripts/tests/verify.test.mjs`: 15 passed, 0 failed
+---
 
-## Documentation & Upstream
+## License & Upstream
 
-- Upstream project: [Ray-lea/Argus](https://github.com/Ray-lea/Argus)
-- Additional language READMEs: [`readme/`](readme/)
-- Full docs: [`docs-en/`](docs-en/) · [`docs/`](docs/)
-- Third-party notices: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt)
-
-## License
-
-Argus and this fork are free software licensed under the [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`).
+Forked from **[Ray-lea/Argus](https://github.com/Ray-lea/Argus)**. Licensed under **[`AGPL-3.0-or-later`](LICENSE)**.  
+Third-party notices: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) · Full docs: [`docs-en/`](docs-en/) · [`docs/`](docs/)
