@@ -51,6 +51,12 @@ impl WidthGlide {
     }
 }
 impl NativeTable {
+    /// Drops cached cell specs and shaped lines when the window is hidden,
+    /// keeping rows, selection, widths and scroll state intact.
+    pub(in crate::frontend) fn release_caches(&mut self) {
+        self.cell_values.release();
+    }
+
     /// Drops detached row slices, shaped cell caches, and group bands when a
     /// table page is no longer active; column widths and scroll state remain.
     pub(super) fn release_detached(&mut self) -> Option<Arc<Vec<Row>>> {

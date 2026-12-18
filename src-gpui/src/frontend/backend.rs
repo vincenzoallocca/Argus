@@ -914,6 +914,14 @@ impl Desktop {
         }
         self.hidden_since = Some((since, true));
         charts::release_textures(window, cx);
+        // Drop cached cell specs and shaped lines across every table; visible
+        // cells are shaped again on the next frame shown.
+        for (state, _) in self.table_chrome.tables.values() {
+            state.update(cx, |state, _| state.delegate_mut().release_caches());
+        }
+        // Drop transient history render/table caches while hidden.
+        self.perf.history.release_detached();
+        self.perf.history_parked.release_detached();
         // The text of pages left earlier, shaped again when they are shown.
         window.text_system().release_parked_layouts();
         // The pointer reaching the tray icon makes it again before a click.

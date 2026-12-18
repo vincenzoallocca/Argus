@@ -86,7 +86,7 @@ use units::ByteUnitExt as _;
 const DISK_RAW_HEX: &str = "diskRawHex";
 /// Minutes hidden before the window gives its memory back; 0 for never.
 const RELEASE_HIDDEN_MINUTES: [u64; 4] = [0, 1, 10, 30];
-const DEFAULT_RELEASE_HIDDEN_MINUTES: u64 = 10;
+const DEFAULT_RELEASE_HIDDEN_MINUTES: u64 = 1;
 /// The pages in the navigation's order (`Page::ALL`), each with its icon.
 const PAGES: [(Page, &str); 9] = [
     (Page::Processes, "ProcessesIcon"),
