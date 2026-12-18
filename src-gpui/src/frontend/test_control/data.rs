@@ -155,8 +155,7 @@ impl Desktop {
         false
     }
 
-    /// `toast`, `starPrompt`, `portableNotice`, `updateNotice` and
-    /// `recordHotkey`.
+    /// `toast`, `updateNotice` and `recordHotkey`.
     pub(super) fn control_notices(
         &mut self,
         control: &Value,
@@ -165,14 +164,6 @@ impl Desktop {
     ) {
         if let Some(text) = control["toast"].as_str() {
             self.notify_toast(widgets::ToastKind::Info, text.to_owned());
-        }
-        // The star request, whatever the day (tests never get it on their own).
-        if control["starPrompt"].as_bool() == Some(true) {
-            self.show_star();
-        }
-        // A portable copy's notice, which tests never get on their own either.
-        if control["portableNotice"].as_bool() == Some(true) {
-            self.show_portable_notice();
         }
         if self.options.fixture.is_some() && control["updateNotice"].as_bool() == Some(true) {
             // With no status told, the notice of an update ready to install.

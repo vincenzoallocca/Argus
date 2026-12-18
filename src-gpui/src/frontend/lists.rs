@@ -21,6 +21,7 @@ use std::cmp::Ordering;
 pub(super) struct Owner {
     app_key: String,
     pub name: String,
+    name_lower: String,
     pub description: String,
     pub icon: Option<u32>,
     pub windows: bool,
@@ -80,6 +81,7 @@ pub(super) fn owners(processes: &[ProcessRow], connections: &[Arc<Connection>]) 
                         None => p.name.to_lowercase(),
                     },
                     name: p.name.as_ref().to_owned(),
+                    name_lower: p.name.to_lowercase(),
                     description: p.description.as_deref().unwrap_or("").to_owned(),
                     icon: p.icon,
                     windows: p.windows_process,
@@ -329,7 +331,21 @@ pub(super) fn list_rows(spec: &ListSpec, source: ListSource<'_>, owners: &Owners
                 .map(|c| (c.pid, c.local_port))
                 .collect();
             let exited = label("connections.exited");
+            let parsed_terms: Vec<(&str, Option<u64>)> = query
+                .terms()
+                .iter()
+                .map(|term| (term.as_str(), term.parse::<u64>().ok()))
+                .collect();
             let owner_of = |c: &Connection| (c.pid != 0).then(|| owners.get(&c.pid)).flatten();
+            struct OptPort(Option<u16>);
+            impl std::fmt::Display for OptPort {
+                fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                    match self.0 {
+                        Some(port) => port.fmt(f),
+                        None => Ok(()),
+                    }
+                }
+            }
             let ordered: Vec<(Order, Row)> = connections
                 .iter()
                 .filter(|c| {
@@ -359,7 +375,7 @@ pub(super) fn list_rows(spec: &ListSpec, source: ListSource<'_>, owners: &Owners
                         c.local_address,
                         c.local_port,
                         c.remote_address.as_deref().unwrap_or(""),
-                        c.remote_port.map_or(String::new(), |p| p.to_string()),
+                        OptPort(c.remote_port),
                     );
                     let process = owner_of(c);
                     let title = match process {
@@ -369,7 +385,7 @@ pub(super) fn list_rows(spec: &ListSpec, source: ListSource<'_>, owners: &Owners
                         None => exited.clone(),
                     };
                     let mark_key = process.map(|process| {
-                        let name = process.name.to_lowercase();
+                        let name = &process.name_lower;
                         let local = c.remote_address.is_none()
                             || listening.contains(&(c.pid, c.local_port));
                         if local {
@@ -379,26 +395,26 @@ pub(super) fn list_rows(spec: &ListSpec, source: ListSource<'_>, owners: &Owners
                                 "{}|{name}|remote|{}|{}",
                                 c.protocol,
                                 c.remote_address.as_deref().unwrap_or(""),
-                                c.remote_port.map_or(String::new(), |p| p.to_string()),
+                                OptPort(c.remote_port),
                             )
                         }
                     });
                     let (note, pinned) = read_mark(&spec.marks, mark_key.as_ref());
-                    if !query.is_empty() {
+                    if !parsed_terms.is_empty() {
                         // A number finds ports and PIDs; other terms, text.
-                        let found = query.terms().iter().any(|term| match term.parse::<u64>() {
-                            Ok(n) => {
+                        let found = parsed_terms.iter().any(|&(term, number)| match number {
+                            Some(n) => {
                                 u64::from(c.local_port) == n
                                     || c.remote_port.is_some_and(|p| u64::from(p) == n)
                                     || u64::from(c.pid) == n
                             }
-                            Err(_) => {
+                            None => {
                                 let contains = |value: &str| model::contains_folded(value, term);
                                 contains(&title)
-                                    || c.local_address.contains(term.as_str())
+                                    || c.local_address.contains(term)
                                     || c.remote_address
                                         .as_deref()
-                                        .is_some_and(|a| a.contains(term.as_str()))
+                                        .is_some_and(|a| a.contains(term))
                                     || process.is_some_and(|p| {
                                         contains(&p.name) || contains(&p.description)
                                     })
@@ -460,7 +476,7 @@ fn app_key<'a>(row: &Row, owners: &'a Owners) -> &'a str {
 /// one connection gets a heading that folds them; it shows them only when
 /// opened (`ListSpec::opened`), or while a search narrows the list.
 fn group_connections(rows: Vec<Row>, spec: &ListSpec, owners: &Owners) -> Vec<Row> {
-    let searching = !argus_view_logic::search_fold::Query::parse(&spec.query).is_empty();
+    let searching = !argus_view_logic::search_fold::is_blank(&spec.query);
     let mut order = Vec::new();
     let mut groups: HashMap<&str, Vec<Row>> = HashMap::new();
     for row in rows {

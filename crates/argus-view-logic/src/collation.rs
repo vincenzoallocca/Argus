@@ -91,6 +91,13 @@ static KEYS: LazyLock<RwLock<Keys>> = LazyLock::new(|| {
 const CACHED: usize = 16_384;
 
 impl Keys {
+    fn compare_cached(&self, locale: &Locale, a: &str, b: &str) -> Option<Ordering> {
+        if self.locale != Some(*locale) {
+            return None;
+        }
+        Some(self.current.get(a)?.cmp(self.current.get(b)?))
+    }
+
     fn get_cached(&self, locale: &Locale, text: &str) -> Option<SortKey> {
         // Only read-lock hit `current`; keys resting in `previous` fall
         // through once to `key()` to promote into `current` without
@@ -180,11 +187,8 @@ pub fn key(text: &str) -> SortKey {
 /// `a` against `b` as the interface language orders names.
 pub fn compare(a: &str, b: &str) -> Ordering {
     let locale = argus_core::i18n::locale();
-    if let (Some(a_key), Some(b_key)) = {
-        let cache = read_keys();
-        (cache.get_cached(&locale, a), cache.get_cached(&locale, b))
-    } {
-        return a_key.cmp(&b_key);
+    if let Some(order) = read_keys().compare_cached(&locale, a, b) {
+        return order;
     }
     let provider = active_provider();
     let mut cache = write_keys();

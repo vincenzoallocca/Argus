@@ -38,8 +38,6 @@
 | `motion` | 设置曲线模式 |
 | `contentZoom` | 设置窗口内容的缩放比例；仅模拟快照 |
 | `toast` | 显示一条内容为该文字的通知 |
-| `starPrompt` | 显示 Star 提醒卡片，不受每日一次的限制 |
-| `portableNotice` | 显示免安装版的右下角提示，不受仅一次的限制 |
 | `updateNotice` | `true`：按模拟数据中 `updates` 的状态显示新版本提示；仅模拟快照 |
 | `recordHotkey` | `true`：开始录制快捷键 |
 

@@ -459,6 +459,10 @@ impl Listed {
     }
 }
 
+fn same_set(sorted: &[String], set: &HashSet<String>) -> bool {
+    sorted.len() == set.len() && sorted.iter().all(|item| set.contains(item))
+}
+
 struct TableCacheKey {
     mode: TableMode,
     live: bool,
@@ -477,43 +481,6 @@ struct TableCacheKey {
     folded: Vec<String>,
     expanded: Vec<String>,
     kinds_version: u64,
-}
-
-impl PartialEq for TableCacheKey {
-    fn eq(&self, other: &Self) -> bool {
-        let same_arc = match (&self.snapshot, &other.snapshot) {
-            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
-            (None, None) => true,
-            _ => false,
-        };
-        let same_answer = match (&self.answer, &other.answer) {
-            (Some(a), Some(b)) => a.same(b),
-            (None, None) => true,
-            _ => false,
-        };
-        let same_trends = match (&self.trends, &other.trends) {
-            (Some(a), Some(b)) => Rc::ptr_eq(a, b),
-            (None, None) => true,
-            _ => false,
-        };
-        self.mode == other.mode
-            && self.live == other.live
-            && same_arc
-            && same_answer
-            && same_trends
-            && self.frame == other.frame
-            && self.seconds_bits == other.seconds_bits
-            && self.bits == other.bits
-            && self.byte_unit == other.byte_unit
-            && self.locale == other.locale
-            && self.shown_keys == other.shown_keys
-            && self.sort_key == other.sort_key
-            && self.descending == other.descending
-            && self.search == other.search
-            && self.folded == other.folded
-            && self.expanded == other.expanded
-            && self.kinds_version == other.kinds_version
-    }
 }
 
 pub(super) struct CachedHistoryTable {
@@ -717,38 +684,77 @@ impl Desktop {
                 _ => ("cpu", true),
             }
         };
-        let mut folded_vec: Vec<String> = self.perf.history.folded.iter().cloned().collect();
-        folded_vec.sort();
-        let mut expanded_vec: Vec<String> = self.perf.history.expanded.iter().cloned().collect();
-        expanded_vec.sort();
-        let cache_key = TableCacheKey {
-            mode,
-            live,
-            snapshot: self.snapshot.clone(),
-            answer: answer.clone(),
-            trends: moment_trends.clone(),
-            frame,
-            seconds_bits: seconds.to_bits(),
-            bits,
-            byte_unit: crate::frontend::units::ByteUnit::current(),
-            locale: argus_core::i18n::locale(),
-            shown_keys: shown_keys.clone(),
-            sort_key,
-            descending,
-            search: search.clone(),
-            folded: folded_vec,
-            expanded: expanded_vec,
-            kinds_version: self.perf.history.kinds.version,
-        };
-        let prepared = if let Some(cached) = self
-            .perf
-            .history
-            .table_cache
-            .as_ref()
-            .filter(|c| c.key == cache_key)
-        {
-            cached.data.clone()
+        let byte_unit = crate::frontend::units::ByteUnit::current();
+        let locale = argus_core::i18n::locale();
+        let seconds_bits = seconds.to_bits();
+        let cache_hit = self.perf.history.table_cache.as_ref().is_some_and(|c| {
+            let k = &c.key;
+            let same_arc = match (&k.snapshot, &self.snapshot) {
+                (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+                (None, None) => true,
+                _ => false,
+            };
+            let same_answer = match (&k.answer, &answer) {
+                (Some(a), Some(b)) => a.same(b),
+                (None, None) => true,
+                _ => false,
+            };
+            let same_trends = match (&k.trends, &moment_trends) {
+                (Some(a), Some(b)) => Rc::ptr_eq(a, b),
+                (None, None) => true,
+                _ => false,
+            };
+            k.mode == mode
+                && k.live == live
+                && same_arc
+                && same_answer
+                && same_trends
+                && k.frame == frame
+                && k.seconds_bits == seconds_bits
+                && k.bits == bits
+                && k.byte_unit == byte_unit
+                && k.locale == locale
+                && k.shown_keys == shown_keys
+                && k.sort_key == sort_key
+                && k.descending == descending
+                && k.search == search
+                && k.kinds_version == self.perf.history.kinds.version
+                && same_set(&k.folded, &self.perf.history.folded)
+                && same_set(&k.expanded, &self.perf.history.expanded)
+        });
+        let prepared = if cache_hit {
+            self.perf
+                .history
+                .table_cache
+                .as_ref()
+                .expect("checked cache hit")
+                .data
+                .clone()
         } else {
+            let mut folded_vec: Vec<String> = self.perf.history.folded.iter().cloned().collect();
+            folded_vec.sort();
+            let mut expanded_vec: Vec<String> =
+                self.perf.history.expanded.iter().cloned().collect();
+            expanded_vec.sort();
+            let cache_key = TableCacheKey {
+                mode,
+                live,
+                snapshot: self.snapshot.clone(),
+                answer: answer.clone(),
+                trends: moment_trends.clone(),
+                frame,
+                seconds_bits,
+                bits,
+                byte_unit,
+                locale,
+                shown_keys: shown_keys.clone(),
+                sort_key,
+                descending,
+                search: search.clone(),
+                folded: folded_vec,
+                expanded: expanded_vec,
+                kinds_version: self.perf.history.kinds.version,
+            };
             let live_slice = self.snapshot.as_ref().map_or(&[][..], |s| &s.processes);
             let recorded = |process| ProcRef::Recorded(process);
             let processes: Vec<ProcRef<'_>> = if live {

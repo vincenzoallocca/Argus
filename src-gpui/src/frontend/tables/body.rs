@@ -278,13 +278,9 @@ pub(super) struct Frame {
     filled: bool,
     /// The name column's width, which stays in place.
     name: Pixels,
-    /// The scrolled columns: their widths, where each starts and what they
-    /// add up to, derived from the component's column prefix sums.
-    widths: Vec<Pixels>,
-    origins: Vec<Pixels>,
+    /// The scrolled columns: `(origin, width, text_end)` packed in one slice.
+    columns: Vec<(Pixels, Pixels, bool)>,
     total: Pixels,
-    /// Whether each scrolled column ends its text at the right.
-    ends: Vec<bool>,
     /// Where the rows have their scrolled columns, worked out by the first
     /// row of the frame.
     lane: Cell<Option<Lane>>,
@@ -307,15 +303,14 @@ impl Frame {
         let delegate = state.delegate();
         let columns = delegate.fields.len().min(delegate.columns.len());
         let width = |column: usize| state.col_width(column).unwrap_or_default();
-        let widths: Vec<Pixels> = (1..columns).map(width).collect();
         let fixed_width = if columns > 0 { width(0) } else { px(0.) };
         let mut end = fixed_width;
-        let origins = widths
-            .iter()
-            .map(|width| {
+        let scrolled = (1..columns)
+            .map(|col| {
+                let w = width(col);
                 let origin = end - fixed_width;
-                end += *width;
-                origin
+                end += w;
+                (origin, w, delegate.fields[col].end)
             })
             .collect();
         let rows = delegate.rows.len();
@@ -332,16 +327,8 @@ impl Frame {
             right_clicked: state.right_clicked_row(),
             filled: height > px(0.) && height <= px(ROW_HEIGHT) * rows as f32,
             name: fixed_width,
-            widths,
-            origins,
+            columns: scrolled,
             total: end - fixed_width,
-            ends: delegate
-                .fields
-                .iter()
-                .take(columns)
-                .skip(1)
-                .map(|field| field.end)
-                .collect(),
             lane: Cell::new(None),
         }
     }
@@ -376,18 +363,17 @@ impl Frame {
         // The first column that ends past either edge of the viewport: the
         // columns' ends grow with their place.
         let ends_past = |edge: Pixels| {
-            self.origins
+            self.columns
                 .iter()
-                .zip(&self.widths)
-                .position(|(origin, width)| *origin + *width > edge)
-                .unwrap_or(self.widths.len())
+                .position(|&(origin, width, _)| origin + width > edge)
+                .unwrap_or(self.columns.len())
         };
         // Up to the column the viewport ends in, and one more past it as the
         // component draws: that one shows in the empty column's space after
         // the list (`render_last_empty_col`) when it starts there.
         let first = ends_past(viewport.start);
         let last = (ends_past(viewport.end) + 2)
-            .min(self.widths.len())
+            .min(self.columns.len())
             .max(first);
         let lane = Lane {
             left: row.origin.x,
@@ -406,8 +392,7 @@ impl Frame {
     fn column_at(&self, x: Pixels) -> Option<usize> {
         let lane = self.lane.get()?;
         column_at(
-            &self.origins,
-            &self.widths,
+            &self.columns,
             self.name,
             if gpui_kit::gpui::is_right_to_left_interface() {
                 lane.left + lane.width - x
@@ -420,15 +405,9 @@ impl Frame {
 }
 
 /// The field at `x` from a row's left edge: 0 for the name column `name`
-/// wide, else one past the scrolled column (starting at `origins`,
-/// `widths` wide, scrolled by `offset`) that holds it.
-fn column_at(
-    origins: &[Pixels],
-    widths: &[Pixels],
-    name: Pixels,
-    x: Pixels,
-    offset: Pixels,
-) -> Option<usize> {
+/// wide, else one past the scrolled column `(origin, width, _)` scrolled by
+/// `offset` that holds it.
+fn column_at(columns: &[(Pixels, Pixels, bool)], name: Pixels, x: Pixels, offset: Pixels) -> Option<usize> {
     if x < px(0.) {
         return None;
     }
@@ -436,10 +415,9 @@ fn column_at(
         return Some(0);
     }
     let along = x - name - offset;
-    origins
+    columns
         .iter()
-        .zip(widths)
-        .position(|(origin, width)| along >= *origin && along < *origin + *width)
+        .position(|&(origin, width, _)| along >= origin && along < origin + width)
         .map(|scrolled| scrolled + 1)
 }
 
@@ -696,9 +674,10 @@ impl Element for Cells {
         let cells = window.with_scroll_mask(list_mask, across, |window| {
             let mut drawn = Vec::with_capacity(cells.len());
             for (scrolled, cell) in cells {
-                let along = frame.origins[scrolled] + lane.offset.x;
+                let (col_origin, col_width, col_end) = frame.columns[scrolled];
+                let along = col_origin + lane.offset.x;
                 let origin = if mirrored {
-                    point(list.right() - along - frame.widths[scrolled], list.origin.y)
+                    point(list.right() - along - col_width, list.origin.y)
                 } else {
                     list.origin + point(along, px(0.))
                 };
@@ -706,22 +685,22 @@ impl Element for Cells {
                     Content::Text(mut cell) => {
                         let bounds = Bounds::new(
                             window.pixel_snap_point(origin),
-                            size(
-                                px(snapped(frame.widths[scrolled]) / scale),
-                                px(cell_height / scale),
-                            ),
+                            size(px(snapped(col_width) / scale), px(cell_height / scale)),
                         );
                         // Of what the cell's box gives its content
                         // (`cell_box`), the text reads the alignment.
-                        cell.align(if text_right(frame.ends[scrolled], cx) {
+                        cell.align(if text_right(col_end, cx) {
                             TextAlign::Right
                         } else {
                             TextAlign::Left
                         });
-                        let placed = window
-                            .with_content_mask(Some(ContentMask { bounds }), |window| {
+                        let placed = if cell.needs_mask(window) {
+                            window.with_content_mask(Some(ContentMask { bounds }), |window| {
                                 cell.settle(bounds, 0., window, cx)
-                            });
+                            })
+                        } else {
+                            cell.settle(bounds, 0., window, cx)
+                        };
                         drawn.push(DrawnCell::Text {
                             paint: cell.paint,
                             bounds,
@@ -734,14 +713,14 @@ impl Element for Cells {
                             .h_flex()
                             .h_full()
                             .child(
-                                cell_box(frame.widths[scrolled], frame.ends[scrolled], cx)
+                                cell_box(col_width, col_end, cx)
                                     .h_full()
                                     .child(content_element),
                             )
                             .into_any_element();
                         element.layout_as_root(
                             size(
-                                AvailableSpace::Definite(frame.widths[scrolled]),
+                                AvailableSpace::Definite(col_width),
                                 AvailableSpace::Definite(list.size.height),
                             ),
                             window,
@@ -783,10 +762,7 @@ impl Element for Cells {
                         bounds,
                         placed,
                     } => {
-                        let bounds = *bounds;
-                        window.with_content_mask(Some(ContentMask { bounds }), |window| {
-                            paint.draw(bounds, placed.as_ref(), window, cx)
-                        });
+                        paint.draw(*bounds, placed.as_ref(), window, cx);
                     }
                     DrawnCell::Element(element) => element.paint(window, cx),
                 }
@@ -899,9 +875,12 @@ mod tests {
     use gpui_kit::gpui::{Pixels, px};
 
     fn at(x: f32, offset: f32) -> Option<usize> {
-        let widths: Vec<Pixels> = vec![px(70.), px(100.), px(50.)];
-        let origins: Vec<Pixels> = vec![px(0.), px(70.), px(170.)];
-        column_at(&origins, &widths, px(200.), px(x), px(offset))
+        let columns: Vec<(Pixels, Pixels, bool)> = vec![
+            (px(0.), px(70.), false),
+            (px(70.), px(100.), false),
+            (px(170.), px(50.), false),
+        ];
+        column_at(&columns, px(200.), px(x), px(offset))
     }
 
     #[test]

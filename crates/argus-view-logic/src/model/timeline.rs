@@ -5,7 +5,7 @@ use argus_core::hardware::Hardware;
 
 use super::process_rows::split_scope;
 use super::user_groups::UserGroups;
-use super::{AppKeys, disk_rate, identity};
+use super::{AppKeys, disk_rate};
 
 pub const CPU_TEMPERATURE_SERIES: &str = "derived.cpuTemperature";
 
@@ -38,7 +38,7 @@ pub fn battery_power(batteries: &[argus_core::hardware::BatteryStats]) -> Option
     Some(sum_mw as f64 / 1000.0)
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug)]
 pub enum SeriesKey {
     SystemCpu,
     SystemCpuKernel,
@@ -262,6 +262,220 @@ impl SeriesKey {
             _ => None,
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum KeyRef<'a> {
+    SystemCpu,
+    SystemCpuKernel,
+    CoreCpu(usize),
+    CoreKernel(usize),
+    SystemMemUsed,
+    TotalsDisk,
+    TotalsNetwork,
+    TotalsGpu,
+    TotalsBatteryPower,
+    CpuTemperature,
+    MemoryTemperature,
+    BoardFan(u8),
+    CpuMhz,
+    PowerPackage,
+    PowerCores,
+    PowerGraphics,
+    PowerMemory,
+    DiskActive(u32),
+    DiskRead(u32),
+    DiskWrite(u32),
+    DiskResponseMs(u32),
+    DiskTemperature(u32),
+    NicRx(&'a str),
+    NicTx(&'a str),
+    GpuUtil(&'a str),
+    GpuEngine(&'a str, usize),
+    GpuDedicatedUsed(&'a str),
+    GpuSharedUsed(&'a str),
+    GpuTemperature(&'a str),
+    GpuHotspot(&'a str),
+    GpuMemoryTemperature(&'a str),
+    GpuFanRpm(&'a str),
+    GpuPower(&'a str),
+    GpuBoardPower(&'a str),
+    GpuInstantPower(&'a str),
+    GpuAveragePower(&'a str),
+    GpuClockMhz(&'a str),
+    GpuMemoryClockMhz(&'a str),
+    NpuUtil(&'a str),
+    BatteryPercent(&'a str),
+    BatteryRate(&'a str),
+    BatteryCapacity(&'a str),
+    BatteryVoltage(&'a str),
+    BatteryTemperature(&'a str),
+    ProcessCpu(&'a str),
+    ProcessMem(&'a str),
+    GroupCpu(&'a str),
+    GroupMem(&'a str),
+}
+
+impl KeyRef<'_> {
+    fn to_owned_key(self) -> SeriesKey {
+        match self {
+            Self::SystemCpu => SeriesKey::SystemCpu,
+            Self::SystemCpuKernel => SeriesKey::SystemCpuKernel,
+            Self::CoreCpu(i) => SeriesKey::CoreCpu(i),
+            Self::CoreKernel(i) => SeriesKey::CoreKernel(i),
+            Self::SystemMemUsed => SeriesKey::SystemMemUsed,
+            Self::TotalsDisk => SeriesKey::TotalsDisk,
+            Self::TotalsNetwork => SeriesKey::TotalsNetwork,
+            Self::TotalsGpu => SeriesKey::TotalsGpu,
+            Self::TotalsBatteryPower => SeriesKey::TotalsBatteryPower,
+            Self::CpuTemperature => SeriesKey::CpuTemperature,
+            Self::MemoryTemperature => SeriesKey::MemoryTemperature,
+            Self::BoardFan(c) => SeriesKey::BoardFan(c),
+            Self::CpuMhz => SeriesKey::CpuMhz,
+            Self::PowerPackage => SeriesKey::PowerPackage,
+            Self::PowerCores => SeriesKey::PowerCores,
+            Self::PowerGraphics => SeriesKey::PowerGraphics,
+            Self::PowerMemory => SeriesKey::PowerMemory,
+            Self::DiskActive(i) => SeriesKey::DiskActive(i),
+            Self::DiskRead(i) => SeriesKey::DiskRead(i),
+            Self::DiskWrite(i) => SeriesKey::DiskWrite(i),
+            Self::DiskResponseMs(i) => SeriesKey::DiskResponseMs(i),
+            Self::DiskTemperature(i) => SeriesKey::DiskTemperature(i),
+            Self::NicRx(s) => SeriesKey::NicRx(s.to_owned()),
+            Self::NicTx(s) => SeriesKey::NicTx(s.to_owned()),
+            Self::GpuUtil(s) => SeriesKey::GpuUtil(s.to_owned()),
+            Self::GpuEngine(s, e) => SeriesKey::GpuEngine(s.to_owned(), e),
+            Self::GpuDedicatedUsed(s) => SeriesKey::GpuDedicatedUsed(s.to_owned()),
+            Self::GpuSharedUsed(s) => SeriesKey::GpuSharedUsed(s.to_owned()),
+            Self::GpuTemperature(s) => SeriesKey::GpuTemperature(s.to_owned()),
+            Self::GpuHotspot(s) => SeriesKey::GpuHotspot(s.to_owned()),
+            Self::GpuMemoryTemperature(s) => SeriesKey::GpuMemoryTemperature(s.to_owned()),
+            Self::GpuFanRpm(s) => SeriesKey::GpuFanRpm(s.to_owned()),
+            Self::GpuPower(s) => SeriesKey::GpuPower(s.to_owned()),
+            Self::GpuBoardPower(s) => SeriesKey::GpuBoardPower(s.to_owned()),
+            Self::GpuInstantPower(s) => SeriesKey::GpuInstantPower(s.to_owned()),
+            Self::GpuAveragePower(s) => SeriesKey::GpuAveragePower(s.to_owned()),
+            Self::GpuClockMhz(s) => SeriesKey::GpuClockMhz(s.to_owned()),
+            Self::GpuMemoryClockMhz(s) => SeriesKey::GpuMemoryClockMhz(s.to_owned()),
+            Self::NpuUtil(s) => SeriesKey::NpuUtil(s.to_owned()),
+            Self::BatteryPercent(s) => SeriesKey::BatteryPercent(s.to_owned()),
+            Self::BatteryRate(s) => SeriesKey::BatteryRate(s.to_owned()),
+            Self::BatteryCapacity(s) => SeriesKey::BatteryCapacity(s.to_owned()),
+            Self::BatteryVoltage(s) => SeriesKey::BatteryVoltage(s.to_owned()),
+            Self::BatteryTemperature(s) => SeriesKey::BatteryTemperature(s.to_owned()),
+            Self::ProcessCpu(s) => SeriesKey::ProcessCpu(s.to_owned()),
+            Self::ProcessMem(s) => SeriesKey::ProcessMem(s.to_owned()),
+            Self::GroupCpu(s) => SeriesKey::GroupCpu(s.to_owned()),
+            Self::GroupMem(s) => SeriesKey::GroupMem(s.to_owned()),
+        }
+    }
+}
+
+trait AsKeyRef {
+    fn as_key_ref(&self) -> KeyRef<'_>;
+}
+
+impl AsKeyRef for SeriesKey {
+    fn as_key_ref(&self) -> KeyRef<'_> {
+        match self {
+            Self::SystemCpu => KeyRef::SystemCpu,
+            Self::SystemCpuKernel => KeyRef::SystemCpuKernel,
+            Self::CoreCpu(i) => KeyRef::CoreCpu(*i),
+            Self::CoreKernel(i) => KeyRef::CoreKernel(*i),
+            Self::SystemMemUsed => KeyRef::SystemMemUsed,
+            Self::TotalsDisk => KeyRef::TotalsDisk,
+            Self::TotalsNetwork => KeyRef::TotalsNetwork,
+            Self::TotalsGpu => KeyRef::TotalsGpu,
+            Self::TotalsBatteryPower => KeyRef::TotalsBatteryPower,
+            Self::CpuTemperature => KeyRef::CpuTemperature,
+            Self::MemoryTemperature => KeyRef::MemoryTemperature,
+            Self::BoardFan(c) => KeyRef::BoardFan(*c),
+            Self::CpuMhz => KeyRef::CpuMhz,
+            Self::PowerPackage => KeyRef::PowerPackage,
+            Self::PowerCores => KeyRef::PowerCores,
+            Self::PowerGraphics => KeyRef::PowerGraphics,
+            Self::PowerMemory => KeyRef::PowerMemory,
+            Self::DiskActive(i) => KeyRef::DiskActive(*i),
+            Self::DiskRead(i) => KeyRef::DiskRead(*i),
+            Self::DiskWrite(i) => KeyRef::DiskWrite(*i),
+            Self::DiskResponseMs(i) => KeyRef::DiskResponseMs(*i),
+            Self::DiskTemperature(i) => KeyRef::DiskTemperature(*i),
+            Self::NicRx(s) => KeyRef::NicRx(s),
+            Self::NicTx(s) => KeyRef::NicTx(s),
+            Self::GpuUtil(s) => KeyRef::GpuUtil(s),
+            Self::GpuEngine(s, e) => KeyRef::GpuEngine(s, *e),
+            Self::GpuDedicatedUsed(s) => KeyRef::GpuDedicatedUsed(s),
+            Self::GpuSharedUsed(s) => KeyRef::GpuSharedUsed(s),
+            Self::GpuTemperature(s) => KeyRef::GpuTemperature(s),
+            Self::GpuHotspot(s) => KeyRef::GpuHotspot(s),
+            Self::GpuMemoryTemperature(s) => KeyRef::GpuMemoryTemperature(s),
+            Self::GpuFanRpm(s) => KeyRef::GpuFanRpm(s),
+            Self::GpuPower(s) => KeyRef::GpuPower(s),
+            Self::GpuBoardPower(s) => KeyRef::GpuBoardPower(s),
+            Self::GpuInstantPower(s) => KeyRef::GpuInstantPower(s),
+            Self::GpuAveragePower(s) => KeyRef::GpuAveragePower(s),
+            Self::GpuClockMhz(s) => KeyRef::GpuClockMhz(s),
+            Self::GpuMemoryClockMhz(s) => KeyRef::GpuMemoryClockMhz(s),
+            Self::NpuUtil(s) => KeyRef::NpuUtil(s),
+            Self::BatteryPercent(s) => KeyRef::BatteryPercent(s),
+            Self::BatteryRate(s) => KeyRef::BatteryRate(s),
+            Self::BatteryCapacity(s) => KeyRef::BatteryCapacity(s),
+            Self::BatteryVoltage(s) => KeyRef::BatteryVoltage(s),
+            Self::BatteryTemperature(s) => KeyRef::BatteryTemperature(s),
+            Self::ProcessCpu(s) => KeyRef::ProcessCpu(s),
+            Self::ProcessMem(s) => KeyRef::ProcessMem(s),
+            Self::GroupCpu(s) => KeyRef::GroupCpu(s),
+            Self::GroupMem(s) => KeyRef::GroupMem(s),
+        }
+    }
+}
+
+impl AsKeyRef for KeyRef<'_> {
+    fn as_key_ref(&self) -> KeyRef<'_> {
+        *self
+    }
+}
+
+impl PartialEq for SeriesKey {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_key_ref() == other.as_key_ref()
+    }
+}
+
+impl Eq for SeriesKey {}
+
+impl std::hash::Hash for SeriesKey {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.as_key_ref().hash(state);
+    }
+}
+
+impl PartialEq for dyn AsKeyRef + '_ {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_key_ref() == other.as_key_ref()
+    }
+}
+
+impl Eq for dyn AsKeyRef + '_ {}
+
+impl std::hash::Hash for dyn AsKeyRef + '_ {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.as_key_ref().hash(state);
+    }
+}
+
+impl<'a> std::borrow::Borrow<dyn AsKeyRef + 'a> for SeriesKey {
+    fn borrow(&self) -> &(dyn AsKeyRef + 'a) {
+        self
+    }
+}
+
+fn format_identity(pid: u32, create_time: i64, buf: &mut [u8; 40]) -> &str {
+    use std::io::Write;
+    let mut cursor = std::io::Cursor::new(&mut buf[..]);
+    let _ = write!(cursor, "{pid}:{create_time}");
+    let len = cursor.position() as usize;
+    std::str::from_utf8(&buf[..len]).expect("ascii identity")
 }
 
 pub struct Timeline {
@@ -499,8 +713,12 @@ impl Timeline {
         };
         let finite_opt = |v: Option<f32>| v.and_then(finite);
         let samples = &mut self.samples;
-        let mut push_some = |key: SeriesKey, value: f64| {
-            let list = samples.entry(key).or_default();
+        let mut push_some = |key: KeyRef<'_>, value: f64| {
+            let list = if let Some(existing) = samples.get_mut(&key as &dyn AsKeyRef) {
+                existing
+            } else {
+                samples.entry(key.to_owned_key()).or_default()
+            };
             if list.back().map(|p| p.0) == Some(now) {
                 if let Some(back) = list.back_mut() {
                     back.1 = Some(value);
@@ -515,154 +733,151 @@ impl Timeline {
 
         let sys = &snapshot.system;
         if let Some(v) = finite(sys.cpu) {
-            push_some(SeriesKey::SystemCpu, v);
+            push_some(KeyRef::SystemCpu, v);
         }
         if let Some(v) = finite(sys.cpu_kernel) {
-            push_some(SeriesKey::SystemCpuKernel, v);
+            push_some(KeyRef::SystemCpuKernel, v);
         }
         for (i, &val) in sys.cores.iter().enumerate() {
             if let Some(v) = finite_opt(val) {
-                push_some(SeriesKey::CoreCpu(i), v);
+                push_some(KeyRef::CoreCpu(i), v);
             }
         }
         for (i, &val) in sys.core_kernel.iter().enumerate() {
             if let Some(v) = finite_opt(val) {
-                push_some(SeriesKey::CoreKernel(i), v);
+                push_some(KeyRef::CoreKernel(i), v);
             }
         }
-        push_some(SeriesKey::SystemMemUsed, sys.mem_used as f64);
+        push_some(KeyRef::SystemMemUsed, sys.mem_used as f64);
 
         let hw = &snapshot.hardware;
         if let Some(v) = hw.cpu_mhz.map(f64::from) {
-            push_some(SeriesKey::CpuMhz, v);
+            push_some(KeyRef::CpuMhz, v);
         }
         if let Some(v) = finite_opt(hw.power.package) {
-            push_some(SeriesKey::PowerPackage, v);
+            push_some(KeyRef::PowerPackage, v);
         }
         if let Some(v) = finite_opt(hw.power.cores) {
-            push_some(SeriesKey::PowerCores, v);
+            push_some(KeyRef::PowerCores, v);
         }
         if let Some(v) = finite_opt(hw.power.graphics) {
-            push_some(SeriesKey::PowerGraphics, v);
+            push_some(KeyRef::PowerGraphics, v);
         }
         if let Some(v) = finite_opt(hw.power.memory) {
-            push_some(SeriesKey::PowerMemory, v);
+            push_some(KeyRef::PowerMemory, v);
         }
 
         for disk in &hw.disks {
             let idx = disk.info.index;
             if let Some(v) = finite_opt(disk.active) {
-                push_some(SeriesKey::DiskActive(idx), v);
+                push_some(KeyRef::DiskActive(idx), v);
             }
             if let Some(v) = disk.read.map(|v| v as f64) {
-                push_some(SeriesKey::DiskRead(idx), v);
+                push_some(KeyRef::DiskRead(idx), v);
             }
             if let Some(v) = disk.write.map(|v| v as f64) {
-                push_some(SeriesKey::DiskWrite(idx), v);
+                push_some(KeyRef::DiskWrite(idx), v);
             }
             if let Some(v) = finite_opt(disk.response_ms) {
-                push_some(SeriesKey::DiskResponseMs(idx), v);
+                push_some(KeyRef::DiskResponseMs(idx), v);
             }
             if let Some(v) = finite_opt(disk.temperature) {
-                push_some(SeriesKey::DiskTemperature(idx), v);
+                push_some(KeyRef::DiskTemperature(idx), v);
             }
         }
         for nic in &hw.nics {
-            let id = &nic.info.id;
-            push_some(SeriesKey::NicRx(id.clone()), nic.rx as f64);
-            push_some(SeriesKey::NicTx(id.clone()), nic.tx as f64);
+            let id = nic.info.id.as_str();
+            push_some(KeyRef::NicRx(id), nic.rx as f64);
+            push_some(KeyRef::NicTx(id), nic.tx as f64);
         }
         for gpu in &hw.gpus {
-            let id = &gpu.info.id;
+            let id = gpu.info.id.as_str();
             if let Some(v) = finite(gpu.util) {
-                push_some(SeriesKey::GpuUtil(id.clone()), v);
+                push_some(KeyRef::GpuUtil(id), v);
             }
-            push_some(
-                SeriesKey::GpuDedicatedUsed(id.clone()),
-                gpu.dedicated_used as f64,
-            );
-            push_some(SeriesKey::GpuSharedUsed(id.clone()), gpu.shared_used as f64);
+            push_some(KeyRef::GpuDedicatedUsed(id), gpu.dedicated_used as f64);
+            push_some(KeyRef::GpuSharedUsed(id), gpu.shared_used as f64);
             if let Some(v) = finite_opt(gpu.temperature) {
-                push_some(SeriesKey::GpuTemperature(id.clone()), v);
+                push_some(KeyRef::GpuTemperature(id), v);
             }
             if let Some(details) = gpu.details.as_deref() {
                 if let Some(v) = finite_opt(details.hotspot_c) {
-                    push_some(SeriesKey::GpuHotspot(id.clone()), v);
+                    push_some(KeyRef::GpuHotspot(id), v);
                 }
                 if let Some(v) = finite_opt(details.memory_c) {
-                    push_some(SeriesKey::GpuMemoryTemperature(id.clone()), v);
+                    push_some(KeyRef::GpuMemoryTemperature(id), v);
                 }
             }
             if let Some(v) = gpu.fan_rpm.map(f64::from) {
-                push_some(SeriesKey::GpuFanRpm(id.clone()), v);
+                push_some(KeyRef::GpuFanRpm(id), v);
             }
             if let Some(v) = finite_opt(gpu.power) {
-                push_some(SeriesKey::GpuPower(id.clone()), v);
+                push_some(KeyRef::GpuPower(id), v);
             }
             if let Some(v) = finite_opt(gpu.board_power) {
-                push_some(SeriesKey::GpuBoardPower(id.clone()), v);
+                push_some(KeyRef::GpuBoardPower(id), v);
             }
             if let Some(details) = gpu.details.as_deref().filter(|d| !d.power_held) {
                 if let Some(v) = finite_opt(details.instant_watts) {
-                    push_some(SeriesKey::GpuInstantPower(id.clone()), v);
+                    push_some(KeyRef::GpuInstantPower(id), v);
                 }
                 if let Some(v) = finite_opt(details.average_watts) {
-                    push_some(SeriesKey::GpuAveragePower(id.clone()), v);
+                    push_some(KeyRef::GpuAveragePower(id), v);
                 }
             }
             if let Some(v) = finite_opt(gpu.clock_mhz) {
-                push_some(SeriesKey::GpuClockMhz(id.clone()), v);
+                push_some(KeyRef::GpuClockMhz(id), v);
             }
             if let Some(v) = finite_opt(gpu.memory_clock_mhz) {
-                push_some(SeriesKey::GpuMemoryClockMhz(id.clone()), v);
+                push_some(KeyRef::GpuMemoryClockMhz(id), v);
             }
             for (ei, &val) in gpu.engines.iter().enumerate() {
                 if let Some(v) = finite(val) {
-                    push_some(SeriesKey::GpuEngine(id.clone(), ei), v);
+                    push_some(KeyRef::GpuEngine(id, ei), v);
                 }
             }
         }
         for npu in &hw.npus {
             if let Some(v) = finite_opt(npu.util) {
-                push_some(SeriesKey::NpuUtil(npu.id.clone()), v);
+                push_some(KeyRef::NpuUtil(npu.id.as_str()), v);
             }
         }
         for bat in &hw.batteries {
-            let id = &bat.info.id;
+            let id = bat.info.id.as_str();
             if let Some(v) = finite(bat.percent) {
-                push_some(SeriesKey::BatteryPercent(id.clone()), v);
+                push_some(KeyRef::BatteryPercent(id), v);
             }
             if let Some(v) = bat.rate.map(f64::from) {
-                push_some(SeriesKey::BatteryRate(id.clone()), v);
+                push_some(KeyRef::BatteryRate(id), v);
             }
             if let Some(v) = bat.capacity.map(f64::from) {
-                push_some(SeriesKey::BatteryCapacity(id.clone()), v);
+                push_some(KeyRef::BatteryCapacity(id), v);
             }
             if let Some(v) = bat.voltage.map(f64::from) {
-                push_some(SeriesKey::BatteryVoltage(id.clone()), v);
+                push_some(KeyRef::BatteryVoltage(id), v);
             }
             if let Some(v) = finite_opt(bat.temperature) {
-                push_some(SeriesKey::BatteryTemperature(id.clone()), v);
+                push_some(KeyRef::BatteryTemperature(id), v);
             }
         }
 
         if let Some(v) = cpu_temperature(hw) {
-            push_some(SeriesKey::CpuTemperature, v);
+            push_some(KeyRef::CpuTemperature, v);
         }
         let memory = hw.memory_sensors.as_deref();
         if let Some(v) = memory.and_then(|memory| memory.hottest_celsius()) {
-            push_some(SeriesKey::MemoryTemperature, f64::from(v));
+            push_some(KeyRef::MemoryTemperature, f64::from(v));
         }
         for fan in hw.cpu_sensors.iter().flat_map(|s| &s.board_fans) {
             if let Some(v) = finite(fan.rpm) {
-                push_some(SeriesKey::BoardFan(fan.channel), v);
+                push_some(KeyRef::BoardFan(fan.channel), v);
             }
         }
         if let Some(v) = disk_rate(&hw.disks) {
-            push_some(SeriesKey::TotalsDisk, v);
+            push_some(KeyRef::TotalsDisk, v);
         }
         push_some(
-            SeriesKey::TotalsNetwork,
+            KeyRef::TotalsNetwork,
             hw.nics.iter().map(|n| (n.rx + n.tx) as f64).sum(),
         );
         if let Some(v) = hw
@@ -671,22 +886,24 @@ impl Timeline {
             .filter_map(|g| finite(g.util))
             .reduce(f64::max)
         {
-            push_some(SeriesKey::TotalsGpu, v);
+            push_some(KeyRef::TotalsGpu, v);
         }
         if let Some(v) = battery_power(&hw.batteries) {
-            push_some(SeriesKey::TotalsBatteryPower, v.abs());
+            push_some(KeyRef::TotalsBatteryPower, v.abs());
         }
 
         self.push_usage(snapshot, now, oldest);
         let sample_cap_limit = sample_capacity(self.times.len() + 4);
         self.samples.retain(|_, list| {
-            if list.back().map(|p| p.0) != Some(now) {
+            let alive = if list.back().map(|p| p.0) != Some(now) {
                 append_sample(list, (now, None));
                 while list.len() > 2 && list[1].0 < oldest {
                     list.pop_front();
                 }
-            }
-            let alive = list.iter().any(|(_, v)| v.is_some());
+                list.iter().any(|(_, v)| v.is_some())
+            } else {
+                true
+            };
             if alive && list.capacity() > sample_cap_limit {
                 list.shrink_to(sample_cap_limit);
             }
@@ -718,13 +935,16 @@ impl Timeline {
         // same-name parent ending) and as its own or a parent's package and
         // WebView2 details arrive (`origin`): then every row is worked out again.
         let mut regroup = false;
+        let mut id_buf = [0u8; 40];
         for p in &snapshot.processes {
-            let usage = if let Some(key) = p.instance_key.as_deref()
-                && let Some(usage) = self.processes.get_mut(key)
-            {
+            let key = match p.instance_key.as_deref() {
+                Some(key) => key,
+                None => format_identity(p.pid, p.create_time.0, &mut id_buf),
+            };
+            let usage = if let Some(usage) = self.processes.get_mut(key) {
                 usage
             } else {
-                self.processes.entry(identity(p)).or_default()
+                self.processes.entry(key.to_owned()).or_default()
             };
             if usage.tick == tick {
                 continue;
@@ -763,11 +983,11 @@ impl Timeline {
         if regroup {
             let keys = AppKeys::of(&snapshot.processes);
             for (index, p) in snapshot.processes.iter().enumerate() {
-                let usage = if let Some(id) = p.instance_key.as_deref() {
-                    self.processes.get_mut(id)
-                } else {
-                    self.processes.get_mut(&identity(p))
+                let id = match p.instance_key.as_deref() {
+                    Some(key) => key,
+                    None => format_identity(p.pid, p.create_time.0, &mut id_buf),
                 };
+                let usage = self.processes.get_mut(id);
                 let key = keys.get(index);
                 if let Some(usage) = usage
                     && usage.app.as_deref() != Some(key)

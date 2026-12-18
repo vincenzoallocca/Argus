@@ -770,8 +770,6 @@ pub enum AppCommand {
         help: crate::help::Help,
     },
     OpenLatestRelease,
-    OpenCommunity,
-    OpenChannel,
     OpenLogDir,
     ListServices,
     ControlService {
@@ -1215,8 +1213,6 @@ impl AppCommand {
             Self::OpenProjectPage { .. } => "open_project_page",
             Self::OpenHelp { .. } => "open_help",
             Self::OpenLatestRelease => "open_latest_release",
-            Self::OpenCommunity => "open_community",
-            Self::OpenChannel => "open_channel",
             Self::OpenLogDir => "open_log_dir",
             Self::ListServices => "list_services",
             Self::ControlService { .. } => "control_service",

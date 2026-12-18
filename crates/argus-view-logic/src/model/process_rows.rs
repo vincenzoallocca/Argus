@@ -117,9 +117,15 @@ impl Row {
     /// The rows under one heading, or of a list without headings, in the
     /// places `order` gives them (`keep_places`), after `out`.
     fn place_under(order: &HashMap<&str, usize>, fresh: Vec<Row>, out: &mut Vec<Row>) {
-        // `beside[0]` lists the top-level rows, `beside[i + 1]` the rows
-        // under row `i`, each with its place.
-        let mut beside: Vec<Vec<(f64, usize)>> = vec![Vec::new(); fresh.len() + 1];
+        let len = fresh.len();
+        if len == 0 {
+            return;
+        }
+        // `(parent_slot, place, row_index)` where `0` is top-level and `i + 1`
+        // is under row `i`. Storing all siblings in one flat buffer avoids
+        // allocating `len + 1` separate vectors on every sample.
+        let mut entries: Vec<(usize, f64, usize)> = Vec::with_capacity(len);
+        let mut last_place: Vec<f64> = vec![-1.; len + 1];
         let mut above: Vec<usize> = Vec::new();
         for (i, row) in fresh.iter().enumerate() {
             while above
@@ -128,22 +134,39 @@ impl Row {
             {
                 above.pop();
             }
-            let rows = &mut beside[above.last().map_or(0, |&parent| parent + 1)];
+            let parent = above.last().map_or(0, |&p| p + 1);
             let place = match order.get(row.key.as_str()) {
                 Some(&index) => index as f64,
-                None => rows.last().map_or(-1., |&(place, _)| place) + 1e-6,
+                None => last_place[parent] + 1e-6,
             };
-            rows.push((place, i));
+            last_place[parent] = place;
+            entries.push((parent, place, i));
             above.push(i);
         }
-        for rows in &mut beside {
-            rows.sort_by(|a, b| a.0.total_cmp(&b.0));
+        entries.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+        // Index contiguous sibling runs by parent slot.
+        let mut ranges: Vec<(usize, usize)> = vec![(0, 0); len + 1];
+        let mut start = 0;
+        while start < entries.len() {
+            let parent = entries[start].0;
+            let mut end = start + 1;
+            while end < entries.len() && entries[end].0 == parent {
+                end += 1;
+            }
+            ranges[parent] = (start, end);
+            start = end;
         }
         let mut fresh: Vec<Option<Row>> = fresh.into_iter().map(Some).collect();
-        let mut next: Vec<usize> = beside[0].iter().rev().map(|&(_, i)| i).collect();
+        let (root_start, root_end) = ranges[0];
+        let mut next: Vec<usize> = entries[root_start..root_end]
+            .iter()
+            .rev()
+            .map(|&(_, _, i)| i)
+            .collect();
         while let Some(i) = next.pop() {
             out.extend(fresh[i].take());
-            next.extend(beside[i + 1].iter().rev().map(|&(_, i)| i));
+            let (s, e) = ranges[i + 1];
+            next.extend(entries[s..e].iter().rev().map(|&(_, _, child)| child));
         }
     }
 }
@@ -396,28 +419,46 @@ pub(super) fn group_rows(
                 }
             };
             // AppKeys outlives this pass. Borrow its strings for the index
-            // and keep the member lists in first-seen order. Only a row
-            // with multiple members needs an owned group key.
-            let mut index = HashMap::with_capacity(indices.len());
-            let mut groups = Vec::new();
+            // and keep single-process apps inline without allocating a Vec.
+            enum Members {
+                One(u32),
+                Many(Vec<u32>),
+            }
+            let mut index: HashMap<&str, usize> = HashMap::with_capacity(indices.len());
+            let mut groups: Vec<(&str, Members)> = Vec::with_capacity(indices.len());
             for &idx in indices {
                 if !visible(idx) {
                     continue;
                 }
                 let key = keys.get(idx as usize);
-                let slot = *index.entry(key).or_insert_with(|| {
-                    groups.push((key, Vec::new()));
-                    groups.len() - 1
-                });
-                groups[slot].1.push(idx);
+                match index.get(key).copied() {
+                    Some(slot) => match &mut groups[slot].1 {
+                        Members::One(first) => {
+                            let first = *first;
+                            groups[slot].1 = Members::Many(vec![first, idx]);
+                        }
+                        Members::Many(list) => list.push(idx),
+                    },
+                    None => {
+                        let slot = groups.len();
+                        index.insert(key, slot);
+                        groups.push((key, Members::One(idx)));
+                    }
+                }
             }
             top.reserve(groups.len());
-            for (key, mut members) in groups {
-                // The first member stands for the app (`lead_order`); the
-                // details panel reads it too.
-                members.sort_by_key(|&idx| lead_order(&processes[idx as usize]));
-                let Some(&first_idx) = members.first() else {
-                    continue;
+            for (key, grouped_members) in groups {
+                let (first_idx, members_opt) = match grouped_members {
+                    Members::One(idx) => (idx, None),
+                    Members::Many(mut members) => {
+                        // The first member stands for the app (`lead_order`); the
+                        // details panel reads it too.
+                        members.sort_by_key(|&idx| lead_order(&processes[idx as usize]));
+                        let Some(&first_idx) = members.first() else {
+                            continue;
+                        };
+                        (first_idx, Some(members))
+                    }
                 };
                 let first = &processes[first_idx as usize];
                 let name = first.name.as_ref();
@@ -429,9 +470,12 @@ pub(super) fn group_rows(
                 } else {
                     String::new()
                 };
+                let members_slice = members_opt
+                    .as_deref()
+                    .unwrap_or(std::slice::from_ref(&first_idx));
                 // A search that names the app shows all of it; otherwise only the matches.
                 let shown = if !query.is_empty() && !query.finds(&label) && !query.finds(name) {
-                    let shown: Vec<u32> = members
+                    let shown: Vec<u32> = members_slice
                         .iter()
                         .copied()
                         .filter(|&idx| matches(&processes[idx as usize]) || titled(idx))
@@ -443,7 +487,7 @@ pub(super) fn group_rows(
                 } else {
                     None
                 };
-                if members.len() == 1 {
+                let Some(members) = members_opt else {
                     let detail = if first.web_view.is_none() {
                         detail
                     } else {
@@ -457,7 +501,7 @@ pub(super) fn group_rows(
                     }
                     top.push(row);
                     continue;
-                }
+                };
                 let scoped_key =
                     user.map_or_else(|| key.to_owned(), |group| scoped_key(key, &group.id));
                 let gpu = gpu_usage::aggregate(
@@ -587,7 +631,12 @@ pub(super) fn group_rows(
                         entry_count,
                     },
                 },
-                title: argus_core::i18n::text(&format!("processes.section.{section_key}")),
+                title: argus_core::i18n::text(match section {
+                    SectionKind::Apps => "processes.section.apps",
+                    SectionKind::Background => "processes.section.background",
+                    SectionKind::Windows => "processes.section.windows",
+                    SectionKind::User => "processes.section.user",
+                }),
                 sort_name: SortKey::default(),
                 detail: String::new(),
                 depth: 0,

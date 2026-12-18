@@ -444,6 +444,8 @@ pub struct CollectorWith<S, P, G, H> {
     /// By PID, the instance that had it as the counters were read
     /// (`ProcessSource::instance`).
     gpu_owners: HashMap<u32, (NtBirthTicks, bool)>,
+    busy_gpus: Vec<u64>,
+    app_pids: Vec<u32>,
     seq: u64,
 }
 
@@ -526,6 +528,8 @@ where
             gpu_index: Vec::new(),
             gpu_totals: HashMap::new(),
             gpu_owners: HashMap::new(),
+            busy_gpus: Vec::new(),
+            app_pids: Vec::new(),
             seq: 0,
         }
     }
@@ -586,11 +590,11 @@ where
         let logical_cpus = self.system.logical_cpus();
         let precise_idle = self.system.precise_idle_fraction();
         self.processes.prefetch(logical_cpus);
-        let busy_gpus = gpu_usage
-            .as_ref()
-            .map(|(usage, _)| busy_gpu_luids(usage))
-            .unwrap_or_default();
-        let mut hardware = self.hardware.sample(&busy_gpus);
+        self.busy_gpus.clear();
+        if let Some((usage, _)) = &gpu_usage {
+            fill_busy_gpu_luids(usage, &mut self.busy_gpus);
+        }
+        let mut hardware = self.hardware.sample(&self.busy_gpus);
         let mut processes = sample_phase("processes", || {
             self.processes.sample(logical_cpus, precise_idle)
         });
@@ -621,9 +625,18 @@ where
         let sessions = self.system.sessions();
 
         let windows = self.processes.taskbar_windows();
-        let apps: HashSet<u32> = windows.iter().map(|w| w.pid).collect();
-        for p in &mut processes {
-            p.app_window = apps.contains(&p.pid);
+        self.app_pids.clear();
+        self.app_pids.extend(windows.iter().map(|w| w.pid));
+        self.app_pids.sort_unstable();
+        self.app_pids.dedup();
+        if self.app_pids.is_empty() {
+            for p in &mut processes {
+                p.app_window = false;
+            }
+        } else {
+            for p in &mut processes {
+                p.app_window = self.app_pids.binary_search(&p.pid).is_ok();
+            }
         }
 
         // Where the processor clock checks out, total and per-processor usage
@@ -660,13 +673,11 @@ where
     /// or periodically when starting with zero hardware GPUs; at most every 10s.
     fn follow_gpu_changes(&mut self) {
         const INTERVAL: Duration = Duration::from_secs(10);
-        let unknown = self
+        let has_unknown = self
             .gpu_processes
             .as_ref()
-            .map(G::unknown_adapters)
-            .cloned()
-            .unwrap_or_default();
-        if unknown.is_empty() && !self.hardware.gpu_needs_refresh() {
+            .is_some_and(|g| !g.unknown_adapters().is_empty());
+        if !has_unknown && !self.hardware.gpu_needs_refresh() {
             return;
         }
         if self
@@ -675,6 +686,12 @@ where
         {
             return;
         }
+        let unknown = self
+            .gpu_processes
+            .as_ref()
+            .map(G::unknown_adapters)
+            .cloned()
+            .unwrap_or_default();
         self.gpus_enumerated = Some(Instant::now());
         sample_phase("gpu-enumerate", || self.hardware.refresh_gpus(&unknown));
         let adapters = self.hardware.gpu_adapters();
@@ -776,6 +793,9 @@ where
                     })
                     .clone()
             });
+            if !g.engines.is_empty() {
+                p.gpu_engines.reserve(g.engines.len());
+            }
             for engine in g.engines {
                 let adapter_index = lookup_adapter(&self.gpu_index, engine.luid);
                 let name = self
@@ -803,16 +823,16 @@ where
     }
 }
 
-fn busy_gpu_luids(usage: &HashMap<u32, ProcessGpu>) -> Vec<u64> {
-    let mut luids: Vec<u64> = usage
-        .values()
-        .flat_map(|g| &g.engines)
-        .filter(|e| e.util > 0.0)
-        .map(|e| e.luid)
-        .collect();
-    luids.sort_unstable();
-    luids.dedup();
-    luids
+fn fill_busy_gpu_luids(usage: &HashMap<u32, ProcessGpu>, out: &mut Vec<u64>) {
+    out.extend(
+        usage
+            .values()
+            .flat_map(|g| &g.engines)
+            .filter(|e| e.util > 0.0)
+            .map(|e| e.luid),
+    );
+    out.sort_unstable();
+    out.dedup();
 }
 
 #[cfg(all(test, windows))]
@@ -977,7 +997,9 @@ mod tests {
                 ..Default::default()
             },
         );
-        assert_eq!(busy_gpu_luids(&usage), vec![11]);
+        let mut luids = Vec::new();
+        fill_busy_gpu_luids(&usage, &mut luids);
+        assert_eq!(luids, vec![11]);
     }
     #[cfg(windows)]
     #[test]

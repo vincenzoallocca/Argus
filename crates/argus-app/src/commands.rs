@@ -1474,22 +1474,6 @@ pub fn open_latest_release(shell: &dyn ShellPort, repository: &str) -> Result<()
     shell.open_url(&format!("{repository}/releases/latest"))
 }
 
-pub fn open_community(shell: &dyn ShellPort) -> Result<(), String> {
-    shell.open_url(
-        manifest()["community"]["url"]
-            .as_str()
-            .expect("community URL"),
-    )
-}
-
-pub fn open_channel(shell: &dyn ShellPort) -> Result<(), String> {
-    shell.open_url(
-        manifest()["community"]["channel"]
-            .as_str()
-            .expect("channel URL"),
-    )
-}
-
 pub fn open_log_dir(shell: &dyn ShellPort, app_log_dir: &Path) -> Result<(), String> {
     shell.open_folder(&app_log_dir.join("diagnostics"))
 }

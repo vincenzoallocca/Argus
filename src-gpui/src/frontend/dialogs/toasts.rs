@@ -210,10 +210,7 @@ impl Desktop {
         }
         if self.nav.ticks.is_multiple_of(4) {
             self.announce_update(window, cx);
-            changed |= self.announce_portable();
-            changed |= self.announce_star();
         }
-        changed |= self.tick_star();
         changed |= self.announce_administrator();
         changed |= self.tick_hotkey(window, cx);
         changed |= self.tick_settings();
@@ -228,9 +225,7 @@ impl Desktop {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        // The star request keeps the corner; notices stack above it.
-        let (star, star_moving) = self.star_card(window, cx).unzip();
-        if self.overlay.toasts.is_empty() && star.is_none() {
+        if self.overlay.toasts.is_empty() {
             return None;
         }
         let p = self.nav.palette;
@@ -242,7 +237,7 @@ impl Desktop {
         let pane = (self.nav.page == Page::Processes && self.details_shown())
             .then(|| px(self.details_display_width(window)) + px(28.))
             .filter(|&right| viewport.width - right >= width + px(20.));
-        let mut animating = star_moving.unwrap_or(false);
+        let mut animating = false;
         let stack = div()
             .absolute()
             .right(pane.unwrap_or(px(20.)))
@@ -391,7 +386,7 @@ impl Desktop {
                         })),
                     )
             }))
-            .children(star);
+        ;
         if animating {
             window.request_animation_frame();
         }

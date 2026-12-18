@@ -1,7 +1,6 @@
 //! About: the app and this build (its version, permissions and the notes of
 //! what it changed), then where to find help. A page of its own in the
 //! navigation, after Settings.
-mod community;
 
 use super::*;
 use crate::frontend::widgets::{ToastKind, Tone, service_connected};
@@ -121,7 +120,7 @@ impl Desktop {
                             .min_w_0()
                             .pt(px(4.))
                             .pb(px(32.))
-                            .child(self.about_overview(width, window, cx)),
+                            .child(self.about_overview(width, cx)),
                     )
                     .child(scrollbar::scrollbar(
                         "about-scrollbar",
@@ -133,12 +132,7 @@ impl Desktop {
     }
 
     /// The app and this build, then where to find help.
-    fn about_overview(
-        &mut self,
-        width: f32,
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
+    fn about_overview(&mut self, width: f32, cx: &mut Context<Self>) -> AnyElement {
         let p = self.nav.palette;
         let content = (width - 24. - scrollbar::SIZE).min(CONTENT);
         // The actions grow with the font. Stack before they squeeze the
@@ -285,7 +279,6 @@ impl Desktop {
             )
             .element,
         );
-        cards.push(self.community_links(content, window, cx));
         cards.push(
             self.setting_text(
                 "onboarding",

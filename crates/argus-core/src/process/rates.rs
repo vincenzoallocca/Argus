@@ -920,7 +920,8 @@ impl ProcessTracker {
             (!row.counters_pending && row.threads > 0 && created.to_birth_ms() == row.create_time)
                 .then_some((row.pid, created))
         };
-        let mut browser_parents = std::collections::HashSet::new();
+        let mut browser_parents: std::collections::HashSet<(u32, NtBirthTicks)> =
+            std::collections::HashSet::new();
         for row in rows.iter() {
             let Some(key) = instance(row) else {
                 continue;

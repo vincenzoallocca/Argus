@@ -182,15 +182,34 @@ pub fn app_key(processes: &[ProcessRow], process: &ProcessRow) -> String {
         )
 }
 
+fn push_lowercase(out: &mut String, s: &str) {
+    if s.is_ascii() {
+        for b in s.bytes() {
+            out.push(b.to_ascii_lowercase() as char);
+        }
+    } else {
+        for ch in s.chars() {
+            out.extend(ch.to_lowercase());
+        }
+    }
+}
+
+fn prefixed_lowercase(prefix: &str, value: &str) -> String {
+    let mut out = String::with_capacity(prefix.len() + value.len());
+    out.push_str(prefix);
+    push_lowercase(&mut out, value);
+    out
+}
+
 /// The key a process has by itself, before the package and ancestry rules
 /// look at the processes around it; none for one that goes by its parents.
 fn own_key(p: &ProcessRow) -> Option<String> {
     if let Some(app) = p.app_id.as_deref() {
-        return Some(format!("g:app:{}", app.to_lowercase()));
+        return Some(prefixed_lowercase("g:app:", app));
     }
     p.package
         .as_deref()
-        .map(|package| format!("g:package:{}", package.to_lowercase()))
+        .map(|package| prefixed_lowercase("g:package:", package))
 }
 
 /// The row of the process at the top of an ancestry chain; an orphaned or

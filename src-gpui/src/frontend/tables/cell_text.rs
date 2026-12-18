@@ -543,6 +543,11 @@ impl Element for CellText {
 }
 
 impl CellText {
+    /// Whether `settle` reads the enclosing content mask (for a hint clip or text audit).
+    pub(super) fn needs_mask(&self, window: &Window) -> bool {
+        self.hint.is_some() || window.audits_text()
+    }
+
     /// Places the text in a cell at `bounds` and reports the cell's hint:
     /// what the element does as it prepaints, also for a row that draws its
     /// cells itself (`body`). `top` is how far down the cell lies in the

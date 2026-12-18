@@ -147,8 +147,7 @@ fn notes_in<'a>(locale: &str, release: &'a ReleaseEntry) -> &'a str {
 impl Desktop {
     /// Started by the task manager replacement (Ctrl+Shift+Esc): the system
     /// may be struggling, so this run shows nothing that can wait. What it
-    /// holds back (the welcome, the star card, the portable copy's notice)
-    /// comes at a later start of its own.
+    /// holds back (the welcome and update notices) comes at a later start.
     pub(in crate::frontend) fn holds_back(&self) -> bool {
         self.held.info.task_manager
     }
@@ -250,7 +249,6 @@ impl Desktop {
     fn show_welcome(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if f64::from(self.held.settings.onboarding) < number(configuration(), "onboardingVersion") {
             self.open_dialog("onboarding", json!({"step":0}), window, cx);
-            self.skip_star_this_run();
             return;
         }
         if self.held.info.updated && self.held.settings.seen_version != env!("CARGO_PKG_VERSION") {

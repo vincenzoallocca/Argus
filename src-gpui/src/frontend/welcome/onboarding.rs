@@ -56,9 +56,6 @@ impl Desktop {
             self.act(FrontendAction::CloseOverlay, window, cx);
             return;
         }
-        if self.portable() {
-            self.mark_portable_noticed();
-        }
         self.overlay.busy.insert("onboarding".into());
         // Not keyed to the settings cache: a settings change still under way
         // must not swallow this request.

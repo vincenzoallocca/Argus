@@ -81,6 +81,56 @@ impl<T> Cached<T> {
     }
 }
 
+#[cfg(windows)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+struct AppKey {
+    full_name: Box<str>,
+    aumid: Box<str>,
+}
+
+#[cfg(windows)]
+trait AsAppKey {
+    fn as_app_key(&self) -> (&str, &str);
+}
+
+#[cfg(windows)]
+impl AsAppKey for AppKey {
+    fn as_app_key(&self) -> (&str, &str) {
+        (&self.full_name, &self.aumid)
+    }
+}
+
+#[cfg(windows)]
+impl AsAppKey for (&str, &str) {
+    fn as_app_key(&self) -> (&str, &str) {
+        *self
+    }
+}
+
+#[cfg(windows)]
+impl PartialEq for dyn AsAppKey + '_ {
+    fn eq(&self, other: &Self) -> bool {
+        self.as_app_key() == other.as_app_key()
+    }
+}
+
+#[cfg(windows)]
+impl Eq for dyn AsAppKey + '_ {}
+
+#[cfg(windows)]
+impl std::hash::Hash for dyn AsAppKey + '_ {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        self.as_app_key().hash(state);
+    }
+}
+
+#[cfg(windows)]
+impl<'a> std::borrow::Borrow<dyn AsAppKey + 'a> for AppKey {
+    fn borrow(&self) -> &(dyn AsAppKey + 'a) {
+        self
+    }
+}
+
 #[derive(Default)]
 struct Inner {
     by_path: HashMap<String, Cached<FileMeta>>,
@@ -95,9 +145,9 @@ struct Inner {
     icon_ids: HashMap<Arc<[u8]>, u32>,
     /// By package full name and app ID: one package version's app.
     #[cfg(windows)]
-    apps: HashMap<(Box<str>, Box<str>), Cached<AppMeta>>,
+    apps: HashMap<AppKey, Cached<AppMeta>>,
     #[cfg(windows)]
-    apps_pending: HashSet<(Box<str>, Box<str>)>,
+    apps_pending: HashSet<AppKey>,
 }
 
 pub struct MetaStore {
@@ -245,25 +295,28 @@ impl MetaStore {
     /// The packaged app a process runs as; schedules resolution on a miss.
     #[cfg(windows)]
     pub(crate) fn app_or_request(&self, identity: &Identity) -> Option<Arc<AppMeta>> {
-        let key = (identity.full_name.clone(), identity.aumid.clone());
+        let lookup = (identity.full_name.as_ref(), identity.aumid.as_ref());
         {
             let inner = self.inner.read().unwrap();
-            if let Some(app) = inner.apps.get(&key) {
+            if let Some(app) = inner.apps.get(&lookup as &dyn AsAppKey) {
                 return Some(app.meta.clone());
             }
-            if inner.apps_pending.contains(&key) {
+            if inner.apps_pending.contains(&lookup as &dyn AsAppKey) {
                 return None;
             }
         }
         let mut inner = self.inner.write().unwrap();
-        if let Some(cached) = inner.apps.get(&key) {
+        if let Some(cached) = inner.apps.get(&lookup as &dyn AsAppKey) {
             return Some(cached.meta.clone());
         }
-        if !inner.apps_pending.contains(&key)
+        if !inner.apps_pending.contains(&lookup as &dyn AsAppKey)
             && inner.apps_pending.len() < MAX_PENDING_APPS
             && self.apps.try_send(identity.clone()).is_ok()
         {
-            inner.apps_pending.insert(key);
+            inner.apps_pending.insert(AppKey {
+                full_name: identity.full_name.clone(),
+                aumid: identity.aumid.clone(),
+            });
         }
         None
     }
@@ -399,7 +452,10 @@ impl MetaStore {
 
     #[cfg(windows)]
     fn insert_app(&self, identity: Identity, app: AppMeta) {
-        let key = (identity.full_name, identity.aumid);
+        let key = AppKey {
+            full_name: identity.full_name,
+            aumid: identity.aumid,
+        };
         let mut inner = self.inner.write().unwrap();
         inner.apps_pending.remove(&key);
         inner.apps.insert(
@@ -415,11 +471,14 @@ impl MetaStore {
 #[cfg(windows)]
 pub(crate) fn is_remote_path(path: &str) -> bool {
     let trimmed = path.trim();
-    let lower = trimmed.to_ascii_lowercase();
-    if lower.starts_with(r"\\?\unc\")
-        || lower.starts_with(r"\??\unc\")
-        || lower.starts_with(r"\device\mup\")
-        || lower.starts_with(r"\\?\globalroot\device\mup\")
+    let bytes = trimmed.as_bytes();
+    let starts_icase = |prefix: &[u8]| {
+        bytes.len() >= prefix.len() && bytes[..prefix.len()].eq_ignore_ascii_case(prefix)
+    };
+    if starts_icase(br"\\?\unc\")
+        || starts_icase(br"\??\unc\")
+        || starts_icase(br"\device\mup\")
+        || starts_icase(br"\\?\globalroot\device\mup\")
     {
         return true;
     }
@@ -825,7 +884,11 @@ mod category_tests {
         store.app_or_request(&retry);
         let inner = store.inner.read().unwrap();
         assert!(inner.pending.contains_key(r"c:\pressure\retry.exe"));
-        assert!(inner.apps_pending.contains(&(retry.full_name, retry.aumid)));
+        assert!(
+            inner
+                .apps_pending
+                .contains(&(retry.full_name.as_ref(), retry.aumid.as_ref()) as &dyn AsAppKey)
+        );
     }
 
     #[test]
