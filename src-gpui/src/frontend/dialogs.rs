@@ -379,7 +379,10 @@ impl Desktop {
             ),
             "notices" => (
                 label("settings.about.notices.dialog"),
-                include_str!("../../../THIRD-PARTY-NOTICES.txt").into(),
+                argus_core::packed_text::unpack(include_bytes!(concat!(
+                    env!("OUT_DIR"),
+                    "/notices.z"
+                ))),
                 None,
             ),
             "shortcuts" => (label("settings.shortcuts.title"), String::new(), None),

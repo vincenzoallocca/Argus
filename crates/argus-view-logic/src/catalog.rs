@@ -3,31 +3,12 @@
 //! `src-gpui`), which passes it on to the component library as well.
 pub fn register() {
     use argus_core::i18n::{Locale, register_embedded_catalog};
-    macro_rules! catalogs { ($locale:literal,$($name:literal),*) => { &[$(($name,include_str!(concat!("../../../locales/",$locale,"/",$name,".json")))),*] }; }
+    // Packed by build.rs.
     macro_rules! register {
         ($locale:ident, $tag:literal) => {
             register_embedded_catalog(
                 Locale::$locale,
-                catalogs!(
-                    $tag,
-                    "actions",
-                    "common",
-                    "components",
-                    "connections",
-                    "details",
-                    "fileLock",
-                    "format",
-                    "history",
-                    "onboarding",
-                    "performance",
-                    "processes",
-                    "services",
-                    "settings",
-                    "shell",
-                    "startup",
-                    "tasks",
-                    "updates"
-                ),
+                include_bytes!(concat!(env!("OUT_DIR"), "/", $tag, ".json.z")),
             );
         };
     }

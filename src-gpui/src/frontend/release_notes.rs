@@ -10,23 +10,28 @@ use std::sync::OnceLock;
 
 /// The changelog compiled into the app in `locale`: one file per language,
 /// translated entry for entry from the Simplified Chinese one.
-pub(super) fn source(locale: Locale) -> &'static str {
-    match locale {
-        Locale::ZhCn => include_str!("../../../changelog/zh-CN.md"),
-        Locale::ZhTw => include_str!("../../../changelog/zh-TW.md"),
-        Locale::EnUs => include_str!("../../../changelog/en-US.md"),
-        Locale::EsEs => include_str!("../../../changelog/es-ES.md"),
-        Locale::DeDe => include_str!("../../../changelog/de-DE.md"),
-        Locale::JaJp => include_str!("../../../changelog/ja-JP.md"),
-        Locale::KoKr => include_str!("../../../changelog/ko-KR.md"),
-        Locale::FrFr => include_str!("../../../changelog/fr-FR.md"),
-        Locale::RuRu => include_str!("../../../changelog/ru-RU.md"),
-        Locale::TrTr => include_str!("../../../changelog/tr-TR.md"),
-        Locale::PtBr => include_str!("../../../changelog/pt-BR.md"),
-        Locale::HeIl => include_str!("../../../changelog/he-IL.md"),
-        Locale::UkUa => include_str!("../../../changelog/uk-UA.md"),
-        Locale::ArSa => include_str!("../../../changelog/ar-SA.md"),
+pub(super) fn source(locale: Locale) -> String {
+    macro_rules! packed {
+        ($tag:literal) => {
+            include_bytes!(concat!(env!("OUT_DIR"), "/changelog-", $tag, ".z")).as_slice()
+        };
     }
+    argus_core::packed_text::unpack(match locale {
+        Locale::ZhCn => packed!("zh-CN"),
+        Locale::ZhTw => packed!("zh-TW"),
+        Locale::EnUs => packed!("en-US"),
+        Locale::EsEs => packed!("es-ES"),
+        Locale::DeDe => packed!("de-DE"),
+        Locale::JaJp => packed!("ja-JP"),
+        Locale::KoKr => packed!("ko-KR"),
+        Locale::FrFr => packed!("fr-FR"),
+        Locale::RuRu => packed!("ru-RU"),
+        Locale::TrTr => packed!("tr-TR"),
+        Locale::PtBr => packed!("pt-BR"),
+        Locale::HeIl => packed!("he-IL"),
+        Locale::UkUa => packed!("uk-UA"),
+        Locale::ArSa => packed!("ar-SA"),
+    })
 }
 
 /// What a group of changes is, for its colour and its order.
@@ -286,7 +291,7 @@ mod tests {
     #[test]
     fn every_entry_of_the_changelogs_has_changes() {
         for locale in Locale::ALL {
-            for (heading, body) in entries(source(locale)) {
+            for (heading, body) in entries(&source(locale)) {
                 assert!(parse(body).changes() > 0, "{locale:?}: {heading}");
             }
         }
@@ -312,9 +317,11 @@ mod tests {
                 groups.collect::<Vec<_>>(),
             )
         };
-        let original = entries(source(Locale::SOURCE));
+        let original = source(Locale::SOURCE);
+        let original = entries(&original);
         for locale in Locale::ALL {
-            let translated = entries(source(locale));
+            let translated = source(locale);
+            let translated = entries(&translated);
             let headings =
                 |list: &[(&str, &str)]| list.iter().map(|(h, _)| h.to_string()).collect::<Vec<_>>();
             assert_eq!(headings(&translated), headings(&original), "{locale:?}");

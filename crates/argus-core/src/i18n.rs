@@ -238,51 +238,35 @@ const UNSET: u8 = u8::MAX;
 static CURRENT: AtomicU8 = AtomicU8::new(UNSET);
 
 type Entries = HashMap<String, String>;
-type EmbeddedSections = &'static [(&'static str, &'static str)];
 
-enum ApplicationCatalog {
-    Loaded(Entries),
-    Embedded {
-        sections: EmbeddedSections,
-        entries: OnceLock<Entries>,
-    },
+/// An application's texts in one language: compressed JSON, one object per
+/// namespace, read when the language is first looked up.
+struct ApplicationCatalog {
+    packed: &'static [u8],
+    entries: OnceLock<Entries>,
 }
 
 impl ApplicationCatalog {
     fn entries(&self) -> &Entries {
-        match self {
-            Self::Loaded(entries) => entries,
-            Self::Embedded { sections, entries } => {
-                entries.get_or_init(|| parse_sections(sections))
+        self.entries.get_or_init(|| {
+            let mut entries = HashMap::new();
+            if let Ok(value) = serde_json::from_str(&crate::packed_text::unpack(self.packed)) {
+                flatten("", value, &mut entries);
             }
-        }
+            entries
+        })
     }
-}
-
-fn parse_sections(sections: &[(&str, &str)]) -> Entries {
-    let mut entries = HashMap::new();
-    for (namespace, json) in sections {
-        if let Ok(value) = serde_json::from_str(json) {
-            flatten(namespace, value, &mut entries);
-        }
-    }
-    entries
 }
 
 static APPLICATION_CATALOGS: [OnceLock<ApplicationCatalog>; Locale::ALL.len()] =
     [const { OnceLock::new() }; Locale::ALL.len()];
 
-/// Registers additional application catalogs without coupling collectors or
-/// service executables to a particular user interface.
-pub fn register_catalog(locale: Locale, sections: &[(&str, &str)]) {
-    APPLICATION_CATALOGS[locale as usize]
-        .get_or_init(|| ApplicationCatalog::Loaded(parse_sections(sections)));
-}
-
-/// Registers static resources without parsing languages the application never looks up.
-pub fn register_embedded_catalog(locale: Locale, sections: EmbeddedSections) {
-    APPLICATION_CATALOGS[locale as usize].get_or_init(|| ApplicationCatalog::Embedded {
-        sections,
+/// Registers an application's texts without coupling collectors or service
+/// executables to a particular user interface, and without reading languages
+/// the application never looks up.
+pub fn register_embedded_catalog(locale: Locale, packed: &'static [u8]) {
+    APPLICATION_CATALOGS[locale as usize].get_or_init(|| ApplicationCatalog {
+        packed,
         entries: OnceLock::new(),
     });
 }
