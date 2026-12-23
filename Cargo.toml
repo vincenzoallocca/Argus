@@ -102,9 +102,36 @@ windows = { version = "0.101.0", features = [
 [profile.release]
 codegen-units = 1
 lto = "fat"
-opt-level = 3
+opt-level = "s"
 panic = "abort"
 strip = true
+
+[profile.release.package.tiny-skia]
+opt-level = 3
+
+[profile.release.package.tiny-skia-path]
+opt-level = 3
+
+[profile.release.package.gpui]
+opt-level = 3
+
+[profile.release.package.gpui_platform_windows]
+opt-level = 3
+
+[profile.release.package.gpui_renderer_d3d11]
+opt-level = 3
+
+[profile.release.package.taffy]
+opt-level = 3
+
+[profile.release.package.argus-core]
+opt-level = 3
+
+[profile.release.package.argus-view-logic]
+opt-level = 3
+
+[profile.release.package.miniz_oxide]
+opt-level = 3
 
 # Quick builds: the release configuration without link-time optimization
 # across crates, which is where nearly all the time of a release rebuild goes
