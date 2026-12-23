@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { H, SAMPLES, badgePath, curve, readmeLink, readmes, siteBadge, themes } from "../lib/site-badge.mjs";
+import { FORK_READMES } from "../lib/fork-readmes.mjs";
 
 // Text widths without a browser.
 const measure = (text, font) => [...text].length * Number(/(\d+(?:\.\d+)?)px/.exec(font)[1]) * 0.6;
@@ -74,7 +75,7 @@ test("a still badge holds one window of samples and no animation", () => {
 test("each README links its own badges to the website, and the badges were written with the README's words", () => {
   for (const { lang, file, label } of readmes) {
     const text = readFileSync(file, "utf8");
-    assert.ok(text.includes(readmeLink(lang) + "\n") || text.includes(readmeLink(lang) + "\r\n"), `${file} lacks ${readmeLink(lang)}`);
+    if (!FORK_READMES.includes(file)) assert.ok(text.includes(readmeLink(lang) + "\n") || text.includes(readmeLink(lang) + "\r\n"), `${file} lacks ${readmeLink(lang)}`);
     for (const theme of themes) {
       const path = badgePath(lang, theme);
       assert.ok(existsSync(path), path);

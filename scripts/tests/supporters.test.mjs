@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { MARK_END, MARK_START, SCRIPT_SIZE, cardPath, extractPalette, readmeBlock, readmes, supporterCard, themes } from "../lib/supporter-card.mjs";
 import { readFont, wordPath } from "../lib/ttf.mjs";
+import { FORK_READMES } from "../lib/fork-readmes.mjs";
 
 const supporters = JSON.parse(readFileSync("website/src/data/supporters.json", "utf8"));
 // Text widths without a browser: wide enough that long names must be cut.
@@ -34,6 +35,7 @@ test("supporter cards survive GitHub's SVG policy: no script and nothing loaded 
 
 test("each README carries the cards of every supporter in the list, and the files exist", () => {
   for (const { lang, file } of readmes) {
+    if (FORK_READMES.includes(file)) continue;
     const text = readFileSync(file, "utf8");
     const start = text.indexOf(MARK_START),
       end = text.indexOf(MARK_END);

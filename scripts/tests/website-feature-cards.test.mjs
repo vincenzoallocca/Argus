@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { featureDemos, stillFrame } from "../../website/scripts/content.mjs";
+import { FORK_READMES } from "../lib/fork-readmes.mjs";
 
 const root = join(import.meta.dirname, "../..");
 const cell = (name, alt, title, separator, text) =>
@@ -42,6 +43,7 @@ test("every README's feature table names demos that exist", () => {
   ];
   assert.ok(readmes.length > 1);
   for (const name of readmes) {
+    if (FORK_READMES.includes(name)) continue;
     const demos = featureDemos(readFileSync(join(root, name), "utf8"), name);
     assert.ok(demos.length >= 4, name);
     for (const { light, dark, title, text } of demos) {

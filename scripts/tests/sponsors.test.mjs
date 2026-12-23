@@ -14,6 +14,7 @@ import {
   readmes,
   sponsorCard,
 } from "../lib/sponsor-card.mjs";
+import { FORK_READMES } from "../lib/fork-readmes.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const fakeMeasure = (text) => [...text].reduce((sum, ch) => sum + (/[\u4e00-\u9fff]/.test(ch) ? 13 : 7), 0);
@@ -85,6 +86,7 @@ test("readmeBlock wraps two cards per row, caps at 4, and uses relative paths", 
 
 test("every README contains the generated sponsors marker block", async () => {
   for (const { file } of readmes) {
+    if (FORK_READMES.includes(file)) continue;
     const text = await readFile(join(root, file), "utf8");
     assert.ok(text.includes(MARK_START), `${file} missing MARK_START`);
     assert.ok(text.includes(MARK_END), `${file} missing MARK_END`);

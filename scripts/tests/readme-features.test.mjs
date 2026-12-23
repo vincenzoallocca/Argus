@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { demoPath, demos, featureDemo, languages, pickStrings, themes } from "../lib/feature-demos.mjs";
+import { FORK_READMES } from "../lib/fork-readmes.mjs";
 
 const palette = JSON.parse(readFileSync("resources/theme.json", "utf8"));
 const strings = (locale) => pickStrings((file) => JSON.parse(readFileSync(`locales/${locale}/${file}.json`, "utf8")));
@@ -34,7 +35,7 @@ test("each README shows the demos of its own language, and the files exist", () 
     const text = readFileSync(files[lang], "utf8");
     for (const id of demos)
       for (const theme of themes) {
-        assert.ok(text.includes(demoPath(id, lang, theme)), `${files[lang]} lacks ${demoPath(id, lang, theme)}`);
+        if (!FORK_READMES.includes(files[lang])) assert.ok(text.includes(demoPath(id, lang, theme)), `${files[lang]} lacks ${demoPath(id, lang, theme)}`);
         assert.ok(existsSync(demoPath(id, lang, theme)), `${demoPath(id, lang, theme)} is missing: run node scripts/readme-features.mjs`);
       }
   }

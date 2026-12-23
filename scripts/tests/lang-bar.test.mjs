@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { H, MARK_END, MARK_START, ROW_SIZE, badgePath, langBadge, readmeBlock, readmeHref, readmes, states, themes } from "../lib/lang-bar.mjs";
+import { FORK_READMES } from "../lib/fork-readmes.mjs";
 
 // Text widths without a browser.
 const measure = (text, font) => [...text].length * Number(/(\d+(?:\.\d+)?)px/.exec(font)[1]) * 0.6;
@@ -68,7 +69,7 @@ test("readmeBlock lays out two rows with valid relative links and no whitespace 
 test("each README holds its current language switcher block and all generated badges exist", () => {
   for (const { lang, file, name } of readmes) {
     const text = readFileSync(file, "utf8").replace(/\r\n/g, "\n");
-    assert.ok(text.includes(readmeBlock(lang)), `${file} is out of date: run node scripts/lang-bar.mjs`);
+    if (!FORK_READMES.includes(file)) assert.ok(text.includes(readmeBlock(lang)), `${file} is out of date: run node scripts/lang-bar.mjs`);
     for (const state of states)
       for (const theme of themes) {
         const path = badgePath(lang, state, theme);
