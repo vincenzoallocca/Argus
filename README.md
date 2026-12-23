@@ -4,7 +4,7 @@
 
 # Argus
 
-### Fast. Native. Zero-BS Windows Task Manager.
+Fast. Native. Zero-BS Windows Task Manager.
 
 An optimized, ad-free, zero-nag fork of **[Ray-lea/Argus](https://github.com/Ray-lea/Argus)** by **[vincenzoallocca](https://github.com/vincenzoallocca)** ([vincenzoallocca.dev](https://vincenzoallocca.dev)) — built in Rust on top of GPUI Kit, replacing bloated default Windows Task Manager (`Taskmgr.exe`) with instant response times and smooth refresh-rate-locked graphs.
 
@@ -139,6 +139,8 @@ node scripts/build.mjs --quick --skip-helpers  # Fast iteration build
 
 ## License & Upstream
 
-Maintained fork: **[vincenzoallocca/Argus](https://github.com/vincenzoallocca/Argus)** · **[Releases](https://github.com/vincenzoallocca/Argus/releases)** · **[vincenzoallocca.dev](https://vincenzoallocca.dev)**  
-Forked from **[Ray-lea/Argus](https://github.com/Ray-lea/Argus)**. Licensed under **[`AGPL-3.0-or-later`](LICENSE)**.  
+Maintained fork: **[vincenzoallocca/Argus](https://github.com/vincenzoallocca/Argus)** · **[Releases](https://github.com/vincenzoallocca/Argus/releases)** · **[vincenzoallocca.dev](https://vincenzoallocca.dev)**
+
+Forked from **[Ray-lea/Argus](https://github.com/Ray-lea/Argus)**. Licensed under **[`AGPL-3.0-or-later`](LICENSE)**.
+
 Third-party notices: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) · Full docs: [`docs-en/`](docs-en/) · [`docs/`](docs/)

@@ -1,9 +1,9 @@
 //! The taskbar monitor drawn into premultiplied BGRA for a layered window.
-//! What it shows and where, in each of the four styles, along a horizontal
+//! What it shows and where, in each of the five styles, along a horizontal
 //! taskbar or down a vertical one, is laid out in
 //! `argus_view_logic::taskbar_layout` (no GPUI), re-exported here.
 //!
-//! The text is set as the interface sets its own (`gpui-pre-windows`
+//! The text is set as the interface sets its own (`gpui_platform_windows`
 //! `direct_write.rs`): DirectWrite lays it out in the interface's face, with
 //! tabular figures and the interface language's fallback for other scripts;
 //! each glyph is sampled three times per pixel across, the samples averaged
@@ -413,6 +413,10 @@ fn sparkline(
     }
 }
 
+/// How much of a curve's own strength a curve behind labels keeps: the
+/// text drawn over it stays the loudest thing in its row.
+const BEHIND: f32 = 0.62;
+
 /// The weight of names and of values: values as the interface's emphasis
 /// (Medium, which Segoe UI Variable draws at exactly 500 on its weight axis);
 /// heavier weights fill in the digits at taskbar sizes.
@@ -759,6 +763,18 @@ impl Painter {
                 colors.curve,
             );
         }
+        for band in &layout.bands {
+            // Behind the labels' text, so faint that every glyph stays
+            // clearer than it.
+            sparkline(
+                &mut scratch.pixels,
+                width,
+                band.curve,
+                &band.history,
+                colors.paint(band.paint),
+                (colors.curve.0 * BEHIND, colors.curve.1 * BEHIND),
+            );
+        }
         for pill in &layout.pills {
             let [left, top, right, bottom] = pill.rect.map(|v| v as f32);
             fill(
@@ -890,8 +906,8 @@ pub(super) fn blend(pixel: &mut [f32; 4], color: Rgb, a: f32) {
     pixel[3] = a + pixel[3] * (1. - a);
 }
 
-// The interface's alpha correction (`gpui-pre-windows` `direct_write.rs`,
-// after `alpha_correction.hlsl`): grey-scale coverage looks right only once
+// The interface's alpha correction (`gpui_platform_windows` `direct_write.rs`,
+// after `gpui_renderer_d3d11` `shaders.hlsl`): grey-scale coverage looks right only once
 // corrected for the display's gamma and, for dark text, its contrast.
 
 fn color_brightness([red, green, blue]: Rgb) -> f32 {
@@ -1149,6 +1165,7 @@ mod tests {
             cells: vec![rate("↓", down), rate("↑", up)],
             tone: Tone::Network,
             history: vec![0.1, 0.3],
+            pair: Vec::new(),
         }
     }
 
@@ -1331,9 +1348,11 @@ mod tests {
             }],
             tone,
             history,
+            pair: Vec::new(),
         };
         let mut network = rates("12.4 MB/s", "860 KB/s");
         network.history = wave(0.35, 0.3, 4.4);
+        network.pair = vec![wave(0.3, 0.25, 5.1), wave(0.6, 0.3, 6.2)];
         let groups = vec![
             reading(
                 "CPU",
@@ -1367,6 +1386,7 @@ mod tests {
         for (height, style) in [48, 40].into_iter().flat_map(|height| {
             [
                 Style::Labels,
+                Style::Graphs,
                 Style::Curves,
                 Style::Capsules,
                 Style::Figures,

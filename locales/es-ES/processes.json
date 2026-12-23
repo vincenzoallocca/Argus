@@ -1,4 +1,16 @@
 {
+  "treemap": {
+    "unattributed": "No atribuido (núcleo / caché / compartido)",
+    "idle": "Inactivo",
+    "mode": {
+      "cpu": "CPU",
+      "memory": "Memoria",
+      "sideBySide": "Lado a lado",
+      "stacked": "Apilados"
+    },
+    "other": "Otros",
+    "filtered": "Sin coincidencia"
+  },
   "visibility": {
     "toggle": "Ocultar procesos del sistema",
     "show": "Mostrar procesos del sistema",
@@ -91,7 +103,7 @@
     },
     "net": {
       "label": "Red",
-      "title": "Bytes enviados y recibidos por segundo"
+      "title": "Bytes enviados y recibidos por segundo, sin el bucle invertido"
     },
     "threads": {
       "label": "Subprocesos",
@@ -231,11 +243,11 @@
     },
     "netReceived": {
       "label": "Recepción de red",
-      "title": "Tráfico de red recibido por el proceso por segundo."
+      "title": "Tráfico de red recibido por el proceso por segundo, sin el bucle invertido."
     },
     "netSent": {
       "label": "Envío de red",
-      "title": "Tráfico de red enviado por el proceso por segundo."
+      "title": "Tráfico de red enviado por el proceso por segundo, sin el bucle invertido."
     },
     "gpuEngine": {
       "label": "Motor de GPU",
@@ -360,6 +372,14 @@
     "type": {
       "label": "Tipo",
       "title": "Clasificación del Administrador de tareas: aplicación, proceso en segundo plano o proceso de Windows."
+    },
+    "signature": {
+      "label": "Firma digital",
+      "title": "Quién firmó el archivo del programa, o si no tiene firma o la firma no ha superado la comprobación."
+    },
+    "netLoopback": {
+      "label": "Bucle invertido",
+      "title": "Bytes intercambiados por segundo con programas de este equipo. Este tráfico no pasa por ningún adaptador de red y la columna Red no lo incluye."
     }
   },
   "noMatch": "Ningún proceso coincide con “{query}”",
@@ -370,6 +390,8 @@
   },
   "suspended": "Suspendido",
   "netRates": "Envío {sent}, recepción {received}",
+  "netLoopbackRates": "Bucle invertido: envío {sent}, recepción {received}",
+  "netLoopbackUnavailable": "El servicio privilegiado es demasiado antiguo para distinguir el tráfico de bucle invertido, por lo que la columna Red lo incluye. Actualícelo en Configuración para verlo por separado.",
   "section": {
     "apps": "Aplicaciones",
     "background": "Procesos en segundo plano",
@@ -616,6 +638,44 @@
       "extension": "Proceso de extensión",
       "media": "Servicio de medios",
       "plugin": "Proceso de complemento"
+    }
+  },
+  "marks": {
+    "hung": "No responde",
+    "hungFor": "La ventana no responde desde hace unos {span}",
+    "hungMember": "Una ventana de {name} no responde desde hace unos {span}",
+    "hungCount": {
+      "one": "{count} proceso con una ventana que no responde, la que más desde hace unos {span}",
+      "many": "{count} procesos con ventanas que no responden, la que más desde hace unos {span}",
+      "other": "{count} procesos con ventanas que no responden, la que más desde hace unos {span}"
+    },
+    "x86": "32 bits",
+    "x86Hint": "Programa de 32 bits",
+    "x86Count": {
+      "one": "{count} proceso de 32 bits",
+      "many": "{count} procesos de 32 bits",
+      "other": "{count} procesos de 32 bits"
+    },
+    "elevated": "Se ejecuta como administrador",
+    "elevatedCount": {
+      "one": "{count} proceso ejecutado como administrador",
+      "many": "{count} procesos ejecutados como administrador",
+      "other": "{count} procesos ejecutados como administrador"
+    },
+    "invalid": "Firma no válida",
+    "invalidHint": "La firma digital no ha superado la comprobación",
+    "invalidReason": "La firma digital no ha superado la comprobación: {reason}",
+    "invalidCount": {
+      "one": "{count} proceso cuya firma digital no ha superado la comprobación",
+      "many": "{count} procesos cuya firma digital no ha superado la comprobación",
+      "other": "{count} procesos cuya firma digital no ha superado la comprobación"
+    },
+    "unsigned": "Sin firma",
+    "unsignedHint": "El archivo del programa no tiene firma digital, por lo que no se puede confirmar el editor",
+    "unsignedCount": {
+      "one": "{count} proceso cuyo archivo de programa no tiene firma digital",
+      "many": "{count} procesos cuyos archivos de programa no tienen firma digital",
+      "other": "{count} procesos cuyos archivos de programa no tienen firma digital"
     }
   }
 }

@@ -1,10 +1,13 @@
-//! Main-window notifications. No work is posted to the UI or sampler.
+//! Main-window notifications. Report power transitions even without diagnostics.
 use super::{Event, notify};
 use argus_app::sampler::WindowState;
 use argus_view_logic::page::Page;
 use std::{
     cell::Cell,
-    sync::atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering::Relaxed},
+    sync::{
+        OnceLock,
+        atomic::{AtomicBool, AtomicU8, AtomicUsize, Ordering::Relaxed},
+    },
 };
 use windows::{
     Win32::{
@@ -37,25 +40,38 @@ static DISPLAY: AtomicU8 = AtomicU8::new(0);
 static POWER: AtomicU8 = AtomicU8::new(0);
 static MONITORS: AtomicU8 = AtomicU8::new(0);
 
-fn pause_meter(suspended: bool, display: u8, modern_standby: bool) -> bool {
-    suspended || (modern_standby && display == 1)
+/// Whether the machine supports Modern Standby.
+static MODERN: OnceLock<bool> = OnceLock::new();
+
+const DISPLAY_OFF: u8 = 1;
+const REMOTE: u8 = 2;
+
+fn pause_sampling(suspended: bool, display: u8, modern_standby: bool, session: u8) -> bool {
+    suspended || (modern_standby && display == DISPLAY_OFF && session != REMOTE)
 }
 
 // Use the same power broadcasts even when diagnostic reporting is inactive.
 // Display off precedes low power on Modern Standby machines. Conventional
 // desktops can continue recording power with the monitor off.
-fn sync_energy_meter() {
+//
+// The console display belongs to the machine itself. It is usually off while
+// someone works over Remote Desktop, so it does not pause a connected remote
+// session. A disconnected one follows the console display again.
+fn sync_sampling() -> Option<bool> {
     use windows::Win32::System::Power::{GetPwrCapabilities, SYSTEM_POWER_CAPABILITIES};
-    static MODERN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    let modern = MODERN.get_or_init(|| {
+    let modern = *MODERN.get_or_init(|| {
         let mut caps = SYSTEM_POWER_CAPABILITIES::default();
         unsafe { GetPwrCapabilities(&mut caps) != 0 && caps.AoAc != 0 }
     });
-    argus_core::hardware::set_energy_meter_paused(pause_meter(
-        POWER.load(Relaxed) != 0,
-        DISPLAY.load(Relaxed),
-        *modern,
-    ));
+    let display = DISPLAY.load(Relaxed);
+    let session = match SESSION.load(Relaxed) {
+        // No event has come since Argus started in this session. Ask Windows
+        // only when it matters, which spares most starts the query.
+        0 if modern && display == DISPLAY_OFF => query_session().1,
+        known => known,
+    };
+    let paused = pause_sampling(POWER.load(Relaxed) != 0, display, modern, session);
+    argus_core::standby::set_paused(paused).then_some(paused)
 }
 
 thread_local! {
@@ -154,7 +170,8 @@ fn screen(l: LPARAM) -> Option<u8> {
         .then(|| data.state as u8 + 1)
 }
 
-pub(crate) fn message(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) {
+/// Returns whether sampling is now paused when the message changed that.
+pub(crate) fn message(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> Option<bool> {
     let event = match (msg, w.0 as u32) {
         (WM_WTSSESSION_CHANGE, WTS_SESSION_LOCK) => {
             LOCK.store(1, Relaxed);
@@ -169,7 +186,7 @@ pub(crate) fn message(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) {
             Event::ConsoleConnect
         }
         (WM_WTSSESSION_CHANGE, WTS_REMOTE_CONNECT) => {
-            SESSION.store(2, Relaxed);
+            SESSION.store(REMOTE, Relaxed);
             Event::RemoteConnect
         }
         (WM_WTSSESSION_CHANGE, WTS_CONSOLE_DISCONNECT) => {
@@ -181,27 +198,24 @@ pub(crate) fn message(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) {
             Event::RemoteDisconnect
         }
         (WM_POWERBROADCAST, PBT_POWERSETTINGCHANGE) => {
-            let Some(value) = screen(l) else { return };
+            let value = screen(l)?;
             let old = DISPLAY.swap(value, Relaxed);
-            sync_energy_meter();
             // The registration itself sends the initial state.
             if old == 0 || old == value {
-                return;
+                return sync_sampling();
             }
             match value {
-                1 => Event::ScreenOff,
+                DISPLAY_OFF => Event::ScreenOff,
                 2 => Event::ScreenOn,
                 _ => Event::Dim,
             }
         }
         (WM_POWERBROADCAST, PBT_APMSUSPEND) => {
             POWER.store(1, Relaxed);
-            sync_energy_meter();
             Event::Sleep
         }
-        (WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC) => {
+        (WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC | PBT_APMRESUMESUSPEND) => {
             POWER.store(0, Relaxed);
-            sync_energy_meter();
             Event::Resume
         }
         (WM_DISPLAYCHANGE, _) => Event::Displays,
@@ -221,12 +235,14 @@ pub(crate) fn message(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) {
             LOCK.store(0, Relaxed);
             DISPLAY.store(0, Relaxed);
             POWER.store(0, Relaxed);
-            argus_core::hardware::set_energy_meter_paused(false);
-            return;
+            return argus_core::standby::set_paused(false).then_some(false);
         }
-        _ => return,
+        _ => return None,
     };
     notify(event);
+    // Both power and session changes can pause or resume. Connecting to a
+    // machine whose display stays off brings no power message at all.
+    sync_sampling()
 }
 
 #[derive(Clone, Copy)]
@@ -245,9 +261,18 @@ pub(super) struct State {
 const LOCK_STATES: [&str; 3] = ["n/a", "1", "0"];
 const SESSION_STATES: [&str; 4] = ["n/a", "console", "remote", "disconnected"];
 
-/// A process launched into an already locked or disconnected session gets
-/// no initial notification. Only full reports query the flags.
 pub(super) fn session_info() -> (&'static str, &'static str) {
+    let (locked, session) = query_session();
+    (
+        LOCK_STATES[locked as usize],
+        SESSION_STATES[session as usize],
+    )
+}
+
+/// A process launched into an already locked, remote or disconnected session
+/// gets no initial notification. Returns indexes into `LOCK_STATES` and
+/// `SESSION_STATES`. Only full reports and `sync_sampling` query them.
+fn query_session() -> (u8, u8) {
     let mut data = PWSTR::null();
     let mut bytes = 0;
     let result = unsafe {
@@ -260,7 +285,7 @@ pub(super) fn session_info() -> (&'static str, &'static str) {
         )
     };
     if result.is_err() || data.is_null() {
-        return (LOCK_STATES[0], SESSION_STATES[0]);
+        return (0, 0);
     }
     let (locked, session) = unsafe {
         let info = data.0.cast::<WTSINFOEXW>();
@@ -289,15 +314,9 @@ pub(super) fn session_info() -> (&'static str, &'static str) {
         // A notification may have won the race with the query.
         let _ = LOCK.compare_exchange(0, locked, Relaxed, Relaxed);
         let _ = SESSION.compare_exchange(0, session, Relaxed, Relaxed);
-        return (
-            LOCK_STATES[LOCK.load(Relaxed) as usize],
-            SESSION_STATES[SESSION.load(Relaxed) as usize],
-        );
+        return (LOCK.load(Relaxed), SESSION.load(Relaxed));
     }
-    (
-        LOCK_STATES[locked as usize],
-        SESSION_STATES[session as usize],
-    )
+    (locked, session)
 }
 
 pub(super) fn current() -> State {
@@ -322,13 +341,106 @@ mod tests {
     use super::{DisplayChange, GUID_CONSOLE_DISPLAY_STATE, LPARAM, screen};
 
     #[test]
-    fn meter_waits_for_resume_and_on_modern_standby_for_display_return() {
+    fn sampling_waits_for_resume_and_on_modern_standby_for_display_return() {
         for display in 0..=3 {
-            assert!(super::pause_meter(true, display, false));
-            assert!(super::pause_meter(true, display, true));
-            assert!(!super::pause_meter(false, display, false));
-            assert_eq!(super::pause_meter(false, display, true), display == 1);
+            // Unknown, console and disconnected sessions follow the display.
+            for session in [0, 1, 3] {
+                assert!(super::pause_sampling(true, display, false, session));
+                assert!(super::pause_sampling(true, display, true, session));
+                assert!(!super::pause_sampling(false, display, false, session));
+                assert_eq!(
+                    super::pause_sampling(false, display, true, session),
+                    display == 1
+                );
+            }
+            // A connected remote session waits only for a real suspend.
+            for modern in [false, true] {
+                assert!(super::pause_sampling(true, display, modern, super::REMOTE));
+                assert!(!super::pause_sampling(
+                    false,
+                    display,
+                    modern,
+                    super::REMOTE
+                ));
+            }
         }
+    }
+
+    /// Replays the notifications of a Modern Standby laptop used over Remote
+    /// Desktop. The pause is shared by the whole process, so a child runs it.
+    #[test]
+    fn remote_connections_resume_and_pause_sampling_while_the_display_stays_off() {
+        use super::{HWND, WPARAM, message};
+        use std::os::windows::process::CommandExt;
+        use windows::Win32::{System::Threading::CREATE_NO_WINDOW, UI::WindowsAndMessaging::*};
+
+        const CHILD: &str = "ARGUS_TEST_REMOTE_STANDBY_CHILD";
+        if std::env::var_os(CHILD).is_none() {
+            let output = std::process::Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "memory_report::state::tests::remote_connections_resume_and_pause_sampling_while_the_display_stays_off",
+                    "--nocapture",
+                ])
+                .env(CHILD, "1")
+                .creation_flags(CREATE_NO_WINDOW.0)
+                .output()
+                .unwrap();
+            let text = String::from_utf8_lossy(&output.stdout);
+            assert!(
+                output.status.success() && text.contains("1 passed"),
+                "{text}{}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+            return;
+        }
+
+        super::MODERN.set(true).unwrap();
+        let session = |code: u32| {
+            message(
+                HWND::default(),
+                WM_WTSSESSION_CHANGE,
+                WPARAM(code as usize),
+                LPARAM(0),
+            )
+        };
+        let power =
+            |code: u32, l| message(HWND::default(), WM_POWERBROADCAST, WPARAM(code as usize), l);
+        let display = |state: u32| {
+            let change = DisplayChange {
+                setting: GUID_CONSOLE_DISPLAY_STATE,
+                length: 4,
+                state,
+            };
+            power(
+                PBT_POWERSETTINGCHANGE,
+                LPARAM(std::ptr::from_ref(&change) as isize),
+            )
+        };
+
+        // Before any session event, Windows says where Argus started.
+        let started = super::query_session().1;
+        assert_eq!(display(0), (started != super::REMOTE).then_some(true));
+        display(1);
+        // At the machine itself, the display decides.
+        assert_eq!(session(WTS_CONSOLE_CONNECT), None);
+        assert_eq!(display(0), Some(true));
+        // Connecting sends no power message while the display stays off.
+        assert_eq!(session(WTS_CONSOLE_DISCONNECT), None);
+        assert_eq!(session(WTS_REMOTE_CONNECT), Some(false));
+        assert_eq!(session(WTS_SESSION_UNLOCK), None);
+        // The display coming on and timing out again changes nothing.
+        assert_eq!(display(1), None);
+        assert_eq!(display(0), None);
+        // A real suspend still pauses a remote session.
+        assert_eq!(power(PBT_APMSUSPEND, LPARAM(0)), Some(true));
+        assert_eq!(power(PBT_APMRESUMEAUTOMATIC, LPARAM(0)), Some(false));
+        // Nobody is looking any more once the client disconnects.
+        assert_eq!(session(WTS_REMOTE_DISCONNECT), Some(true));
+        assert_eq!(session(WTS_REMOTE_CONNECT), Some(false));
+        assert_eq!(session(WTS_REMOTE_DISCONNECT), Some(true));
+        assert_eq!(display(1), Some(false));
+        assert!(argus_core::standby::active().is_some());
     }
 
     #[test]

@@ -429,6 +429,8 @@ pub struct CollectorWith<S, P, G, H> {
     system: S,
     processes: P,
     leaks: LeakTracker,
+    /// When each taskbar window that has not responded since stopped.
+    hung_windows: crate::app_windows::HungWindows,
     hardware: H,
     /// Per-process GPU usage, absent without an adapter the performance page lists.
     gpu_processes: Option<G>,
@@ -482,6 +484,11 @@ impl Collector {
         Self::with_sources(system, processes, hardware, gpu_processes)
     }
 
+    /// Has the rows tell their files' signatures, as `store` checks them.
+    pub fn set_signatures(&mut self, store: Arc<crate::signatures::SignatureStore>) {
+        self.processes.set_signatures(store);
+    }
+
     /// Standalone probes start the reader immediately.
     pub fn enable_process_network(&mut self, session_name: &str) -> bool {
         if self.network.tracker.is_some() {
@@ -518,6 +525,7 @@ where
             system,
             processes,
             leaks: LeakTracker::new(),
+            hung_windows: Default::default(),
             hardware,
             gpu_processes,
             gpus_enumerated: None,
@@ -624,7 +632,8 @@ where
 
         let sessions = self.system.sessions();
 
-        let windows = self.processes.taskbar_windows();
+        let mut windows = self.processes.taskbar_windows();
+        self.hung_windows.carry(&mut windows);
         self.app_pids.clear();
         self.app_pids.extend(windows.iter().map(|w| w.pid));
         self.app_pids.sort_unstable();
@@ -672,6 +681,10 @@ where
     /// hot-plug), when an existing adapter stops answering (eGPU unplug / TDR),
     /// or periodically when starting with zero hardware GPUs; at most every 10s.
     fn follow_gpu_changes(&mut self) {
+        #[cfg(windows)]
+        if crate::standby::active().is_none() {
+            return;
+        }
         const INTERVAL: Duration = Duration::from_secs(10);
         let has_unknown = self
             .gpu_processes
@@ -1278,11 +1291,13 @@ mod tests {
                     pid: 100,
                     handle: 0x1001,
                     title: "Documents".into(),
+                    hung_since: None,
                 },
                 TaskbarWindow {
                     pid: 100,
                     handle: 0x1002,
                     title: "Downloads".into(),
+                    hung_since: None,
                 },
             ],
             first_seen: started,
@@ -1375,11 +1390,13 @@ mod tests {
                     pid: 100,
                     handle: 0x1001,
                     title: "Documents".into(),
+                    hung_since: None,
                 },
                 TaskbarWindow {
                     pid: 100,
                     handle: 0x1002,
                     title: "Downloads".into(),
+                    hung_since: None,
                 },
             ]
         );

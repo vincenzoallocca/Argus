@@ -9,6 +9,7 @@ mod settings;
 mod vitals;
 pub(in crate::frontend) mod watch;
 use super::*;
+pub(super) use about::UpdateCheck;
 use argus_view_logic::fonts::FontRole;
 pub(super) use details::{cpu_time, date_time};
 use gpui_kit::component::ActiveTheme;
@@ -28,6 +29,10 @@ impl Desktop {
         if self.nav.page != Page::Components {
             self.monitors.naming = None;
         }
+        // The process page comes back with its details pane as it is then.
+        if self.nav.page != Page::Processes {
+            self.charts.pane_fade.leave(&self.charts.live_motions);
+        }
         match self.nav.page {
             Page::Processes => {
                 if self.snapshot.is_none() {
@@ -40,13 +45,6 @@ impl Desktop {
                         .into_any_element();
                 }
                 let vitals = self.vitals_band(window, cx);
-                let table = self.table_view(window, cx);
-                // The pane follows its handle without easing while dragged.
-                let dragging = self
-                    .nav
-                    .drag
-                    .as_ref()
-                    .is_some_and(|drag| drag.0 == "details");
                 // A hidden pane shown for one row (`details_peek`) is done
                 // with once that row is no longer selected: selecting it
                 // again later keeps the pane hidden.
@@ -55,77 +53,35 @@ impl Desktop {
                 {
                     self.process.details_peek = None;
                 }
-                let target = if self.details_shown() {
+                // The pane fades where it is and nothing slides: the list makes
+                // room before the pane fades in, and takes the room back once
+                // it has faded out. Its rows are laid out once each time, and
+                // stay where they are for a selection that comes back sooner.
+                // What the list then shows in the pane's place fades in.
+                let width = if self.details_present(cx) {
                     px(self.details_display_width(window))
                 } else {
                     px(0.)
                 };
-                let width = gpui_kit::base::motion::transition(
-                    "details-width",
-                    target,
-                    if dragging {
-                        gpui_kit::base::motion::Transition::new(Duration::ZERO)
-                    } else if target == px(0.) && self.process.details_hold.is_some() {
-                        // Move on the first frame, gently enough for a second
-                        // press to reverse the same transition near its start.
-                        theme::fluent(220, details::close_progress)
-                    } else {
-                        theme::transition()
-                    },
-                    window,
-                    cx,
-                );
-                // While the pane eases to another width (opening, closing, a key
-                // step), the list keeps the whole card and is only drawn narrower,
-                // and the pane keeps its final place and is drawn moved (details.rs):
-                // both replay their last paint instead of laying out their rows
-                // again every frame, and settle at the end.
-                let sliding = (width - target).abs() > px(0.01);
-                // Keep the same visual offset through an in-flight reversal.
-                if !sliding
-                    || width <= px(0.5)
-                    || (target > px(0.)
-                        && self.process_focus() != self.process.closing_details.as_deref())
-                {
-                    self.process.closing_details = None;
-                }
-                let (reserved, hidden) = if sliding {
-                    (px(0.), width)
-                } else {
-                    (width, px(0.))
-                };
-                let details = (width > px(0.5)).then(|| {
-                    (
-                        div()
-                            .w(width)
-                            .h_full()
-                            .flex_shrink_0()
-                            .when(self.process.closing_details.is_some(), |d| {
-                                d.border_l_1().border_color(self.nav.palette.stroke)
-                            }),
-                        self.details_pane(width, window, cx),
-                    )
-                });
-                let (spacer, pane) = details.unzip();
-                let list = super::shift::clipped(
-                    div()
-                        .absolute()
-                        .top_0()
-                        .left_0()
-                        .bottom_0()
-                        .right(reserved)
-                        .child(table),
-                    px(0.),
-                    hidden,
-                );
-                // Drawn here rather than in the table, at the edge the list
-                // shows: the bar, and under it the list's groups beside it.
+                // After the pane: the columns share the room it leaves them.
+                let table = self.table_view(window, cx);
+                let pane = (width > px(0.)).then(|| self.details_pane(width, cx));
+                let list = div()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .bottom_0()
+                    .right(width)
+                    .child(table);
+                // Drawn here rather than in the table, at the list's edge:
+                // the bar, and under it the list's groups beside it.
+                let (fade, motions) = (&self.charts.pane_fade, &self.charts.live_motions);
                 let bar = self
                     .table_scrollbar(cx)
-                    .map(|bar| super::shift::shifted(bar, point(-hidden, px(0.)), 1.));
+                    .map(|bar| fade.draw_returned(bar, motions));
                 let rail = self
                     .table_group_rail()
-                    .map(|rail| super::shift::shifted(rail, point(-hidden, px(0.)), 1.));
+                    .map(|rail| fade.draw_returned(rail, motions));
                 // A search narrows the list: an accent ring around it says so at a glance.
                 let filtered = self.process.searching();
                 let accent = self.nav.palette.accent;
@@ -184,7 +140,7 @@ impl Desktop {
                                             .relative()
                                             // The accent header separator, over the
                                             // table's own (its component colour).
-                                            .when(filtered, |d| {
+                                            .when(filtered && !self.shows_treemap(), |d| {
                                                 d.child(
                                                     div()
                                                         .absolute()
@@ -199,7 +155,6 @@ impl Desktop {
                                                 )
                                             }),
                                     )
-                                    .children(spacer)
                                     .children(pane)
                                     .children(rail)
                                     .children(bar),
@@ -555,6 +510,19 @@ impl Desktop {
                 cx.notify();
                 return;
             }
+            // The marks after the names: the rows and their widths are laid
+            // out again; the history table reads them as it is drawn.
+            argus_view_logic::name_marks::HUNG
+            | argus_view_logic::name_marks::SIGNATURE
+            | argus_view_logic::name_marks::X86
+            | argus_view_logic::name_marks::ELEVATED => {
+                self.prefs.set(key, value.as_bool().unwrap_or(true));
+                // Programs are checked while their mark is shown.
+                self.sync_extra_counters(false);
+                self.rebuild_rows(false, cx);
+                cx.notify();
+                return;
+            }
             argus_view_logic::featured::ONLY | argus_view_logic::featured::PREFERENCE => {
                 self.prefs.set(key, value);
                 self.rebuild_rows(false, cx);
@@ -699,6 +667,8 @@ impl Desktop {
             "historyRange" => {
                 if let Some(id) = value.as_str() {
                     self.history_range_preference(id, window, cx);
+                    self.prefs.set(key, value);
+                    return;
                 }
             }
             "updateCheck" | "updateChannel" | "updateRoute" | "updateProxy" => {
@@ -819,10 +789,22 @@ impl Desktop {
             self.process.sections.iter().collect::<Vec<_>>(),
         );
         self.rebuild_rows(false, cx);
+        // The distribution view has a block for the program, none for one of
+        // its processes.
+        if self.shows_treemap()
+            && let Some(row) = self.process.rows.iter().find(|row| {
+                row.section.is_none() && row.members().any(|p| model::identity(p) == identity)
+            })
+        {
+            let key = row.key.clone();
+            self.reveal_details(&key);
+            self.act(FrontendAction::Select(key), window, cx);
+            return;
+        }
         self.reveal_details(&identity);
         self.act(FrontendAction::Select(identity.clone()), window, cx);
         // In the middle of the list, clear of the headings held at its top;
         // a row that shows already stays where it is.
-        self.bring_into_view(identity, ScrollStrategy::Center, cx);
+        self.bring_into_view(identity, ScrollStrategy::Center, false, cx);
     }
 }

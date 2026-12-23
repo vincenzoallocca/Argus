@@ -105,14 +105,31 @@ impl NativeTable {
                 .h_flex()
                 .flex_grow_1()
                 .size_full()
-                .child(gpui_kit::base::ScrollBounce::new(
-                    "table-scroll-bounce",
-                    &vertical,
-                    rows,
-                ))
+                // Touchpad and touch stretch the list past its ends, as Edge
+                // does on Windows; a wheel notch only scrolls, and reduced
+                // motion stops the stretch.
+                .child(
+                    gpui_kit::base::ScrollBounce::new("table-scroll-bounce", &vertical, rows)
+                        .enabled(true),
+                )
+                // The stretch moves the list's bounds with the rows; this
+                // frame keeps the body's own, after the list has laid out.
+                .child({
+                    let (list, stretch) = (list.clone(), self.stretch.clone());
+                    canvas(
+                        move |bounds, _, _| stretch.set(list.bounds().top() - bounds.top()),
+                        |_, _, _, _| {},
+                    )
+                    .absolute()
+                    .inset_0()
+                })
                 .children(groups)
                 .when(!processes, |body| {
-                    body.child(scrollbar::scrollbar("table-scrollbar", &list, dark).view(view))
+                    body.child(
+                        scrollbar::scrollbar("table-scrollbar", &list, dark)
+                            .stretch(bounce::Stretch::By(self.stretch.clone()))
+                            .view(view),
+                    )
                 })
                 .into_any_element(),
         )
@@ -281,6 +298,8 @@ pub(super) struct Frame {
     /// The scrolled columns: `(origin, width, text_end)` packed in one slice.
     columns: Vec<(Pixels, Pixels, bool)>,
     total: Pixels,
+    /// The columns fading in (`arrival`).
+    arrival: Option<Arrival>,
     /// Where the rows have their scrolled columns, worked out by the first
     /// row of the frame.
     lane: Cell<Option<Lane>>,
@@ -329,6 +348,7 @@ impl Frame {
             name: fixed_width,
             columns: scrolled,
             total: end - fixed_width,
+            arrival: delegate.arrival.clone(),
             lane: Cell::new(None),
         }
     }
@@ -407,7 +427,12 @@ impl Frame {
 /// The field at `x` from a row's left edge: 0 for the name column `name`
 /// wide, else one past the scrolled column `(origin, width, _)` scrolled by
 /// `offset` that holds it.
-fn column_at(columns: &[(Pixels, Pixels, bool)], name: Pixels, x: Pixels, offset: Pixels) -> Option<usize> {
+fn column_at(
+    columns: &[(Pixels, Pixels, bool)],
+    name: Pixels,
+    x: Pixels,
+    offset: Pixels,
+) -> Option<usize> {
     if x < px(0.) {
         return None;
     }
@@ -493,7 +518,7 @@ fn row(
         })
         .on_click(cx.listener(move |state, event: &ClickEvent, _, cx| {
             cx.stop_propagation();
-            select_row(state, index, cx);
+            select_row(state, index, false, cx);
             if event.click_count() == 2 {
                 cx.emit(TableEvent::DoubleClickedRow(index));
             }
@@ -501,9 +526,12 @@ fn row(
         .into_any_element()
 }
 
+/// Selects the row at `index` and scrolls it into view; a step of a page or
+/// to an end glides there (`paging`).
 fn select_row(
     state: &mut TableState<NativeTable>,
     index: usize,
+    glide: bool,
     cx: &mut Context<TableState<NativeTable>>,
 ) {
     let strategy = if state
@@ -516,7 +544,11 @@ fn select_row(
         ScrollStrategy::Top
     };
     state.set_selected_row(index, cx);
-    state.vertical_scroll_handle.scroll_to_item(index, strategy);
+    let (rows, laid) = (state.delegate().rows.len(), state.delegate().laid_rows);
+    if !(glide && paging::glide_to_row(&state.vertical_scroll_handle, index, rows, laid, strategy))
+    {
+        state.vertical_scroll_handle.scroll_to_item(index, strategy);
+    }
 }
 
 /// The cells of a row.
@@ -532,7 +564,8 @@ pub(super) struct Drawn {
     /// What the scrolled cells show through as they paint: the row after the
     /// name column.
     lane: Bounds<Pixels>,
-    cells: Vec<DrawnCell>,
+    /// The cells in view, each with its column.
+    cells: Vec<(usize, DrawnCell)>,
 }
 
 enum DrawnCell {
@@ -701,11 +734,12 @@ impl Element for Cells {
                         } else {
                             cell.settle(bounds, 0., window, cx)
                         };
-                        drawn.push(DrawnCell::Text {
+                        let text = DrawnCell::Text {
                             paint: cell.paint,
                             bounds,
                             placed,
-                        });
+                        };
+                        drawn.push((scrolled + 1, text));
                     }
                     Content::Element(content_element) => {
                         // The component's two boxes around the content.
@@ -727,7 +761,7 @@ impl Element for Cells {
                             cx,
                         );
                         element.prepaint_at(origin, window, cx);
-                        drawn.push(DrawnCell::Element(element));
+                        drawn.push((scrolled + 1, DrawnCell::Element(element)));
                     }
                 }
             }
@@ -755,8 +789,9 @@ impl Element for Cells {
             name.paint(window, cx);
         }
         window.with_content_mask(Some(ContentMask { bounds: drawn.lane }), |window| {
-            for cell in &mut drawn.cells {
-                match cell {
+            let arrival = self.frame.arrival.as_ref();
+            for (column, cell) in &mut drawn.cells {
+                let mut draw = |window: &mut Window| match cell {
                     DrawnCell::Text {
                         paint,
                         bounds,
@@ -765,6 +800,12 @@ impl Element for Cells {
                         paint.draw(*bounds, placed.as_ref(), window, cx);
                     }
                     DrawnCell::Element(element) => element.paint(window, cx),
+                };
+                match arrival.and_then(|arrival| arrival.of(*column)) {
+                    Some(transform) => {
+                        window.with_live_transform(transform, Point::default(), draw)
+                    }
+                    None => draw(window),
                 }
             }
         });
@@ -815,6 +856,7 @@ impl NativeTable {
                     Some(row) if row > 0 => row - 1,
                     _ => rows - 1,
                 },
+                false,
                 cx,
             ),
             Step::Down => select_row(
@@ -823,11 +865,12 @@ impl NativeTable {
                     Some(row) if row + 1 < rows => row + 1,
                     _ => 0,
                 },
+                false,
                 cx,
             ),
             Step::First if row_mode => {
                 if rows > 0 {
-                    select_row(state, 0, cx);
+                    select_row(state, 0, true, cx);
                 }
             }
             Step::First => {
@@ -836,7 +879,7 @@ impl NativeTable {
             }
             Step::Last if row_mode => {
                 if rows > 0 {
-                    select_row(state, rows - 1, cx);
+                    select_row(state, rows - 1, true, cx);
                 }
             }
             Step::Last => {
@@ -863,7 +906,12 @@ impl NativeTable {
                         .map_or(px(0.), |list| list.bounds().size.height);
                 let page =
                     (((table - header).max(px(0.)) / px(ROW_HEIGHT)).floor() as usize).max(1);
-                select_row(state, (selected.unwrap_or(0) + page).min(rows - 1), cx);
+                select_row(
+                    state,
+                    (selected.unwrap_or(0) + page).min(rows - 1),
+                    true,
+                    cx,
+                );
             }
         }
     }

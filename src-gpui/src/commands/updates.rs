@@ -40,11 +40,16 @@ pub fn set_update_settings(
             s.update_proxy = proxy;
         })
         .map_err(|e| argus_core::os_message::io_error(&e))?;
-    // A downloaded update belongs to the old channel; look at the new one now.
+    // A downloaded update, and what a check under way finds, belong to the
+    // old channel. Look at the new one now only where checks unasked for
+    // may run (automatic checks on, onboarding behind); otherwise "Check
+    // now" is the request.
     if previous != channel {
         updater::reset(app);
-        let handle = app.clone();
-        crate::async_runtime::spawn(async move { updater::check(&handle).await });
+        if updater::unasked_checks_allowed(check, store.get().onboarding) {
+            let handle = app.clone();
+            crate::async_runtime::spawn(async move { updater::check(&handle).await });
+        }
     }
     Ok(settings_view(app))
 }
@@ -78,14 +83,14 @@ pub fn open_project_page(page: String) -> Result<(), String> {
     app_commands::open_project_page(&HostShellPort(None), updater::REPO, page)
 }
 
+/// Opens the hardware support form with its title and code filled in.
+pub fn open_hardware_issue(title: &str, code: &str) -> Result<(), String> {
+    app_commands::open_hardware_issue(&HostShellPort(None), updater::REPO, title, code)
+}
+
 /// Opens the guide's section on resolving an error, in the interface's
 /// language where the guide has it.
 pub fn open_help(help: crate::help::Help) -> Result<(), String> {
     use argus_app::ports::ShellPort as _;
     HostShellPort(None).open_url(&help.url(app_commands::homepage(), argus_core::i18n::locale()))
-}
-
-/// Opens the newest release on GitHub, with the installer among its files.
-pub fn open_latest_release() -> Result<(), String> {
-    app_commands::open_latest_release(&HostShellPort(None), updater::REPO)
 }

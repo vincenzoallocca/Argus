@@ -385,8 +385,7 @@ impl Desktop {
                             cx.notify();
                         })),
                     )
-            }))
-        ;
+            }));
         if animating {
             window.request_animation_frame();
         }

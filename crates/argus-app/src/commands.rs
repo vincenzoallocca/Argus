@@ -130,6 +130,7 @@ pub struct AppInfo {
     pub portable: bool,
     /// Whether embedded PawnIO CPU/board sensor modules support this target.
     pub kernel_sensors_supported: bool,
+    pub board: argus_core::hardware::BoardIdentity,
 }
 
 /// What deleting a service came to: gone, or `pending` until it has
@@ -1071,7 +1072,7 @@ pub fn history_points(
     origin: i64,
     keys: Vec<String>,
 ) -> history::HistorySeries {
-    history::series(dir, from, to, bucket, origin, &keys)
+    history::plot_series(dir, from, to, bucket, origin, &keys)
 }
 
 pub fn history_events(dir: &Path, from: i64, to: i64) -> Result<history::HistoryEvents, String> {
@@ -1440,6 +1441,36 @@ pub fn project_page(
     })
 }
 
+/// The hardware support form with its title and hardware code filled in. The
+/// report is pasted by the user and never part of the address.
+pub fn hardware_issue_page(repository: &str, title: &str, code: &str) -> String {
+    let encode = |value: &str| {
+        value
+            .bytes()
+            .map(|b| match b {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                    char::from(b).to_string()
+                }
+                _ => format!("%{b:02X}"),
+            })
+            .collect::<String>()
+    };
+    format!(
+        "{repository}/issues/new?template=hardware_support.yml&title={}&code={}",
+        encode(title),
+        encode(code)
+    )
+}
+
+pub fn open_hardware_issue(
+    shell: &dyn ShellPort,
+    repository: &str,
+    title: &str,
+    code: &str,
+) -> Result<(), String> {
+    shell.open_url(&hardware_issue_page(repository, title, code))
+}
+
 pub fn open_sensor_driver_page(shell: &dyn ShellPort) -> Result<(), String> {
     shell.open_url("https://pawnio.eu/")
 }
@@ -1468,10 +1499,6 @@ pub fn open_project_page(
     let url = project_page(homepage(), repository, argus_core::i18n::locale(), &page)
         .ok_or_else(|| format!("unknown project page {page}"))?;
     shell.open_url(&url)
-}
-
-pub fn open_latest_release(shell: &dyn ShellPort, repository: &str) -> Result<(), String> {
-    shell.open_url(&format!("{repository}/releases/latest"))
 }
 
 pub fn open_log_dir(shell: &dyn ShellPort, app_log_dir: &Path) -> Result<(), String> {
@@ -2033,6 +2060,21 @@ mod tests {
         assert_eq!(
             website_page("https://vincenzoallocca.dev", Locale::EnUs, "/"),
             "https://vincenzoallocca.dev/en/"
+        );
+    }
+
+    #[test]
+    fn a_hardware_issue_starts_with_its_title_and_code_only() {
+        let url = hardware_issue_page(
+            "https://github.com/example/argus",
+            "[适配] CPU & more · amd-smu:004C0007",
+            "amd-smu:004C0007#x&labels=y",
+        );
+        assert_eq!(
+            url,
+            "https://github.com/example/argus/issues/new?template=hardware_support.yml\
+             &title=%5B%E9%80%82%E9%85%8D%5D%20CPU%20%26%20more%20%C2%B7%20amd-smu%3A004C0007\
+             &code=amd-smu%3A004C0007%23x%26labels%3Dy"
         );
     }
 
