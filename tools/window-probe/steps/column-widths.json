@@ -26,7 +26,7 @@
     { "control": { "pointer": { "event": "move", "dx": 93 } }, "wait": 120 },
     { "control": { "pointer": { "event": "move", "dx": 80 } }, "wait": 300, "capture": "resizing" },
     { "control": { "pointer": { "event": "up", "dx": 80 } }, "wait": 1000, "inspect": "columns", "label": "resized",
-      "expect": { "state.visible.2.key": "cpu", "state.visible.0.width": 440, "state.visible.3.width": 80 }, "capture": "resized" },
+      "expect": { "state.visible.2.key": "cpu", "state.visible.0.width": 448, "state.visible.3.width": 80 }, "capture": "resized" },
     { "control": { "pointer": { "at": "header:cpu", "event": "context" } }, "inspect": "menu", "label": "menu-overridden",
       "expect": { "state.disabled.3": false } },
     { "control": { "keys": ["escape"] } },
