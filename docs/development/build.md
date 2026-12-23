@@ -56,6 +56,10 @@ GPUI 提供应用的 Windows manifest，声明普通权限、PerMonitorV2 DPI �
 
 这一通知须由与资源管理器同位数的进程发出，32 位的安装程序自己发出时无效。托盘图标由运行中的程序从自身资源加载，不经过这一缓存。
 
+## 发行配置
+
+发行构建默认以 `opt-level = "s"` 编译，减小程序体积；绘制、布局、采集与视图逻辑等频繁执行的 crate 在 `Cargo.toml` 的 `[profile.release.package.*]` 中保持 `opt-level = 3`。调整这份名单前后，用 `perf-ab.mjs` 对照处理器占用与内存。
+
 ## 开发配置
 
 开发配置对依赖、`argus`、`argus-view-logic` 与 `argus-core` 使用 `opt-level = 2`，兼顾表格滚动与采样性能。项目代码保留行号以供回溯。

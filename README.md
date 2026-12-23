@@ -70,7 +70,21 @@ Hot-path allocation and lookup fixes measured against upstream `cb23ea30` on the
 | `timelineUs` · live `fluid` | `7,703–8,892 µs` | **`5,524–7,401 µs`** | **−6.4% to −37.9%** (3/3 faster) |
 | `backgroundGroupUs` · live `fluid` | `22,329–28,239 µs` | **`20,485–23,968 µs`** | **−1.5% to −25.8%** (3/3 faster) |
 
-<sub>Measured with <code>scripts/perf-ab.mjs</code> using <code>--profile quick --no-capture</code>. Overall <code>draw P50 ms</code> and <code>Mcycles/s</code> stayed flat within ±1–3% noise on <code>quick</code> builds; full <code>release</code> A/B numbers have not yet been captured for this fork.</sub>
+<sub>Measured with <code>scripts/perf-ab.mjs</code> using <code>--profile quick --no-capture</code>. Overall <code>draw P50 ms</code> and <code>Mcycles/s</code> stayed flat within ±1–3% noise on <code>quick</code> builds; the release builds are compared below.</sub>
+
+### Size and memory
+
+This build (upstream v0.9.2 merged) against the previous fork release `v0.9.1-fork.2`:
+
+| Metric | `v0.9.1-fork.2` | This build | Change |
+| --- | ---: | ---: | --- |
+| `argus.exe` | `60.0 MB` | **`38.3 MB`** | **−36%** |
+| Installer | `15.1 MB` | **`12.5 MB`** | **−17%** |
+| Private working set · Processes page | `52.8 MiB` | **`48.3 MiB`** | **−5.5% to −9.6%** (3/3 lower) |
+| Private working set · Performance page | `56.9 MiB` | **`49.5 MiB`** | **−2.9% to −13.2%** (3/3 lower) |
+| Private working set · hidden in the tray | `56.7 MiB` | **`51.7 MiB`** | **−5.7% to −9.8%** (3/3 lower) |
+
+<sub>Release builds, <code>scripts/perf-ab.mjs</code> with 3 alternating pairs of 8 s phases and <code>--no-capture</code>, on a 6-core PC with 8 GB of RAM and a GTX 1050 Ti. CPU use stayed within noise, below 1.3% of one core on every page. Dedicated GPU memory rose by about 4 MiB. Frame rate was not measured.</sub>
 
 <details>
 <summary><b>Every hot-path optimization in this fork</b></summary>
@@ -127,13 +141,9 @@ node scripts/build.mjs --quick --skip-helpers  # Fast iteration build
 
 ## ✅ Verification
 
-| Crate / Suite | Result |
+| Suite | Result |
 | --- | --- |
-| `argus-view-logic` | `307 passed · 0 failed` |
-| `argus-core` | `755 passed · 0 failed` (`27 ignored`) |
-| `argus-app` | `188 passed · 0 failed` (`11 ignored`) |
-| `argus` (`src-gpui`) | `611 passed · 0 failed` (`18 ignored`) |
-| `scripts/tests/verify.test.mjs` | `15 passed · 0 failed` |
+| Rust workspace (`cargo test --workspace`) | `2513 passed` |
 
 ---
 

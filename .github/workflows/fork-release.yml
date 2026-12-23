@@ -105,7 +105,7 @@ jobs:
             ""
             "- **Homepage:** https://vincenzoallocca.dev"
             "- **Repository:** https://github.com/vincenzoallocca/Argus"
-            "- **Profile:** ``release`` (``opt-level=3``, ``lto=fat``, ``codegen-units=1``, ``strip=true``)"
+            "- **Profile:** ``release`` (``opt-level=s`` with ``3`` for hot crates, ``lto=fat``, ``codegen-units=1``, ``strip=true``)"
             "- **Signing:** Unsigned fork build"
             ""
             "### Assets"
