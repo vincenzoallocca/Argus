@@ -67,6 +67,15 @@ fn wide_chart_upload_preserves_odd_pitches_and_releases_staging() {
     assert!(backend.staging.is_none());
 }
 
+fn full_text_page(kind: AtlasTextureKind) -> etagere::Size {
+    let height = if kind == AtlasTextureKind::Subpixel {
+        512
+    } else {
+        1024
+    };
+    etagere::Size::new(1024, height)
+}
+
 #[test]
 fn popups_start_with_compact_pages_and_text_grows_on_demand() {
     let Some(atlas) = create_atlas() else { return };
@@ -85,7 +94,7 @@ fn popups_start_with_compact_pages_and_text_grows_on_demand() {
         assert_eq!(first.texture_id, another.texture_id);
         let overflow = backend.allocate(tile(512), kind, false).unwrap();
         let page = backend.texture(overflow.texture_id).unwrap();
-        assert_eq!(page.allocator.size(), etagere::Size::new(1024, 1024));
+        assert_eq!(page.allocator.size(), full_text_page(kind));
     }
 }
 
@@ -107,7 +116,7 @@ fn table_windows_keep_text_together() {
         let other = lock.backend.allocate(tile, kind, false).unwrap();
         assert_eq!(first.texture_id, other.texture_id);
         let page = lock.backend.texture(first.texture_id).unwrap();
-        assert_eq!(page.allocator.size(), etagere::Size::new(1024, 1024));
+        assert_eq!(page.allocator.size(), full_text_page(kind));
     }
 }
 

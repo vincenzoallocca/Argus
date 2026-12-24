@@ -2,6 +2,7 @@
 use super::*;
 
 const COMPACT_SIDE: i32 = 512;
+const SUBPIXEL_HEIGHT: i32 = 512;
 const STRIP_REUSE: std::time::Duration = std::time::Duration::from_millis(560);
 const STRIP_BUDGET: u64 = 6 << 20;
 const MASK_BUDGET: u64 = 5 << 20;
@@ -119,6 +120,16 @@ impl DirectXAtlasTextures {
         } else {
             SHARED_PAGE_SIDE
         };
-        tile.map(|v| DevicePixels(v.0.max(side)))
+        // Subpixel glyphs take four bytes per texel: half a page holds a
+        // table's text, and a second one is added only when it fills up.
+        let height = if kind == AtlasTextureKind::Subpixel {
+            SUBPIXEL_HEIGHT
+        } else {
+            side
+        };
+        Size {
+            width: DevicePixels(tile.width.0.max(side)),
+            height: DevicePixels(tile.height.0.max(height)),
+        }
     }
 }
