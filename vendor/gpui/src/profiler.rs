@@ -1271,21 +1271,21 @@ impl WindowProfiler {
             window_id,
             active_activities: SmallVec::new(),
             active_actions: SmallVec::new(),
-            dirty_to_present_histogram: Histogram::new(3).map_err(|error| {
+            dirty_to_present_histogram: Histogram::new(2).map_err(|error| {
                 anyhow::anyhow!("Failed to create dirty-to-present histogram: {error}")
             })?,
-            draw_duration_histogram: Histogram::new(3).map_err(|error| {
+            draw_duration_histogram: Histogram::new(2).map_err(|error| {
                 anyhow::anyhow!("Failed to create draw duration histogram: {error}")
             })?,
-            present_interval_histogram: Histogram::new(3).map_err(|error| {
+            present_interval_histogram: Histogram::new(2).map_err(|error| {
                 anyhow::anyhow!("Failed to create present interval histogram: {error}")
             })?,
             first_input_at: None,
             pending_input_count: 0,
-            input_latency_histogram: Histogram::new(3).map_err(|error| {
+            input_latency_histogram: Histogram::new(2).map_err(|error| {
                 anyhow::anyhow!("Failed to create input latency histogram: {error}")
             })?,
-            events_per_frame_histogram: Histogram::new(3).map_err(|error| {
+            events_per_frame_histogram: Histogram::new(2).map_err(|error| {
                 anyhow::anyhow!("Failed to create events per frame histogram: {error}")
             })?,
             mid_draw_events_dropped: 0,
@@ -1296,7 +1296,7 @@ impl WindowProfiler {
             refresh_interval: None,
             frame_signal_at: None,
             by_refresh_interval: Vec::new(),
-            empty_histogram: Histogram::new(3)
+            empty_histogram: Histogram::new(2)
                 .map_err(|error| anyhow::anyhow!("Failed to create frame histogram: {error}"))?,
             draw_phases: DrawPhases::default(),
             nested_view_time: SmallVec::new(),

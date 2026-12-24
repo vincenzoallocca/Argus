@@ -83,3 +83,5 @@ When the pointer leaves the window, `WM_MOUSELEAVE` or `WM_NCMOUSELEAVE` moves G
 Extreme-condition hardening patches:
 - `src/display.rs` handles anisotropic monitor DPI without panicking (`assert_eq!(dpi_x, dpi_y)` replaced with a deduplicated warning and `dpi_x.max(dpi_y)` defaulting to `USER_DEFAULT_SCREEN_DPI` when zero).
 - `src/platform.rs`, `src/events.rs`, `src/vsync.rs`, and `src/frame_clock.rs` defer `WM_POWERBROADCAST` callbacks (including `PBT_APMSUSPEND`, `PBT_APMRESUMEAUTOMATIC`, and power-saving changes, reading `POWERBROADCAST_SETTING` synchronously before posting) via `WM_GPUI_POWER_BROADCAST` to avoid `AppCell` re-entrancy panics during COM calls, mark the frame clock's DWM refresh interval dirty on `WM_DISPLAYCHANGE` and `PBT_APMRESUMEAUTOMATIC` (`VSyncProvider::refresh_interval` / `ClockDriver::set_interval`), and cap input draining in `run_foreground_task` to 64 messages per turn so 4–8 kHz pointers cannot starve paints or tasks.
+
+`Cargo.toml` enables only the image formats the interface, the clipboard and SVG files can meet (BMP, GIF, ICO, JPEG, PNG, WebP); the other decoders of `image` are left out of the executable.
