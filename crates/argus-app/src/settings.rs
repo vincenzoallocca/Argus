@@ -1463,7 +1463,7 @@ mod tests {
                 "language": "system", "theme": "dark", "onboarding": 1,
                 "seenVersion": "0.5.0", "closeToTray": true, "minimizedInterval": 5000,
                 "trayInterval": 30000, "hotkey": "Ctrl+Alt+Escape", "hotkeyEnabled": true,
-                "rules": [], "history": true, "kernelSensors": false, "updateCheck": true,
+                "rules": [], "history": true, "kernelSensors": false, "updateCheck": false,
                 "updateChannel": "stable", "updateRoute": "auto",
                 "updateProxy": crate::config::PROXY_PRESETS[0], "whatsNew": true,
             }))
