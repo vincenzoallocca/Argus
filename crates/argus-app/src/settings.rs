@@ -335,7 +335,9 @@ impl Default for Settings {
             kernel_sensors: false,
             sensor_setup_pending: false,
             ai_access: false,
-            update_check: true,
+            // Off in this fork: its releases carry no signed update manifest, so a
+            // check can only fail, after asking every proxy too.
+            update_check: false,
             update_notify: true,
             update_channel: UpdateChannel::default(),
             update_route: UpdateRoute::default(),
