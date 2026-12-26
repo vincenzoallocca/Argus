@@ -107,11 +107,11 @@
     },
     "threads": {
       "label": "Threads",
-      "title": "Nombre de threads"
+      "title": "Nombre de threads : tâches que le processus peut exécuter en parallèle"
     },
     "handles": {
       "label": "Handles",
-      "title": "Nombre de handles"
+      "title": "Nombre de handles : fichiers, clés de Registre et autres objets système ouverts par le processus"
     },
     "imageName": {
       "label": "Nom de l’image",
