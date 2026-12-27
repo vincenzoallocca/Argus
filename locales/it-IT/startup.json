@@ -1,0 +1,81 @@
+{
+  "location": {
+    "hkcuRun": "Registro di sistema (utente attuale)",
+    "hklmRun": "Registro di sistema (tutti gli utenti)",
+    "hklmRun32": "Registro di sistema (tutti gli utenti, 32 bit)",
+    "userFolder": "Cartella Esecuzione automatica (utente attuale)",
+    "commonFolder": "Cartella Esecuzione automatica (tutti gli utenti)",
+    "package": "Pacchetto dell'app (utente attuale)",
+    "userTask": "Attività pianificata (utente attuale)",
+    "commonTask": "Attività pianificata (tutti gli utenti)",
+    "systemTask": "Attività pianificata (SYSTEM)",
+    "otherTask": "Attività pianificata (altro utente)"
+  },
+  "menu": {
+    "copyCommand": "Copia comando"
+  },
+  "delete": {
+    "title": "Eliminare l'app di avvio {name}?",
+    "registry": "“{entry}” verrà rimossa da {location}. Non potrai annullare; il programma resta.",
+    "file": "“{entry}” in {location} verrà spostata nel Cestino; il programma resta.",
+    "program": "“{entry}” in {location} verrà spostata nel Cestino. Questo file è proprio il programma o lo script eseguito all'avvio.",
+    "task": "L'attività pianificata “{entry}” verrà rimossa dall'Utilità di pianificazione. Non potrai annullare; il programma resta.",
+    "done": "App di avvio {name} eliminata.",
+    "error": {
+      "accessDenied": "Accesso negato: impossibile eliminare l'app di avvio {name}. Per le voci di tutti gli utenti Argus deve essere eseguito come amministratore; altre voci possono essere protette da autorizzazioni di file o Registro di sistema.",
+      "taskAccessDenied": "Accesso negato: impossibile eliminare l'attività pianificata {name}. Esegui Argus come amministratore e riprova.",
+      "taskAccessDeniedElevated": "Accesso negato: impossibile eliminare l'attività pianificata {name}, anche con Argus eseguito come amministratore.",
+      "notFound": "Elemento di avvio {name} non trovato.",
+      "refused": "Impossibile eliminare l'app di avvio {name}. Le attività di avvio delle app si possono solo disabilitare.",
+      "generic": "Impossibile eliminare l'app di avvio {name}: {error}"
+    },
+    "disableOnly": "Si può solo disabilitare"
+  },
+  "copied": {
+    "command": "comando"
+  },
+  "search": "Cerca nome, autore o comando",
+  "column": {
+    "publisher": "Autore",
+    "location": "Posizione",
+    "trigger": "Quando parte"
+  },
+  "missing": {
+    "label": "File mancante",
+    "title": "Il programma indicato da questo comando non esiste più; puoi disabilitare questa voce"
+  },
+  "toggle": {
+    "enable": "Abilita {name}",
+    "disable": "Disabilita {name}",
+    "error": {
+      "accessDenied": "Accesso negato: impossibile modificare l'elemento di avvio {name}. Per le voci e le attività di tutti gli utenti, di altri account o di SYSTEM Argus deve essere eseguito come amministratore.",
+      "taskAccessDenied": "Accesso negato: impossibile modificare l'attività pianificata {name}. Esegui Argus come amministratore e riprova.",
+      "taskAccessDeniedElevated": "Accesso negato: impossibile modificare l'attività pianificata {name}, anche con Argus eseguito come amministratore.",
+      "notFound": "Elemento di avvio {name} non trovato.",
+      "refused": "Impossibile modificare l'elemento di avvio {name}."
+    }
+  },
+  "blocked": {
+    "unavailable": "Impossibile leggere lo stato di questa attività di avvio. Nessuna modifica effettuata."
+  },
+  "stateUnavailable": "Non disponibile",
+  "loading": "Lettura delle app di avvio…",
+  "noMatch": "Nessuna app di avvio corrispondente",
+  "summary": "{enabled} abilitate su {total}",
+  "note": "Puoi abilitare di nuovo le voci disabilitate. Per cambiare quelle di tutti gli utenti servono i diritti di amministratore.",
+  "locationFilter": {
+    "all": "Tutte",
+    "registry": "Registro di sistema",
+    "folder": "Cartella Esecuzione automatica",
+    "package": "Pacchetto dell'app",
+    "task": "Attività pianificata"
+  },
+  "trigger": {
+    "boot": "Avvio del PC",
+    "logon": "Accesso",
+    "time": "A un'ora fissata",
+    "daily": "Ogni giorno",
+    "weekly": "Ogni settimana",
+    "monthly": "Ogni mese"
+  }
+}

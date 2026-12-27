@@ -31,6 +31,8 @@ pub(super) fn source(locale: Locale) -> String {
         Locale::HeIl => packed!("he-IL"),
         Locale::UkUa => packed!("uk-UA"),
         Locale::ArSa => packed!("ar-SA"),
+        // No Italian changelog yet: English, as for releases without one.
+        Locale::ItIt => packed!("en-US"),
     })
 }
 

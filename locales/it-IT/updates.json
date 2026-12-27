@@ -1,0 +1,66 @@
+{
+  "updated": "Argus è ora alla versione {version}.",
+  "whatsNew": "Novità",
+  "readyToast": "Argus {version} è pronto da installare",
+  "availableToast": "È disponibile Argus {version}",
+  "view": "Mostra",
+  "openDialog": "Vedi le novità",
+  "button": {
+    "title": "Argus {version} è pronto. Fai clic per vedere le novità e installarlo",
+    "availableTitle": "È disponibile Argus {version}. Fai clic per vedere le novità",
+    "downloadingTitle": "Download di Argus {version}. Alla fine potrai installarlo. Fai clic per vedere le novità"
+  },
+  "badge": {
+    "ready": "Installa {version}",
+    "available": "Nuova versione {version}"
+  },
+  "menu": {
+    "view": "Vedi le novità",
+    "dismiss": "Non ricordarmi questa versione"
+  },
+  "dialog": {
+    "ready": "Argus {version} è pronto",
+    "available": "È disponibile Argus {version}",
+    "downloading": "Download di Argus {version}",
+    "installing": "Avvio dell'installazione",
+    "installed": "Novità di Argus {version}",
+    "current": "Versione attuale",
+    "previous": "Prima dell'aggiornamento",
+    "next": "Nuova versione",
+    "stable": "Stabile",
+    "beta": "Beta",
+    "released": "Pubblicata il {date}",
+    "verified": "Firma verificata",
+    "source": "Da {source}",
+    "progress": "Scaricati {received} di {total}",
+    "changes": {
+      "one": "{count} modifica",
+      "many": "{count} modifiche",
+      "other": "{count} modifiche"
+    },
+    "expandAll": "Espandi tutto",
+    "collapseAll": "Comprimi tutto",
+    "earlier": "Le note delle versioni precedenti sono su GitHub.",
+    "empty": "Nessuna nota da mostrare qui; guarda le versioni su GitHub.",
+    "language": "Alcune di queste note sono disponibili solo in cinese.",
+    "hint": "Serve l'autorizzazione di amministratore. Argus si chiude per poco e alla fine si riapre sulla stessa pagina.",
+    "portable": "La versione portatile non si aggiorna da sola. Scarica la nuova versione dalla pagina delle versioni.",
+    "github": "Vedi su GitHub",
+    "website": "Vedi tutte le modifiche sul sito",
+    "install": "Riavvia e aggiorna",
+    "starting": "Avvio…",
+    "download": "Scarica",
+    "later": "Più tardi",
+    "close": "Chiudi"
+  },
+  "service": {
+    "title": "Aggiornare il servizio privilegiato?",
+    "body": "Il servizio privilegiato ha la versione {serviceVersion}, diversa da Argus {version}. Alcune funzioni potrebbero non andare. Per aggiornarlo serve l'autorizzazione di amministratore.",
+    "bodyOlder": "Il servizio privilegiato è più vecchio e non compatibile con Argus {version}. Finché non lo aggiorni, le azioni e i dati che lo usano non sono disponibili. Serve l'autorizzazione di amministratore.",
+    "confirm": "Aggiorna servizio"
+  },
+  "notification": {
+    "ready": "L'aggiornamento è stato scaricato e la firma verificata. Fai clic per vedere le novità e installarlo.",
+    "available": "La versione portatile si aggiorna scaricando la nuova versione dalla pagina delle versioni. Fai clic per vedere le novità."
+  }
+}

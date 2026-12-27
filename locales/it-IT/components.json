@@ -1,0 +1,522 @@
+{
+  "sections": {
+    "tray": "Area di notifica",
+    "desktop": "Monitor sul desktop",
+    "taskbar": "Monitor sulla barra",
+    "thresholds": "Soglie",
+    "planned": "Altri componenti"
+  },
+  "tray": {
+    "icon": {
+      "title": "Icona nell'area di notifica",
+      "desc": "Tutti gli stili tranne Icona dell'app mostrano l'uso della CPU in tempo reale. Andamento, Quota e Numero cambiano colore secondo la riga Uso CPU in Soglie; il colore di Corridore indica l'uso della memoria: ambra dal 70%, rosso dal 90%.",
+      "logo": "Icona dell'app",
+      "load": "Andamento",
+      "share": "Quota",
+      "number": "Numero",
+      "runner": "Corridore"
+    },
+    "card": {
+      "title": "Scheda al passaggio del mouse",
+      "desc": "Mostra CPU, memoria, GPU e rete in tempo reale mentre il puntatore è fermo sull'icona. Se disattivata, compare la normale descrizione di Windows."
+    },
+    "menu": {
+      "title": "Clic destro sull'icona",
+      "desc": "Il pannello rapido mostra i valori in tempo reale, i processi più attivi e le azioni comuni; il menu contiene solo le azioni comuni.",
+      "panel": "Pannello rapido",
+      "menu": "Menu"
+    },
+    "moved": {
+      "title": "Area di notifica e componenti",
+      "desc": "L'icona nell'area di notifica, il pannello rapido, cosa succede chiudendo la finestra e la frequenza di aggiornamento in background.",
+      "open": "Apri Componenti"
+    },
+    "show": {
+      "title": "Mostra icona nell'area di notifica",
+      "desc": "Se disattivata, Argus resta comunque in esecuzione in background: letture, cronologia e regole continuano.",
+      "exits": "Nascondere l'icona non cambia letture, cronologia o regole. Chiudendo la finestra, però, Argus si chiude invece di restare in background.",
+      "onlyRelaunch": "Scorciatoia globale, monitor sulla barra delle applicazioni e monitor sul desktop sono tutti disattivati: chiusa la finestra, puoi riaprirla solo avviando di nuovo Argus."
+    },
+    "hide": {
+      "title": "Nascondere l'icona nell'area di notifica?",
+      "confirm": "Nascondi icona",
+      "body": "Per riaprire la finestra dovrai avviare di nuovo Argus. Letture e regole in background continuano come sempre.",
+      "toast": "Icona nascosta. Puoi mostrarla di nuovo quando vuoi dalla pagina Componenti."
+    },
+    "closeQuit": {
+      "title": "Chiudere Argus?",
+      "body": {
+        "both": "Il monitor sulla barra delle applicazioni e quello sul desktop si chiuderanno con Argus. Lascia in esecuzione attiva “Resta in esecuzione in background alla chiusura”.",
+        "taskbar": "Il monitor sulla barra delle applicazioni si chiuderà con Argus. Lascia in esecuzione attiva “Resta in esecuzione in background alla chiusura”.",
+        "desktop": "Il monitor sul desktop si chiuderà con Argus. Lascia in esecuzione attiva “Resta in esecuzione in background alla chiusura”."
+      },
+      "keep": "Lascia in esecuzione",
+      "quit": "Chiudi comunque",
+      "dontAsk": "Non chiedere più"
+    }
+  },
+  "metrics": {
+    "title": "Valori mostrati",
+    "desc": "Trascina una categoria o un valore per cambiare l'ordine. Con più GPU, dischi o schede di rete puoi scegliere i valori di ogni dispositivo.",
+    "taskbarDesc": "Trascina categorie o valori per riordinarli; passa il mouse su un valore selezionato per rinominarlo o scambiare lettura e scrittura.",
+    "group": {
+      "cpu": "CPU",
+      "memory": "Memoria",
+      "gpu": "GPU",
+      "disk": "Disco",
+      "network": "Rete",
+      "board": "Scheda madre",
+      "other": "Altro"
+    },
+    "all": {
+      "disk": "Disco automatico",
+      "diskDetail": "Velocità totale, attività e temp. massime",
+      "network": "Tutte le schede di rete",
+      "networkDetail": "Velocità totale",
+      "board": "Tutte le ventole della scheda madre",
+      "boardDetail": "Velocità più alta"
+    },
+    "gpuMemory": "{memory} dedicati",
+    "gpuMain": "{memory} · GPU predefinita",
+    "diskNumber": "Disco {index}",
+    "absent": "Non collegato"
+  },
+  "metric": {
+    "cpu": {
+      "name": "CPU",
+      "short": "CPU",
+      "option": "Utilizzo",
+      "tag": "Carico"
+    },
+    "cpuTemperature": {
+      "name": "Temperatura CPU",
+      "short": "CPU",
+      "option": "Temperatura",
+      "tag": "Temp."
+    },
+    "cpuClock": {
+      "name": "Frequenza CPU",
+      "short": "CPU",
+      "option": "Frequenza",
+      "tag": "Freq."
+    },
+    "cpuPower": {
+      "name": "Consumo CPU",
+      "short": "CPU",
+      "option": "Consumo",
+      "tag": "Pot."
+    },
+    "memory": {
+      "name": "Memoria",
+      "short": "RAM",
+      "option": "Percentuale"
+    },
+    "memoryUsed": {
+      "name": "Memoria in uso",
+      "short": "RAM",
+      "option": "In uso"
+    },
+    "gpu": {
+      "name": "GPU",
+      "short": "GPU",
+      "option": "Utilizzo",
+      "tag": "Carico"
+    },
+    "gpuTemperature": {
+      "name": "Temperatura GPU",
+      "short": "GPU",
+      "option": "Temperatura",
+      "tag": "Temp."
+    },
+    "gpuMemory": {
+      "name": "Memoria GPU",
+      "short": "VRAM",
+      "option": "Memoria",
+      "tag": "VRAM"
+    },
+    "gpuClock": {
+      "name": "Frequenza GPU",
+      "short": "GPU",
+      "option": "Frequenza",
+      "tag": "Freq."
+    },
+    "gpuPower": {
+      "name": "Consumo GPU",
+      "short": "GPU",
+      "option": "Consumo",
+      "tag": "Pot."
+    },
+    "gpuFan": {
+      "name": "Ventola GPU",
+      "short": "Vent.",
+      "option": "Ventola",
+      "tag": "Vent."
+    },
+    "disk": {
+      "name": "Disco",
+      "option": "Lettura e scrittura"
+    },
+    "diskActive": {
+      "name": "Durata attività disco",
+      "short": "Disco",
+      "option": "Durata attività"
+    },
+    "diskTemperature": {
+      "name": "Temperatura disco",
+      "short": "Disco",
+      "option": "Temperatura"
+    },
+    "network": {
+      "name": "Rete",
+      "option": "Ricezione e invio"
+    },
+    "battery": {
+      "name": "Batteria",
+      "short": "Batt.",
+      "option": "Livello di carica",
+      "tag": "Carica"
+    },
+    "batteryPower": {
+      "name": "Consumo batteria",
+      "short": "Batt.",
+      "option": "Consumo batteria",
+      "tag": "Pot."
+    },
+    "uptime": {
+      "name": "Tempo di attività",
+      "short": "Attivo",
+      "option": "Tempo di attività"
+    },
+    "read": "L",
+    "write": "S",
+    "onDevice": "{metric} {device}",
+    "gpuHotspot": {
+      "name": "Temperatura hotspot GPU",
+      "short": "Hotspot",
+      "option": "Hotspot",
+      "tag": "Hotspot"
+    },
+    "gpuMemoryTemperature": {
+      "name": "Temperatura VRAM",
+      "short": "VRAM",
+      "option": "Temperatura VRAM",
+      "tag": "Temp. VRAM"
+    },
+    "memoryTemperature": {
+      "name": "Temperatura memoria",
+      "short": "RAM",
+      "option": "Temperatura"
+    },
+    "boardFan": {
+      "name": "Ventola scheda madre",
+      "numbered": "Ventola {index}",
+      "short": "Vent.",
+      "option": "Ventola"
+    }
+  },
+  "desktop": {
+    "title": "Monitor sul desktop",
+    "desc": "Mostra i valori scelti in una piccola finestra sul desktop. Fai doppio clic per aprire Argus, clic destro per aprire il menu.",
+    "color": {
+      "title": "Colore dei valori",
+      "desc": "Colore dei valori quando è tutto normale; oltre le soglie cambia da solo.",
+      "default": "Un solo colore",
+      "custom": "Personalizzato",
+      "pick": "Colore"
+    },
+    "layout": {
+      "title": "Disposizione",
+      "desc": "Il pannello mette i gruppi uno sotto l'altro; la striscia li affianca e va a capo tra un gruppo e l'altro quando manca lo spazio.",
+      "panel": "Pannello",
+      "strip": "Striscia"
+    },
+    "style": {
+      "title": "Stile",
+      "list": "Elenco",
+      "curves": "Curve",
+      "gauges": "Indicatori"
+    },
+    "grouping": {
+      "title": "Raggruppamento",
+      "desc": "Come gli stili Elenco e Curve separano i valori di ogni dispositivo.",
+      "cards": "Schede",
+      "stripes": "Fasce di colore",
+      "rules": "Linee"
+    },
+    "topmost": {
+      "title": "Sempre in primo piano"
+    },
+    "locked": {
+      "title": "Blocca posizione"
+    },
+    "clickThrough": {
+      "title": "Clic passanti",
+      "desc": "Clic e trascinamenti vanno alla finestra sotto. Una volta attivato, si disattiva solo da questa pagina."
+    },
+    "opacity": {
+      "title": "Opacità"
+    },
+    "menu": {
+      "open": "Apri Argus",
+      "topmost": "Sempre in primo piano",
+      "locked": "Blocca posizione",
+      "settings": "Impostazioni componente…",
+      "hide": "Disattiva monitor sul desktop",
+      "look": "Disposizione",
+      "list": "Pannello a elenco",
+      "curves": "Pannello a curve",
+      "gauges": "Pannello a indicatori",
+      "strip": "Striscia"
+    }
+  },
+  "taskbar": {
+    "title": "Monitor sulla barra delle applicazioni",
+    "desc": "Mostra i valori scelti sulla barra delle applicazioni. Un clic mostra o nasconde la finestra; il clic destro apre un pannello per cambiare stile e valori.",
+    "place": {
+      "title": "Posizione",
+      "desc": "“A sinistra” significa in alto se la barra è verticale. Quando i pulsanti della barra di Windows 11 sono allineati a sinistra, il monitor compare comunque accanto all'area di notifica.",
+      "tray": "Accanto all'area di notifica",
+      "start": "A sinistra"
+    },
+    "display": {
+      "title": "Schermo",
+      "desc": "Se lo schermo scelto è scollegato o non ha la barra delle applicazioni, il monitor compare sullo schermo principale.",
+      "primary": "Schermo principale",
+      "item": "{name} ({width} × {height})",
+      "unnamed": "Schermo {index}",
+      "absent": "Schermo scollegato"
+    },
+    "style": {
+      "title": "Stile",
+      "desc": "Curve, curve su due righe, capsule e cifre grandi richiedono lo spazio per due righe di testo; su una barra più bassa diventano etichette.",
+      "labels": "Etichette",
+      "graphs": "Curve su due righe",
+      "curves": "Curve",
+      "capsules": "Capsule",
+      "figures": "Cifre grandi"
+    },
+    "panel": {
+      "settings": "Impostazioni componente…",
+      "adjust": "Regola posizione",
+      "hide": "Disattiva monitor sulla barra"
+    },
+    "rows": {
+      "title": "Righe",
+      "desc": "Dispone le etichette su una o due righe se la barra è orizzontale; su una barra bassa è sempre una.",
+      "two": "Due righe",
+      "one": "Una riga"
+    },
+    "color": {
+      "title": "Colore dei valori",
+      "desc": "Colore dei valori quando è tutto normale; oltre le soglie cambia da solo.",
+      "ink": "Un solo colore",
+      "tone": "A colori",
+      "custom": "Personalizzato",
+      "pick": "Colore"
+    },
+    "labelColor": {
+      "title": "Colore delle etichette",
+      "desc": "Colore solo per le etichette dei dispositivi (CPU, RAM, GPU e così via); le soglie non lo cambiano.",
+      "system": "Un solo colore",
+      "device": "A colori",
+      "custom": "Personalizzato",
+      "pick": "Colore"
+    },
+    "size": {
+      "title": "Dimensione del testo",
+      "small": "Piccolo",
+      "medium": "Medio",
+      "large": "Grande"
+    },
+    "opacity": {
+      "title": "Opacità",
+      "desc": "Opacità di testo e riquadri del monitor. La finestra non ha sfondo, quindi la barra delle applicazioni si vede sempre."
+    },
+    "format": {
+      "title": "Formato dei numeri",
+      "standard": {
+        "title": "Standard",
+        "desc": "Come sul monitor del desktop"
+      },
+      "compact": {
+        "title": "Compatto",
+        "desc": "Velocità con la sola iniziale dell'unità"
+      },
+      "steady": {
+        "title": "Stabile",
+        "desc": "Media delle ultime 3 letture"
+      },
+      "custom": "Personalizzato",
+      "unfold": "Mostra opzioni",
+      "fold": "Nascondi opzioni",
+      "brief": {
+        "title": "Stile delle velocità",
+        "desc": "Le velocità brevi tolgono B e /s e lasciano solo l'iniziale dell'unità."
+      },
+      "megabytes": {
+        "title": "Unità minima delle velocità",
+        "desc": "Con {unit}, anche le velocità sotto 1 {unit} sono in {unit}.",
+        "auto": "Auto"
+      },
+      "decimals": {
+        "title": "Decimali",
+        "desc": "Decimali di percentuali, temperature e velocità; Auto segue il monitor sul desktop.",
+        "auto": "Auto",
+        "none": "0",
+        "one": "1"
+      },
+      "percent": {
+        "title": "Segno di percentuale",
+        "show": "Mostra",
+        "hide": "Nascondi"
+      },
+      "average": {
+        "title": "Media",
+        "desc": "Mostra la media delle ultime letture; rilevazioni, soglie e cronologia non cambiano.",
+        "off": "Disattiva",
+        "two": "Media di 2",
+        "three": "Media di 3"
+      },
+      "summary": {
+        "brief": "Velocità brevi",
+        "megabytes": "Almeno {unit}",
+        "whole": "Numeri interi",
+        "tenths": "1 decimale",
+        "bare": "Senza segno %"
+      }
+    },
+    "name": {
+      "open": "Rinomina sulla barra",
+      "label": "Nome sulla barra delle applicazioni",
+      "hint": "Solo per il monitor sulla barra, al massimo {max} caratteri. Lascia vuoto per usare il nome predefinito.",
+      "preview": "Anteprima sulla barra",
+      "reset": "Ripristina nome predefinito",
+      "shown": "“{name}”"
+    },
+    "cut": {
+      "title": {
+        "one": "Sulla barra non c'è spazio per {count} altro valore",
+        "many": "Sulla barra non c'è spazio per altri {count} valori",
+        "other": "Sulla barra non c'è spazio per altri {count} valori"
+      },
+      "hint": "Clic destro per riordinare o togliere valori",
+      "note": {
+        "one": "Spazio esaurito sulla barra: {count} valore tratteggiato non è mostrato",
+        "many": "Spazio esaurito sulla barra: {count} valori tratteggiati non sono mostrati",
+        "other": "Spazio esaurito sulla barra: {count} valori tratteggiati non sono mostrati"
+      },
+      "tag": "Non mostrato"
+    },
+    "detail": {
+      "stat": {
+        "temperature": "Temperatura",
+        "clock": "Frequenza",
+        "power": "Consumo",
+        "used": "In uso",
+        "available": "Disponibile",
+        "committed": "Commit eseguito",
+        "memory": "Memoria",
+        "read": "Lettura",
+        "write": "Scrittura",
+        "connection": "Connessione",
+        "kind": "Tipo",
+        "link": "Velocità collegamento"
+      },
+      "received": "Ricevuti",
+      "sent": "Inviati",
+      "busiestDisk": "Più attivo: {disk}",
+      "rest": {
+        "one": "{count} altro processo",
+        "many": "Altri {count} processi",
+        "other": "Altri {count} processi"
+      },
+      "idle": "Nessun processo la sta usando",
+      "allDiskRates": "Le velocità delle app sono la somma di tutti i dischi.",
+      "allNetworkRates": "Le velocità delle app sono la somma di tutte le schede di rete.",
+      "networkUnavailable": "I dati di rete dei singoli processi non sono disponibili.",
+      "more": "Altre azioni",
+      "performance": "Apri in Prestazioni",
+      "history": "Vedi cronologia"
+    },
+    "swap": {
+      "label": "Scambia l'ordine",
+      "undo": "Ripristina l'ordine predefinito"
+    },
+    "font": {
+      "title": "Carattere",
+      "unsuitable": "Il carattere {name} non può mostrare i valori. È in uso quello predefinito."
+    },
+    "fontWeight": {
+      "title": "Spessore carattere",
+      "desc": "Standard usa etichette normali e valori medi; Grassetto rende tutto il testo grassetto.",
+      "standard": "Standard",
+      "bold": "Grassetto"
+    },
+    "offset": {
+      "title": "Distanza",
+      "trayDesc": "Spazio dall'area di notifica (al 100% di scala), per lasciare posto ad altri widget.",
+      "startDesc": "Spazio dal bordo sinistro della barra (al 100% di scala), per lasciare posto ad altri widget.",
+      "topDesc": "Spazio dal bordo superiore della barra (al 100% di scala), per lasciare posto ad altri widget.",
+      "unit": "px",
+      "pixels": "Pixel",
+      "reset": "Ripristina predefinito",
+      "roomLeft": "Ancora {count} px a sinistra prima che i valori spariscano (la tacca segna l'ultima posizione completa).",
+      "roomRight": "Ancora {count} px a destra prima che i valori spariscano (la tacca segna l'ultima posizione completa).",
+      "roomUp": "Ancora {count} px in alto prima che i valori spariscano (la tacca segna l'ultima posizione completa).",
+      "roomDown": "Ancora {count} px in basso prima che i valori spariscano (la tacca segna l'ultima posizione completa).",
+      "farthest": "È il punto più lontano in cui si vedono ancora tutti i valori.",
+      "cut": {
+        "one": "Spazio insufficiente: {count} valore nascosto (+{count}).",
+        "many": "Spazio insufficiente: {count} valori nascosti (+{count}).",
+        "other": "Spazio insufficiente: {count} valori nascosti (+{count})."
+      },
+      "unknown": "Quando il monitor sulla barra è visibile, qui è segnato il punto più lontano in cui si vedono tutti i valori."
+    },
+    "adjust": {
+      "title": "Regola la posizione del monitor sulla barra",
+      "fromTray": "Dall'area di notifica",
+      "fromStart": "Dal bordo sinistro della barra",
+      "fromTop": "Dal bordo superiore della barra",
+      "hint": "Trascina il monitor per spostarlo: si aggancia al bordo e al punto più lontano in cui si vedono tutti i valori. Puoi finire anche facendo clic altrove.",
+      "done": "Fatto"
+    }
+  },
+  "planned": {
+    "state": "In programma",
+    "lookout": {
+      "title": "Coffa",
+      "desc": "Valori e notifiche in tempo reale in una capsula in cima allo schermo."
+    }
+  },
+  "panel": {
+    "label": "Pannello rapido di Argus",
+    "open": "Apri Argus",
+    "busiest": "Più attivi",
+    "update": "La versione {version} è pronta",
+    "updateHint": "Vedi le novità e installa",
+    "install": "Aggiorna",
+    "settings": "Impostazioni area di notifica",
+    "quit": "Esci da Argus"
+  },
+  "card": {
+    "click": "Clic: mostra o nascondi la finestra",
+    "rightPanel": "Clic destro: apri il pannello rapido",
+    "rightMenu": "Clic destro: apri il menu",
+    "update": "Versione {version}"
+  },
+  "thresholds": {
+    "title": "Alto e critico",
+    "desc": "Valgono per i monitor sul desktop e sulla barra; l'icona nell'area di notifica segue la riga Uso CPU, tranne Corridore. I valori diventano ambra al livello Alto e rossi al livello Critico; Durata indica per quanto tempo devono restare oltre la soglia.",
+    "reading": "Valore",
+    "now": "Ora",
+    "high": "Alto",
+    "critical": "Critico",
+    "hold": "Durata",
+    "atOnce": "Subito",
+    "seconds": "{seconds} s",
+    "reported": "Auto",
+    "reset": "Ripristina predefiniti",
+    "resetAll": "Ripristina tutti i predefiniti",
+    "note": "La temperatura del disco parte da quella di avviso dell'unità (o 70 °C); la batteria conta solo quando non sei collegato alla corrente."
+  }
+}

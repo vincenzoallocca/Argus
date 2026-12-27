@@ -26,6 +26,7 @@ pub fn register() {
     register!(HeIl, "he-IL");
     register!(UkUa, "uk-UA");
     register!(ArSa, "ar-SA");
+    register!(ItIt, "it-IT");
 }
 
 #[cfg(test)]

@@ -1,0 +1,89 @@
+{
+  "skip": "Salta",
+  "back": "Indietro",
+  "next": "Avanti",
+  "finish": "Inizia",
+  "saveFailed": "Impossibile salvare l'impostazione: {error}",
+  "welcome": {
+    "title": "Benvenuto in Argus",
+    "intro": "<b>Argus è gratuito e open source.</b> Può terminare processi, controllare servizi e ottenere i diritti di amministratore: scaricalo solo da queste due fonti ufficiali.",
+    "only": "{site} è l'unico sito ufficiale: non esistono altri domini né siti partner da cui scaricarlo."
+  },
+  "display": {
+    "title": "Aspetto e aggiornamento",
+    "navHint": "Il pannello laterale mostra solo le icone; espandilo per vedere i nomi delle pagine.",
+    "motionHint": "Animazioni quando cambi pagina o apri menu e finestre di dialogo.",
+    "intervalHint": "Intervalli più brevi danno dati più aggiornati, ma Argus usa più risorse."
+  },
+  "background": {
+    "title": "Resta in background",
+    "body": "Argus può restare nell'area di notifica, registrare la cronologia e applicare le regole, pronto quando serve.",
+    "autostartHint": "Si avvia in silenzio nell'area di notifica, senza aprire finestre.",
+    "hotkey": "Premi {hotkey} quando vuoi per mostrare o nascondere Argus; puoi cambiare la scorciatoia nelle Impostazioni.",
+    "hotkeyOff": "La scorciatoia per mostrare o nascondere Argus è disattivata. Puoi riattivarla nelle Impostazioni.",
+    "hotkeyTaken": "{shortcut} è già usata da Windows o da un'altra app (forse un altro Argus in esecuzione). Scegli un'altra combinazione nelle Impostazioni.",
+    "hotkeyProblem": "{problem} Puoi cambiare la scorciatoia nelle Impostazioni."
+  },
+  "components": {
+    "title": "Area di notifica e monitor",
+    "body": "Guarda come sta il PC senza aprire la finestra: area di notifica, barra delle applicazioni e desktop possono mostrare i valori in tempo reale.",
+    "trayHint": "Tutti gli stili tranne l'icona dell'app mostrano l'uso della CPU in tempo reale.",
+    "taskbarHint": "Tiene CPU, memoria e altri valori sulla barra delle applicazioni.",
+    "desktopHint": "Mostra i valori in una piccola finestra sul desktop.",
+    "more": "Scegli valori, stili e soglie nella pagina Componenti."
+  },
+  "update": {
+    "title": "Resta aggiornato",
+    "body": "Argus riceve le nuove versioni da GitHub Releases. I programmi di installazione devono superare un controllo della firma e niente si installa senza la tua conferma.",
+    "checkHint": "Circa un minuto dopo l'avvio, poi una volta al giorno.",
+    "notifyHint": "Usa le notifiche di Windows quando Argus è nascosto o non è in primo piano.",
+    "betaHint": "Beta riceve anche le versioni di prova: novità in anticipo, ma forse meno stabili.",
+    "routeAuto": "Automatico",
+    "unavailable": "Questa versione non può aggiornarsi da sola."
+  },
+  "privilege": {
+    "title": "Servizio privilegiato (facoltativo)",
+    "body": "Di norma Argus funziona come utente standard, quindi non può leggere le informazioni di alcuni processi di sistema, né terminarli o regolarli. Il servizio privilegiato è facoltativo e funziona in background come SYSTEM. Con il servizio, Argus può:",
+    "bodyElevated": "Argus è già in esecuzione come amministratore, quindi per gestire i processi il servizio privilegiato non serve; serve ancora per i sensori kernel e per sostituire Gestione attività. Il servizio è facoltativo e funziona in background come SYSTEM. Con il servizio, Argus può:",
+    "features": {
+      "end": "Terminare, sospendere o riprendere i processi di altri utenti (tranne quelli di sistema critici)",
+      "tune": "Impostare priorità e modalità efficienza (anche con le regole), priorità I/O e della memoria",
+      "inspect": "Vedere chi blocca un file, il traffico di rete e disco di ogni processo e i dati SMART dei dischi",
+      "control": "Controllare ed eliminare i servizi di Windows e chiudere le connessioni di rete",
+      "sensors": "Accedere ai sensori kernel (il driver si attiva a parte)"
+    },
+    "risk": "L'autorizzazione vale per l'account di Windows attuale: qualsiasi programma avviato con questo account può usare queste funzioni, cioè una parte dei diritti di amministratore. Installalo solo su un account che usi soltanto tu.",
+    "replace": "I prossimi passaggi propongono i sensori kernel e la sostituzione di Gestione attività.",
+    "manage": "Puoi vedere i dettagli, aggiornarlo o reinstallarlo in Impostazioni → Autorizzazioni."
+  },
+  "sensors": {
+    "title": "Sensori kernel (facoltativi)",
+    "body": "Leggono temperatura e consumi dai sensori interni del processore.",
+    "install": "L'autorizzazione di amministratore viene chiesta quando bisogna installare o avviare PawnIO.",
+    "checking": "Controllo dello stato",
+    "enabled": "Attivi",
+    "disabled": "Non attivi",
+    "needsService": "Installa e avvia prima il servizio privilegiato. Se esiste già ma non si collega, puoi aggiornarlo nelle Impostazioni.",
+    "configureService": "Configura il servizio",
+    "enable": "Attiva i sensori kernel",
+    "manage": "Vedi i valori nella pagina Prestazioni e disattiva i sensori in Impostazioni → Autorizzazioni. Disattivarli non disinstalla il driver condiviso."
+  },
+  "taskManager": {
+    "title": "Sostituisci Gestione attività (facoltativo)",
+    "body": "Se attivo, Ctrl+Maiusc+Esc, Gestione attività nel menu della barra delle applicazioni e gli altri modi di aprirla apriranno Argus.",
+    "scope": "Vale per tutto il PC; gli altri account continuano ad aprire Gestione attività di Windows. Se Argus non può avviarsi, si apre quella di Windows.",
+    "undo": "Puoi disattivarlo quando vuoi in Impostazioni → Autorizzazioni; c'è anche uno strumento di ripristino separato che funziona se l'interfaccia o il servizio non partono.",
+    "needsService": "La sostituzione usa il servizio privilegiato: installalo e avvialo prima, nel passaggio Servizio privilegiato."
+  },
+  "tips": {
+    "title": "Tutto pronto",
+    "body": "Qualche trucco per fare prima:",
+    "pages": "{keys} o {cycle} cambiano pagina, {search} cerca nella pagina attuale",
+    "menu": "Fai clic destro su un processo per terminarlo, cambiarne la priorità, attivare la modalità efficienza o aggiungere una regola; Ctrl + clic o Maiusc + clic ne selezionano più di uno",
+    "pick": "Trascina il mirino in alto a destra su una finestra qualsiasi per trovare il suo processo",
+    "drop": "Trascina un file o una cartella sulla finestra per scoprire quali processi li usano",
+    "history": "La pagina Cronologia registra l'uso delle risorse e i processi più attivi in ogni momento; Osserva processo, nel menu di un processo, continua a registrare i valori di quel programma",
+    "ai": "Attiva Impostazioni → Accesso IA per permettere ai client IA di questo computer di leggere processi, prestazioni e cronologia tramite MCP",
+    "reopen": "Puoi riaprire questa guida quando vuoi dalla pagina Informazioni."
+  }
+}

@@ -105,11 +105,11 @@
     },
     "threads": {
       "label": "İş parçacıkları",
-      "title": "İş parçacığı sayısı"
+      "title": "İş parçacığı sayısı: işlemin aynı anda yürütebildiği görevler"
     },
     "handles": {
       "label": "Tanıtıcılar",
-      "title": "Tanıtıcı sayısı"
+      "title": "Tanıtıcı sayısı: işlemin açık tuttuğu dosyalar, kayıt defteri anahtarları ve diğer sistem nesneleri"
     },
     "imageName": {
       "label": "Görüntü adı",

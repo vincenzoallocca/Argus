@@ -107,11 +107,11 @@
     },
     "threads": {
       "label": "Subprocesos",
-      "title": "Número de subprocesos"
+      "title": "Número de subprocesos: tareas que el proceso puede ejecutar en paralelo"
     },
     "handles": {
       "label": "Identificadores",
-      "title": "Número de identificadores"
+      "title": "Número de identificadores: archivos, claves del Registro y otros objetos del sistema que el proceso tiene abiertos"
     },
     "imageName": {
       "label": "Nombre de imagen",

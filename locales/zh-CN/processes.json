@@ -99,11 +99,11 @@
     },
     "threads": {
       "label": "线程",
-      "title": "线程数"
+      "title": "线程数，即进程内可并行执行的任务数量"
     },
     "handles": {
       "label": "句柄",
-      "title": "句柄数"
+      "title": "句柄数，即进程打开的文件、注册表项等系统对象的数量"
     },
     "imageName": {
       "label": "映像名称",
