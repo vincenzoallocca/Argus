@@ -88,9 +88,6 @@ Argus 以 Rust 直接呼叫 Windows 原生介面，使用 GPUI Kit 原生元件�
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-zh-TW-dark.svg"><img src="../docs/images/features/rules-zh-TW-light.svg" width="390" alt="以滑鼠右鍵按一下 HandBrake，將優先順序設為低，再開啟效率模式"></picture><br><b>快顯功能表</b>：設定優先順序、開啟效率模式，或新增規則於每次啟動時套用</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-zh-TW-dark.svg"><img src="../docs/images/features/ports-zh-TW-light.svg" width="390" alt="在連線頁搜尋 8080，找到接聽與連線該連接埠的處理程序，並中斷連線"></picture><br><b>連線與連接埠</b>：依連接埠尋找連線及所屬處理程序，可直接中斷</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-zh-TW-dark.svg"><img src="../docs/images/features/ai-zh-TW-light.svg" width="806" alt="AI 用戶端詢問昨天下午電腦為何變慢，經 MCP 呼叫 Argus 的兩個工具後作答；旁邊的 Argus 歷程記錄頁標出 15:05–15:20，並列出這段時間最忙的處理程序"></picture><br><b>AI 存取</b>：本機的 AI 用戶端可透過 MCP 唯讀查詢處理程序、效能、歷程記錄、服務與啟動項目，預設關閉（<a href="../docs/guide/settings/ai-access.md">使用說明</a>，簡體中文）</td>
-</tr>
 </table>
 
 <table>

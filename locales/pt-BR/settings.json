@@ -6,7 +6,6 @@
     "privilege": "Permissões",
     "motion": "Animações",
     "data": "Dados e histórico",
-    "ai": "Acesso de IA",
     "rules": "Regras",
     "update": "Atualizações",
     "transfer": "Importação e exportação"
@@ -732,42 +731,6 @@
       "one": "Restaurar {count} programa ignorado",
       "many": "Restaurar {count} programas ignorados",
       "other": "Restaurar {count} programas ignorados"
-    }
-  },
-  "ai": {
-    "title": "Permitir clientes de IA",
-    "desc": "Clientes de IA neste computador podem consultar processos, desempenho, histórico, serviços e itens de inicialização em modo somente leitura via MCP. Eles não podem encerrar processos nem alterar configurações.",
-    "scope": "Linhas de comando, nomes de conta, conexões de rede e endereços não são fornecidos; pastas de usuário nos caminhos aparecem como variáveis de ambiente.",
-    "guide": "Guia",
-    "error": "Não foi possível salvar a configuração: {error}",
-    "state": {
-      "on": "Ativado",
-      "off": "Desativado",
-      "failed": "Falhou",
-      "checking": "Verificando"
-    },
-    "status": {
-      "title": "Status de acesso",
-      "off": "Desativado; clientes de IA não podem se conectar.",
-      "waiting": "Aguardando conexão de um cliente de IA.",
-      "last": "Último acesso: {client}, {time}",
-      "unknownClient": "Cliente de IA",
-      "failed": "Não foi possível criar o pipe local (erro {code}). Desative e ative novamente para tentar de novo."
-    },
-    "client": {
-      "title": "Configuração do cliente",
-      "desc": "Adicione este comando às configurações MCP do cliente de IA (stdio). O Argus precisa estar em execução enquanto o cliente lê os dados.",
-      "copyConfig": "Copiar configuração",
-      "copyCommand": "Copiar comando",
-      "config": "configuração MCP",
-      "command": "comando"
-    },
-    "prompt": {
-      "title": "Configurar com o cliente de IA",
-      "desc": "Copie esta instrução e envie-a a um cliente de IA capaz de executar comandos ou editar arquivos para que ele adicione o Argus à própria configuração MCP.",
-      "copy": "Copiar instrução",
-      "what": "instrução",
-      "text": "Adicione o Argus como servidor MCP local (nome argus, transporte stdio, comando `{program}`, argumentos `{args}`) à configuração MCP deste cliente de IA e explique como recarregá-la para que a alteração entre em vigor."
     }
   },
   "fonts": {

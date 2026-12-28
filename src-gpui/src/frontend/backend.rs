@@ -64,7 +64,6 @@ pub(in crate::frontend) fn polled(command: &str) -> bool {
             | "history_usage"
             | "task_manager_status"
             | "privileged_service_status"
-            | "ai_access_status"
             | "update_status"
             | "rule_stats"
     )

@@ -6,7 +6,6 @@
     "privilege": "İzinler",
     "motion": "Animasyonlar",
     "data": "Veriler ve geçmiş",
-    "ai": "Yapay zekâ erişimi",
     "rules": "Kurallar",
     "update": "Güncellemeler",
     "transfer": "İçe ve dışa aktarma"
@@ -724,42 +723,6 @@
     "restore": {
       "one": "Yok sayılan {count} programı geri yükle",
       "other": "Yok sayılan {count} programı geri yükle"
-    }
-  },
-  "ai": {
-    "title": "Yapay zekâ istemcilerine izin ver",
-    "desc": "Bu bilgisayardaki yapay zekâ istemcileri MCP üzerinden işlemleri, performansı, geçmişi, hizmetleri ve başlangıç öğelerini okuyabilir. İşlemleri sonlandıramaz veya ayarları değiştiremezler.",
-    "scope": "Komut satırları, hesap adları, ağ bağlantıları ve adresleri dışarıda bırakılır; yollardaki kullanıcı klasörleri ortam değişkeni olarak görünür.",
-    "guide": "Kılavuz",
-    "error": "Ayar kaydedilemedi: {error}",
-    "state": {
-      "on": "Açık",
-      "off": "Kapalı",
-      "failed": "Başarısız",
-      "checking": "Denetleniyor"
-    },
-    "status": {
-      "title": "Erişim durumu",
-      "off": "Kapalı; yapay zekâ istemcileri bağlanamaz.",
-      "waiting": "Bir yapay zekâ istemcisinin bağlanması bekleniyor.",
-      "last": "Son erişim: {client}, {time}",
-      "unknownClient": "Yapay zekâ istemcisi",
-      "failed": "Yerel kanal oluşturulamadı (hata {code}). Yeniden denemek için ayarı kapatıp yeniden açın."
-    },
-    "client": {
-      "title": "İstemci kurulumu",
-      "desc": "Bu komutu yapay zekâ istemcisinin MCP ayarlarına (stdio) ekleyin. İstemci verileri okurken Argus'un çalışıyor olması gerekir.",
-      "copyConfig": "Yapılandırmayı kopyala",
-      "copyCommand": "Komutu kopyala",
-      "config": "MCP yapılandırması",
-      "command": "Komut"
-    },
-    "prompt": {
-      "title": "Yapay zekâ istemcisinin kurmasına izin verin",
-      "desc": "Bu talimatı kopyalayıp komut çalıştırabilen veya dosya düzenleyebilen bir yapay zekâ istemcisine gönderin; istemci Argus'u kendi MCP yapılandırmasına ekler.",
-      "copy": "Talimatı kopyala",
-      "what": "Talimat",
-      "text": "Argus'u yerel bir MCP sunucusu olarak (ad argus, aktarım stdio, komut `{program}`, bağımsız değişkenler `{args}`) bu yapay zekâ istemcisinin MCP yapılandırmasına ekle ve değişikliğin geçerli olması için nasıl yeniden yükleneceğini açıkla."
     }
   },
   "fonts": {

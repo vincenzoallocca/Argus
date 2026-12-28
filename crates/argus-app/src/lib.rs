@@ -1,12 +1,10 @@
 //! Application services separated from rendering and platform window lifecycle.
-pub mod automation;
 pub mod channel;
 pub mod commands;
 pub mod config;
 pub mod desktop_identity;
 pub mod explorer;
 pub mod installer;
-pub mod installing;
 pub mod ports;
 pub mod preferences;
 pub mod read_marker;

@@ -90,9 +90,6 @@ Les durées sont des médianes sur un PC au repos, du clic (pour un démarrage �
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-fr-dark.svg"><img src="../docs/images/features/rules-fr-light.svg" width="390" alt="Un clic droit sur HandBrake règle sa priorité sur Basse, puis active le mode d’efficacité"></picture><br><b>Menu contextuel</b> : définir la priorité, activer le mode d’efficacité ou ajouter une règle appliquée à chaque démarrage</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-fr-dark.svg"><img src="../docs/images/features/ports-fr-light.svg" width="390" alt="Une recherche de 8080 dans la page Connexions trouve le processus à l’écoute sur ce port et celui qui y est connecté, puis la connexion est fermée"></picture><br><b>Connexions et ports</b> : trouver les connexions et leurs processus par port, et les fermer</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-fr-dark.svg"><img src="../docs/images/features/ai-fr-light.svg" width="806" alt="Un client IA demande pourquoi le PC a ralenti hier après-midi et répond après avoir appelé deux outils d’Argus via MCP ; à côté, la page Historique d’Argus marque 15:05–15:20 et liste les processus les plus actifs sur cette plage"></picture><br><b>Accès IA</b> : les clients IA de cet ordinateur peuvent consulter en lecture seule les processus, les performances, l’historique, les services et les éléments de démarrage via MCP ; désactivé par défaut (<a href="../docs-en/guide/settings/ai-access.md">guide</a>, en anglais)</td>
-</tr>
 </table>
 
 <table>

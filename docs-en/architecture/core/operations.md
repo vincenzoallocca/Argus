@@ -57,7 +57,7 @@ When the registry value differs from the SCM's current value, the list shows the
 
 ### Startup items
 
-`startup.rs`, `startup/packaged.rs`, and `startup/scheduled.rs` read four kinds of startup items: registry Run keys, Startup folders (resolving `.lnk` shortcuts), current-account packaged app startup tasks, and non-system scheduled tasks with logon, boot, or time triggers. The list displays the program name, packaged app localized name, or script task name while preserving the original entry identifier or task path; a scheduled task's `triggers` keeps the trigger types (boot, logon, time, daily, weekly, monthly) for display in the UI and AI access.
+`startup.rs`, `startup/packaged.rs`, and `startup/scheduled.rs` read four kinds of startup items: registry Run keys, Startup folders (resolving `.lnk` shortcuts), current-account packaged app startup tasks, and non-system scheduled tasks with logon, boot, or time triggers. The list displays the program name, packaged app localized name, or script task name while preserving the original entry identifier or task path; a scheduled task's `triggers` keeps the trigger types (boot, logon, time, daily, weekly, monthly) for display in the UI.
 
 `startup/scheduled.rs` traverses the Task Scheduler folder tree via `ITaskService` with standard permissions, skipping the `\Microsoft\Windows` tree and tasks under `\Microsoft` that run Windows system components. It keeps only tasks with at least one enabled logon (`TASK_TRIGGER_LOGON`), boot (`TASK_TRIGGER_BOOT`), or time (`TASK_TRIGGER_TIME`, `TASK_TRIGGER_DAILY`, and so on) trigger and an executable action. Current user, all users, SYSTEM, and other users are distinguished by principal and trigger scope.
 

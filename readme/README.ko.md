@@ -90,9 +90,6 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-ko-dark.svg"><img src="../docs/images/features/rules-ko-light.svg" width="390" alt="HandBrake를 오른쪽 클릭해 우선 순위를 낮음으로 설정한 뒤 효율성 모드를 켭니다"></picture><br><b>바로 가기 메뉴</b>: 우선 순위 설정, 효율성 모드 켜기, 시작할 때마다 자동 적용되는 규칙 추가</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-ko-dark.svg"><img src="../docs/images/features/ports-ko-light.svg" width="390" alt="연결 페이지에서 8080을 검색해 포트를 수신 대기 중인 프로세스와 연결된 프로세스를 찾고 연결을 끊습니다"></picture><br><b>연결 및 포트</b>: 포트 번호로 연결과 소유 프로세스를 찾고 바로 연결 끊기</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-ko-dark.svg"><img src="../docs/images/features/ai-ko-light.svg" width="806" alt="AI 클라이언트가 어제 오후에 PC가 느려진 이유를 묻고, MCP로 Argus 도구 두 개를 호출한 뒤 답합니다. 옆의 Argus 기록 페이지는 15:05–15:20 구간을 표시하고 그 시간에 가장 바빴던 프로세스를 보여 줍니다"></picture><br><b>AI 액세스</b>: 이 컴퓨터의 AI 클라이언트가 MCP를 통해 프로세스, 성능, 기록, 서비스, 시작 프로그램을 읽기 전용으로 조회할 수 있으며, 기본값은 꺼짐입니다(<a href="../docs-en/guide/settings/ai-access.md">사용 설명</a>, 영어)</td>
-</tr>
 </table>
 
 <table>

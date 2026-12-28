@@ -6,7 +6,7 @@ The left sidebar lists the full name of each section, sizing its width to the di
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/guide/settings-en-dark.png">
-<img src="../../docs/images/guide/settings-en-light.png" alt="Settings page: the left sidebar lists Language and appearance, Startup and tray, Keyboard shortcuts, Permissions, Animations, Data and history, AI access, Rules, and Updates, while the right pane displays Language and appearance options including Display language, Theme, and Navigation position">
+<img src="../../docs/images/guide/settings-en-light.png" alt="Settings page: the left sidebar lists Language and appearance, Startup and tray, Keyboard shortcuts, Permissions, Animations, Data and history, Rules, and Updates, while the right pane displays Language and appearance options including Display language, Theme, and Navigation position">
 </picture>
 
 When a feature is off, settings that apply only while it is on collapse so the section shows just the toggle, expanding once turned on; searching still lists collapsed settings.
@@ -18,10 +18,6 @@ If the settings file remains locked at startup, Argus leaves the existing file u
 ## Kernel Sensors
 
 The **Kernel sensors** toggle under **Permissions** is off by default and available on x64 systems only. For enabling, driver preparation, and troubleshooting, see [Kernel sensors](settings/kernel-sensors.md).
-
-## AI Access
-
-The **AI access** section is off by default. For client setup and what data is exposed or excluded, see [AI access](settings/ai-access.md).
 
 ## Updates
 
@@ -37,7 +33,6 @@ The following machine-, installation-, or privacy-specific items are excluded fr
 
 - Recorded history data and the history folder, plus the categories and name marks the History page remembers for programs it saw running
 - **Start when signing in to Windows**, **Run as administrator**, and **Kernel sensors**
-- **Allow AI clients**
 - **Hardware acceleration** and **Rendering GPU**
 - Screen positions of the main window and desktop monitor
 

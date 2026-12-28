@@ -90,9 +90,6 @@ Los tiempos son medianas en un equipo inactivo, desde el clic (en un arranque en
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-es-dark.svg"><img src="../docs/images/features/rules-es-light.svg" width="390" alt="Se hace clic con el botón derecho en HandBrake, se establece la prioridad Baja y se activa el modo de eficiencia"></picture><br><b>Menú contextual</b>: establecer la prioridad, activar el modo de eficiencia o añadir una regla para cada inicio</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-es-dark.svg"><img src="../docs/images/features/ports-es-light.svg" width="390" alt="Una búsqueda de 8080 en la página Conexiones encuentra el proceso que escucha en el puerto y el que está conectado a él, y se cierra la conexión"></picture><br><b>Conexiones y puertos</b>: buscar conexiones y sus procesos por puerto, y cerrarlas</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-es-dark.svg"><img src="../docs/images/features/ai-es-light.svg" width="806" alt="Un cliente de IA pregunta por qué el equipo se volvió lento ayer por la tarde y responde tras llamar a dos herramientas de Argus mediante MCP; al lado, la página Historial de Argus marca de 15:05 a 15:20 y muestra los procesos más activos de ese intervalo"></picture><br><b>Acceso de IA</b>: los clientes de IA de este equipo pueden consultar, solo en lectura, procesos, rendimiento, historial, servicios y elementos de inicio mediante MCP; desactivado de forma predeterminada (<a href="../docs-en/guide/settings/ai-access.md">guía</a>, en inglés)</td>
-</tr>
 </table>
 
 <table>

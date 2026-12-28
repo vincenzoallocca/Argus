@@ -120,7 +120,6 @@ pub(in crate::frontend) struct Held {
     /// (`announce_administrator`). Later answers leave it: one that a change
     /// made since brings, before the window first shows, is not the start's.
     pub(in crate::frontend) administrator_at_start: Option<argus_service::admin::Status>,
-    pub(in crate::frontend) ai_access: Heard<argus_app::automation::AccessStatus>,
     /// The process watch; nothing while no process is watched.
     pub(in crate::frontend) process_watch: Heard<WatchView>,
     pub(in crate::frontend) lockers: Heard<LockReport>,
@@ -160,7 +159,6 @@ impl Held {
             taskmgr: Heard::NotYet,
             administrator: Heard::NotYet,
             administrator_at_start: None,
-            ai_access: Heard::NotYet,
             process_watch: Heard::NotYet,
             lockers: Heard::NotYet,
             desktop_shell: Heard::NotYet,
@@ -188,7 +186,6 @@ impl Held {
             }
             (Answer::Updates, AppReply::UpdateStatus(told)) => self.updates.said(Some(told)),
             (Answer::Taskmgr, AppReply::TaskManagerStatus(told)) => self.taskmgr.said(Some(told)),
-            (Answer::AiAccess, AppReply::AiAccessStatus(told)) => self.ai_access.said(Some(told)),
             (Answer::DesktopShell, AppReply::DesktopShell(told)) => {
                 self.desktop_shell.said(told.as_ref())
             }
@@ -241,9 +238,6 @@ impl Held {
                 self.administrator_at_start
                     .get_or_insert_with(|| told.clone());
                 self.administrator = Heard::Told(told.clone());
-            }
-            (Answer::AiAccess, AppReply::AiAccessStatus(told)) => {
-                self.ai_access = Heard::Told(told.clone());
             }
             (Answer::ProcessWatch, AppReply::WatchProcess(told)) => {
                 self.process_watch = told.clone().into();
@@ -301,7 +295,6 @@ impl Held {
             Answer::Updates => self.updates = Heard::NotYet,
             Answer::Taskmgr => self.taskmgr = Heard::NotYet,
             Answer::Administrator => self.administrator = Heard::NotYet,
-            Answer::AiAccess => self.ai_access = Heard::NotYet,
             Answer::ProcessWatch => self.process_watch = Heard::NotYet,
             Answer::Lockers => self.lockers = Heard::NotYet,
             Answer::DesktopShell => self.desktop_shell = Heard::NotYet,
@@ -338,7 +331,6 @@ impl Held {
             Answer::Updates => self.updates.came(),
             Answer::Taskmgr => self.taskmgr.came(),
             Answer::Administrator => self.administrator.came(),
-            Answer::AiAccess => self.ai_access.came(),
             Answer::ProcessWatch => self.process_watch.came(),
             Answer::Lockers => self.lockers.came(),
             Answer::DesktopShell => self.desktop_shell.came(),
@@ -542,23 +534,6 @@ mod tests {
         held.keep(&Answer::Debugger, &some);
         assert!(held.says_the_same(&Answer::Debugger, &some));
         assert!(!held.says_the_same(&Answer::Debugger, &none));
-    }
-
-    #[test]
-    fn an_unchanged_ai_access_status_says_the_same() {
-        // The settings page reads it every poll: an identical answer must
-        // not redraw the page.
-        use argus_app::automation::AccessStatus;
-        let mut held = Held::fresh();
-        let closed = AppReply::AiAccessStatus(AccessStatus::default());
-        let open = AppReply::AiAccessStatus(AccessStatus {
-            listening: true,
-            ..AccessStatus::default()
-        });
-        assert!(!held.says_the_same(&Answer::AiAccess, &closed));
-        held.keep(&Answer::AiAccess, &closed);
-        assert!(held.says_the_same(&Answer::AiAccess, &closed));
-        assert!(!held.says_the_same(&Answer::AiAccess, &open));
     }
 
     #[test]

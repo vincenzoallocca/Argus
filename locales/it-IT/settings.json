@@ -6,7 +6,6 @@
     "privilege": "Autorizzazioni",
     "motion": "Animazioni",
     "data": "Dati e cronologia",
-    "ai": "Accesso IA",
     "rules": "Regole",
     "update": "Aggiornamenti",
     "transfer": "Importa ed esporta"
@@ -732,42 +731,6 @@
       "one": "Ripristina {count} programma ignorato",
       "many": "Ripristina {count} programmi ignorati",
       "other": "Ripristina {count} programmi ignorati"
-    }
-  },
-  "ai": {
-    "title": "Consenti i client IA",
-    "desc": "I client IA di questo computer possono leggere processi, prestazioni, cronologia, servizi ed elementi di avvio tramite MCP. Non possono terminare processi né cambiare impostazioni.",
-    "scope": "Righe di comando, nomi degli account, connessioni e indirizzi di rete sono esclusi; le cartelle utente nei percorsi compaiono come variabili di ambiente.",
-    "guide": "Guida",
-    "error": "Impossibile salvare l'impostazione: {error}",
-    "state": {
-      "on": "Attivo",
-      "off": "Disattivo",
-      "failed": "Non riuscito",
-      "checking": "Controllo"
-    },
-    "status": {
-      "title": "Stato dell'accesso",
-      "off": "Disattivo; i client IA non possono collegarsi.",
-      "waiting": "In attesa che un client IA si colleghi.",
-      "last": "Ultimo accesso: {client}, {time}",
-      "unknownClient": "Client IA",
-      "failed": "Impossibile creare la pipe locale (errore {code}). Disattiva e riattiva l'impostazione per riprovare."
-    },
-    "client": {
-      "title": "Configurazione del client",
-      "desc": "Aggiungi questo comando alle impostazioni MCP del client IA (stdio). Argus deve essere in esecuzione mentre il client legge i dati.",
-      "copyConfig": "Copia configurazione",
-      "copyCommand": "Copia comando",
-      "config": "configurazione MCP",
-      "command": "comando"
-    },
-    "prompt": {
-      "title": "Lascia fare al client IA",
-      "desc": "Copia queste istruzioni e mandale a un client IA che può eseguire comandi o modificare file: aggiungerà Argus alla propria configurazione MCP.",
-      "copy": "Copia istruzioni",
-      "what": "istruzioni",
-      "text": "Aggiungi Argus come server MCP locale (nome argus, trasporto stdio, comando `{program}`, argomenti `{args}`) alla configurazione MCP di questo client IA e spiega come ricaricarla perché la modifica abbia effetto."
     }
   },
   "fonts": {

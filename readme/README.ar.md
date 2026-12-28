@@ -92,9 +92,6 @@
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-en-dark.svg"><img src="../docs/images/features/rules-en-light.svg" width="390" alt="يُنقر بزر الفأرة الأيمن على HandBrake فتُضبط أولويته على منخفضة، ثم يُفعَّل وضع الكفاءة"></picture><br><b>قائمة السياق</b>: اضبط الأولوية، أو فعّل وضع الكفاءة، أو أضف قاعدة تُطبَّق عند كل تشغيل</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-en-dark.svg"><img src="../docs/images/features/ports-en-light.svg" width="390" alt="يعثر البحث عن 8080 في صفحة الاتصالات على العملية التي تستمع إلى المنفذ والعملية المتصلة به، ثم يُغلق الاتصال"></picture><br><b>الاتصالات والمنافذ</b>: ابحث عن الاتصالات وعملياتها حسب المنفذ، وأغلقها</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-en-dark.svg"><img src="../docs/images/features/ai-en-light.svg" width="806" alt="يسأل عميل ذكاء اصطناعي عن سبب بطء الحاسوب بعد ظهر أمس، ويجيب بعد استدعاء أداتين من Argus عبر MCP؛ وبجانبه صفحة السجل في Argus تحدد الفترة من 15:05 إلى 15:20 وتعرض أكثر العمليات نشاطًا فيها"></picture><br><b>وصول الذكاء الاصطناعي</b>: يمكن لعملاء الذكاء الاصطناعي على هذا الحاسوب قراءة العمليات والأداء والسجل والخدمات وعناصر بدء التشغيل عبر MCP، للقراءة فقط ومعطّل افتراضيًا (<a href="../docs-en/guide/settings/ai-access.md">الدليل</a>، بالإنجليزية)</td>
-</tr>
 </table>
 
 <table>

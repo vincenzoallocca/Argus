@@ -90,9 +90,6 @@ Argus безпосередньо звертається до нативних AP
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-en-dark.svg"><img src="../docs/images/features/rules-en-light.svg" width="390" alt="Контекстне меню процесу HandBrake: змінення пріоритету та ввімкнення режиму ефективності"></picture><br><b>Контекстне меню</b>: зміна пріоритету, увімкнення режиму ефективності або створення правила, що застосовуватиметься під час кожного запуску процесу.</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-en-dark.svg"><img src="../docs/images/features/ports-en-light.svg" width="390" alt="Пошук порту 8080 на сторінці підключень і завершення з’єднання"></picture><br><b>Підключення та порти</b>: пошук мережевих з’єднань і відповідних процесів за номером порту, можливість розірвати з’єднання.</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-en-dark.svg"><img src="../docs/images/features/ai-en-light.svg" width="806" alt="Клієнт ШІ аналізує уповільнення ПК за допомогою інструментів Argus через MCP та історії використання ресурсів"></picture><br><b>Доступ для ШІ</b>: локальні клієнти ШІ можуть через MCP читати дані про процеси, продуктивність, історію, служби та елементи автозапуску. Доступ лише для читання, типово вимкнений (<a href="../docs-en/guide/settings/ai-access.md">посібник англійською</a>).</td>
-</tr>
 </table>
 
 <table>

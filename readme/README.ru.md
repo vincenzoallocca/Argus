@@ -90,9 +90,6 @@ Argus обращается к нативным API Windows напрямую из
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-ru-dark.svg"><img src="../docs/images/features/rules-ru-light.svg" width="390" alt="Щелчок правой кнопкой по HandBrake задаёт низкий приоритет, затем включает режим эффективности"></picture><br><b>Контекстное меню</b>: задать приоритет, включить режим эффективности или добавить правило для каждого запуска</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-ru-dark.svg"><img src="../docs/images/features/ports-ru-light.svg" width="390" alt="Поиск 8080 на странице «Подключения» находит процесс, прослушивающий порт, и подключённый к нему процесс, после чего подключение закрывается"></picture><br><b>Подключения и порты</b>: поиск подключений и их процессов по порту и закрытие подключений</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-ru-dark.svg"><img src="../docs/images/features/ai-ru-light.svg" width="806" alt="ИИ-клиент спрашивает, почему вчера днём компьютер стал тормозить, вызывает через MCP два инструмента Argus и отвечает; рядом страница «История» в Argus выделяет 15:05–15:20 и показывает самые активные процессы за этот период"></picture><br><b>Доступ для ИИ</b>: ИИ-клиенты на этом компьютере могут через MCP только читать процессы, производительность, историю, службы и элементы автозагрузки; по умолчанию выключено (<a href="../docs-en/guide/settings/ai-access.md">руководство</a> на английском)</td>
-</tr>
 </table>
 
 <table>

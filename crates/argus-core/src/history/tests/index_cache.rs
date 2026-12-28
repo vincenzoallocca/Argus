@@ -18,7 +18,7 @@ fn a_warm_index_sees_frames_appended_to_the_tail_in_every_query() {
     let dir = temp_dir("cache-tail-appends");
     let observer_dir = temp_dir("cache-tail-appends-observer");
 
-    // A reader in another process (such as the MCP server) has no `Live` buffer: copies of the
+    // A reader in another process has no `Live` buffer: copies of the
     // files in `observer_dir` stand for it. `dir` itself is checked as well.
     let sync_to_observer = |src: &Path, dst: &Path| {
         for e in fs::read_dir(src).unwrap().flatten() {

@@ -6,7 +6,6 @@
     "privilege": "Berechtigungen",
     "motion": "Animationen",
     "data": "Daten und Verlauf",
-    "ai": "KI-Zugriff",
     "rules": "Regeln",
     "update": "Updates",
     "transfer": "Import und Export"
@@ -724,42 +723,6 @@
     "restore": {
       "one": "{count} ignoriertes Programm wiederherstellen",
       "other": "{count} ignorierte Programme wiederherstellen"
-    }
-  },
-  "ai": {
-    "title": "KI-Clients zulassen",
-    "desc": "KI-Clients auf diesem Computer können über MCP Prozesse, Leistung, Verlauf, Dienste und Autostartelemente lesen. Sie können keine Prozesse beenden und keine Einstellungen ändern.",
-    "scope": "Befehlszeilen, Kontonamen, Netzwerkverbindungen und Adressen werden nicht weitergegeben; Benutzerordner in Pfaden erscheinen als Umgebungsvariablen.",
-    "guide": "Anleitung",
-    "error": "Die Einstellung konnte nicht gespeichert werden: {error}",
-    "state": {
-      "on": "Ein",
-      "off": "Aus",
-      "failed": "Fehlgeschlagen",
-      "checking": "Wird geprüft"
-    },
-    "status": {
-      "title": "Zugriffsstatus",
-      "off": "Aus; KI-Clients können keine Verbindung herstellen.",
-      "waiting": "Warten auf die Verbindung eines KI-Clients.",
-      "last": "Letzter Zugriff: {client}, {time}",
-      "unknownClient": "KI-Client",
-      "failed": "Die lokale Pipe konnte nicht erstellt werden (Fehler {code}). Zum erneuten Versuch die Einstellung aus- und wieder einschalten."
-    },
-    "client": {
-      "title": "Client einrichten",
-      "desc": "Diesen Befehl in den MCP-Einstellungen des KI-Clients hinzufügen (stdio). Argus muss laufen, während der Client Daten liest.",
-      "copyConfig": "Konfiguration kopieren",
-      "copyCommand": "Befehl kopieren",
-      "config": "MCP-Konfiguration",
-      "command": "Befehl"
-    },
-    "prompt": {
-      "title": "Einrichtung durch den KI-Client",
-      "desc": "Diese Anweisung kopieren und an einen KI-Client senden, der Befehle ausführen oder Dateien bearbeiten kann; der Client trägt Argus in seine eigene MCP-Konfiguration ein.",
-      "copy": "Anweisung kopieren",
-      "what": "Anweisung",
-      "text": "Fügen Sie Argus als lokalen MCP-Server (Name argus, Transport stdio, Befehl `{program}`, Argumente `{args}`) zur MCP-Konfiguration dieses KI-Clients hinzu und erklären Sie, wie sie neu geladen wird, damit die Änderung wirksam wird."
     }
   },
   "fonts": {

@@ -90,9 +90,6 @@ Süreler, boşta çalışan bir bilgisayarda fare tıklamasından (soğuk başla
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-tr-dark.svg"><img src="../docs/images/features/rules-tr-light.svg" width="390" alt="HandBrake'e sağ tıklanıyor, önceliği Düşük olarak ayarlanıyor ve ardından Verimlilik modu açılıyor"></picture><br><b>Sağ tık menüsü</b>: öncelik ayarlayın, Verimlilik modunu açın veya her başlangıçta uygulanan bir kural ekleyin</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-tr-dark.svg"><img src="../docs/images/features/ports-tr-light.svg" width="390" alt="Bağlantılar sayfasında 8080 araması bu bağlantı noktasında dinleyen işlemi ve ona bağlı olan işlemi buluyor ve bağlantı kapatılıyor"></picture><br><b>Bağlantılar ve bağlantı noktaları</b>: bağlantı noktasına göre bağlantıları ve işlemlerini bulun ve kapatın</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-tr-dark.svg"><img src="../docs/images/features/ai-tr-light.svg" width="806" alt="Bir yapay zekâ istemcisi bilgisayarın dün öğleden sonra neden yavaşladığını soruyor ve MCP üzerinden iki Argus aracını çağırdıktan sonra yanıtlıyor; yanında Argus Geçmiş sayfası 15:05–15:20 aralığını işaretliyor ve bu aralıktaki en yoğun işlemleri listeliyor"></picture><br><b>Yapay zekâ erişimi</b>: bu bilgisayardaki yapay zekâ istemcileri MCP aracılığıyla işlemleri, performansı, geçmişi, hizmetleri ve başlangıç öğelerini okuyabilir; salt okunurdur ve varsayılan olarak kapalıdır (<a href="../docs-en/guide/settings/ai-access.md">kılavuz</a>, İngilizce)</td>
-</tr>
 </table>
 
 <table>

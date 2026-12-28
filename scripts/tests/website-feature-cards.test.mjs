@@ -67,7 +67,7 @@ test("a still frame keeps the drawing and drops every animation", () => {
 
 test("the generated demos hold still once their animations are dropped", () => {
   const dir = join(root, "docs/images/features");
-  const files = readdirSync(dir).filter((name) => name.endsWith(".svg") && !name.startsWith("ai-"));
+  const files = readdirSync(dir).filter((name) => name.endsWith(".svg"));
   assert.ok(files.length > 0);
   for (const name of files) {
     const still = stillFrame(readFileSync(join(dir, name), "utf8"), name);

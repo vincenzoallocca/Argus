@@ -32,7 +32,7 @@
     { "control": { "clickAnchor": "hardwareAcceleration" }, "inspect": "layout", "label": "gpu-superseded",
       "expect": { "graphics.softwareRequested": true, "graphics.software": true, "graphics.requestedAdapter": "software", "sections.folded.settings.0": "graphicsAdapter" }, "capture": "gpu-superseded" },
     { "control": { "clickAnchor": "hardwareAcceleration" }, "inspect": "layout", "label": "gpu-restored",
-      "expect": { "graphics.softwareRequested": false, "graphics.software": false, "sections.folded.settings.0": "aiAccessStatus" } },
+      "expect": { "graphics.softwareRequested": false, "graphics.software": false, "sections.folded.settings": [] } },
     { "note": "Verify multi-GPU and disconnected-GPU presentation with fictional adapters, then return to Automatic." },
     { "control": { "data": { "settings": {
         "hardwareAcceleration": true,

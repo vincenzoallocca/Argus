@@ -172,19 +172,6 @@ pub fn set_close_to_tray(app: &Host, value: bool) -> Result<SettingsView, String
     Ok(settings_view(app))
 }
 
-/// Updates AI access and toggles the automation pipe. See
-/// [`app_commands::set_ai_access`].
-pub fn set_ai_access(app: &Host, value: bool) -> Result<SettingsView, String> {
-    app_commands::set_ai_access(app.settings(), value, |on| {
-        crate::automation::apply(app, on)
-    })?;
-    Ok(settings_view(app))
-}
-
-pub fn ai_access_status(app: &Host) -> argus_app::automation::AccessStatus {
-    crate::automation::status(app)
-}
-
 /// See [`app_commands::set_tray`].
 pub fn set_tray(app: &Host, patch: TrayPatch) -> Result<SettingsView, String> {
     app_commands::set_tray(app.settings(), &HostShellPort(Some(app)), patch)?;

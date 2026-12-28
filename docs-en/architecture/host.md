@@ -432,7 +432,7 @@ Machine-, installation-, and security-specific settings are excluded from export
 
 - Onboarding and version state: `onboarding`, `seenVersion`
 - Local paths and graphics adapter: `historyDir`, `hardwareAcceleration`, `graphicsAdapter`
-- Driver and privacy switches requiring explicit opt-in: `kernelSensors`, `aiAccess`
+- Driver switch requiring explicit opt-in: `kernelSensors`
 - Screen coordinates: `desktopMonitor.position`
 
 Import reads the file on a background thread, rejecting files larger than 4 MiB, missing `argusConfig`, or carrying a version newer than supported. Settings omitted from the file revert to defaults, and preference keys are filtered through `FilePreferenceStore::valid_key`.
@@ -478,34 +478,6 @@ The storage location row in Settings displays the cause from `notSaved` in `hist
 `history_events` runs on a background command thread while holding the current directory read lock throughout. Parameters `from` and `to` are UTC milliseconds forming a half-open `[from, to)` range up to 400 days. The response contains `events` and `truncated`, returning up to 500 items sorted by start time descending.
 
 Resource events provide `kind`, `from`, `to`, `peak`, `peakAt`, and `top`. When attributable process usage exists, `top` includes the name, share of all recorded process usage, and average over the recorded duration; otherwise it is `null`. Gap events provide `kind: "gap"`, start/end times, and `reason`.
-
-## AI Access
-
-While `aiAccess` is enabled, `src-gpui/src/automation.rs` runs a read-only named-pipe server on a background thread; `argus.exe --mcp` launched by an AI client acts as a stdio bridge translating MCP tool calls into pipe requests. Query types, responses, and the MCP protocol live in `argus_app::automation`, and the pipe transport lives in `argus_service::user_pipe`. For user instructions, see [AI Access](../guide/settings/ai-access.md).
-
-### Pipe and Identity Verification
-
-The pipe name is `\\.\pipe\Argus.Automation.<AppID>.<Session>.<User SID>`, created exclusively with `FILE_FLAG_FIRST_PIPE_INSTANCE`, limited to a single instance, and rejecting remote connections. Its DACL grants read/write access only to the current user, with a Medium integrity label so Low-integrity processes cannot write to it.
-
-The server verifies the client token: same user, not inside an AppContainer, and at least Medium integrity. The bridge verifies the server token under the same rules; when Argus runs as administrator, a Medium-integrity bridge can still read its token, refusing the connection if it cannot.
-
-Each connection handles a single request. Framing is a 4-byte little-endian length prefix followed by JSON, capped at 64 KiB for requests and 1 MiB for responses. Requests carry a protocol version (`PROTOCOL = 2`). Mismatched versions are rejected before reading the query payload.
-
-### Response Data Sources
-
-Responses read the latest sample from `Host::latest()` and the current history directory while holding the directory read lock; they never trigger sampling or read disk details. Services and startup items reuse reads from `argus_app::commands`.
-
-Numeric units are encoded in field names (`MiB`, `KiBps`, `Percent`) and rounded to one decimal place; timestamps are local ISO 8601 with UTC offset. `%LOCALAPPDATA%`, `%APPDATA%`, and `%USERPROFILE%` in paths are replaced with environment variable names.
-
-### Bridge Process
-
-`--mcp` branches before elevation and single-instance checks: the bridge neither elevates nor registers as an app instance. Standard output carries only MCP messages, and errors go to standard error.
-
-Before ending Argus processes that hold the program files, the installer's copy helper creates a named mutex per target file (`argus_app::installing`, named from an FNV-1a hash of the canonical path, consistent across versions) and holds it until the helper exits. If the bridge process finds at startup that the mutex for its own program file exists (a mutex created by an administrator installer that is denied when opened with standard permissions also counts as existing), it exits immediately: an AI client that reconnects automatically therefore no longer starts a bridge process from the file being replaced and makes the replacement fail.
-
-Each tool call opens a fresh pipe connection. If the pipe does not exist, the presence of `<AppID>-sic` or `<AppID>-siw` windows distinguishes "Argus is not running" from "AI access is turned off". The last-access client shown in Settings is taken from the bridge's parent process, skipping launchers such as `cmd` and PowerShell.
-
-The pipe server reads the bridge process's creation time during the connection. The host looks up the client-name cache by that connection's PID and creation time; on a cache miss, it verifies both against the latest snapshot before resolving and caching the client name. If creation time cannot be obtained or process identity cannot be confirmed, Settings shows a generic client name.
 
 ## Disk Details
 

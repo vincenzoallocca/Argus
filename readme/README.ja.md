@@ -90,9 +90,6 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-ja-dark.svg"><img src="../docs/images/features/rules-ja-light.svg" width="390" alt="HandBrake を右クリックして優先度を低に設定し、続けて効率モードを有効にする"></picture><br><b>右クリック メニュー</b>：優先度の設定、効率モードの有効化、起動のたびに適用するルールの追加</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-ja-dark.svg"><img src="../docs/images/features/ports-ja-light.svg" width="390" alt="接続ページで 8080 を検索し、ポートを待ち受けるプロセスと接続中のプロセスを見つけて接続を閉じる"></picture><br><b>接続とポート</b>：ポート番号で接続と関連プロセスを検索し、切断できます</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-ja-dark.svg"><img src="../docs/images/features/ai-ja-light.svg" width="806" alt="AI クライアントが昨日の午後に PC が重くなった理由を尋ね、MCP 経由で Argus のツールを 2 つ呼び出してから回答する。横の Argus の履歴ページでは 15:05–15:20 が示され、その間に最も負荷の高かったプロセスが表示される"></picture><br><b>AI アクセス</b>：このコンピューターの AI クライアントが MCP を通じて、プロセス、パフォーマンス、履歴、サービス、スタートアップ項目を読み取り専用で照会できます。既定ではオフです（<a href="../docs-en/guide/settings/ai-access.md">説明</a>は英語）</td>
-</tr>
 </table>
 
 <table>

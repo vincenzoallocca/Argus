@@ -383,7 +383,7 @@ At fractional scaling, element bounds round to device pixels, so logical-pixel r
 
 Under mock fixtures, copy operations (menus, shortcuts, and copy buttons in the details pane) do not write to the system clipboard and instead store the text in `lastCopy`. `tableCsv` is used to verify filenames, headers, filtering, and row order.
 
-`settings` and `components` under `sections.folded` list keys of cards collapsed because their parent feature is turned off (`SectionCard::folded`), in page order, such as `aiAccessStatus`. Cards mid-collapse animation are already included; both lists are empty while searching.
+`settings` and `components` under `sections.folded` list keys of cards collapsed because their parent feature is turned off (`SectionCard::folded`), in page order, such as `graphicsAdapter`. Cards mid-collapse animation are already included; both lists are empty while searching.
 
 `sections.atTop` reports the section at the top of the viewport on both pages (`key`) and how far its top edge sits above the viewport top (`above`, rounded to one decimal place; negative when the first section is scrolled to the top). When content above the viewport grows or shrinks, the page preserves that section's position so both values remain unchanged.
 

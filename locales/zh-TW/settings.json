@@ -6,7 +6,6 @@
     "privilege": "權限",
     "motion": "動畫",
     "data": "資料與歷程",
-    "ai": "AI 存取",
     "rules": "規則",
     "update": "更新",
     "transfer": "匯入與匯出"
@@ -701,42 +700,6 @@
     "title": "資源洩漏提示",
     "desc": "在處理程序頁標出可能洩漏控制代碼或處理程序的程式。",
     "restore": "還原 {count} 個已忽略的程式"
-  },
-  "ai": {
-    "title": "允許 AI 用戶端存取",
-    "desc": "本機的 AI 用戶端可透過 MCP 唯讀查詢處理程序、效能、歷程記錄、服務與啟動項目，無法結束處理程序或變更設定。",
-    "scope": "不提供命令列、帳戶名稱、網路連線與位址；路徑中的使用者資料夾以環境變數代替。",
-    "guide": "使用說明",
-    "error": "無法儲存設定：{error}",
-    "state": {
-      "on": "已開啟",
-      "off": "已關閉",
-      "failed": "開啟失敗",
-      "checking": "正在檢查"
-    },
-    "status": {
-      "title": "存取狀態",
-      "off": "未開啟，AI 用戶端無法連線。",
-      "waiting": "正在等待 AI 用戶端連線。",
-      "last": "上次存取：{client}，{time}",
-      "unknownClient": "AI 用戶端",
-      "failed": "無法建立本機管道（錯誤 {code}），可關閉後重新開啟。"
-    },
-    "client": {
-      "title": "用戶端設定",
-      "desc": "在 AI 用戶端的 MCP 設定中新增以下命令（stdio）。用戶端讀取資料時 Argus 需保持執行。",
-      "copyConfig": "複製設定",
-      "copyCommand": "複製命令",
-      "config": " MCP 設定",
-      "command": "啟動命令"
-    },
-    "prompt": {
-      "title": "交給 AI 設定",
-      "desc": "複製以下指令，傳送給可執行命令或編輯檔案的 AI 用戶端，由其將 Argus 寫入自身的 MCP 設定。",
-      "copy": "複製指令",
-      "what": " AI 指令",
-      "text": "請將 Argus 新增為本機的 MCP 伺服器（名稱 argus，傳輸方式 stdio，命令 `{program}`，參數 `{args}`），寫入目前 AI 用戶端的 MCP 設定，並說明如何重新載入使其生效。"
-    }
   },
   "fonts": {
     "monoDesc": "選擇路徑、命令列與網路位址使用的字型，清單僅包含等寬字型。",

@@ -90,9 +90,6 @@ Os tempos são medianas em um PC ocioso, do clique (na inicialização a frio, d
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/rules-pt-BR-dark.svg"><img src="../docs/images/features/rules-pt-BR-light.svg" width="390" alt="Clique com o botão direito em HandBrake para definir a prioridade como Baixa e ativar o Modo de eficiência"></picture><br><b>Menu de contexto</b>: defina a prioridade, ative o Modo de eficiência ou adicione regras aplicadas a cada inicialização</td>
 <td width="50%" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ports-pt-BR-dark.svg"><img src="../docs/images/features/ports-pt-BR-light.svg" width="390" alt="Uma pesquisa por 8080 na página Conexões encontra o processo escutando na porta e o conectado a ela, e encerra a conexão"></picture><br><b>Conexões e portas</b>: pesquise conexões e seus processos por porta e encerre conexões diretamente</td>
 </tr>
-<tr>
-<td colspan="2" valign="top"><picture><source media="(prefers-color-scheme: dark)" srcset="../docs/images/features/ai-pt-BR-dark.svg"><img src="../docs/images/features/ai-pt-BR-light.svg" width="806" alt="Um cliente de IA pergunta por que o computador ficou lento ontem à tarde e responde após chamar duas ferramentas do Argus via MCP; ao lado, a página Histórico do Argus destaca 15:05–15:20 e lista os processos mais ativos desse intervalo"></picture><br><b>Acesso de IA</b>: clientes de IA locais podem consultar processos, desempenho, histórico, serviços e itens de inicialização em modo somente leitura via MCP, desativado por padrão (<a href="../docs-en/guide/settings/ai-access.md">guia</a>, em inglês)</td>
-</tr>
 </table>
 
 <table>

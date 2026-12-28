@@ -2,7 +2,6 @@ mod activation;
 mod admin;
 mod app_command;
 mod async_runtime;
-mod automation;
 mod autostart;
 mod catalog;
 mod commands;
@@ -199,11 +198,6 @@ pub fn run() -> anyhow::Result<()> {
         "invalid window dimensions"
     );
     restart::record_identity(&options);
-    // An AI client's bridge: before the administrator start, which would
-    // elevate it, and before the single instance, which it is not.
-    if let Some(code) = automation::run_mode(&options.identifier) {
-        std::process::exit(code);
-    }
     let _ = NETWORK_SESSION.set(format!(
         "{} Network ({})",
         argus_app::config::product_name(),
@@ -447,9 +441,6 @@ pub fn run() -> anyhow::Result<()> {
             Ok(())
         }
     })));
-    if saved.ai_access {
-        automation::apply(&host, true);
-    }
     if task_manager_start && !options.test {
         let host = host.clone();
         std::thread::spawn(move || {
@@ -532,7 +523,6 @@ pub(crate) fn exit_now(host: &Host) -> ! {
 pub fn shutdown_all(host: &native_runtime::HostServices) {
     memory_report::finish();
     graphics_startup::finish();
-    automation::shutdown();
     flush_settings(host);
     host.app().sampler.shutdown();
     shell::shutdown(host);

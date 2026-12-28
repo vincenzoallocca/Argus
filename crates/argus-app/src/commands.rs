@@ -944,19 +944,6 @@ pub fn rollback_imported_settings(store: &SettingsStore, previous: Settings) {
     }
 }
 
-/// Saves whether AI clients are answered; `apply` opens or closes the pipe.
-pub fn set_ai_access(
-    store: &SettingsStore,
-    value: bool,
-    apply: impl FnOnce(bool),
-) -> Result<(), String> {
-    store
-        .update(|s| s.ai_access = value)
-        .map_err(|e| os_message::io_error(&e))?;
-    apply(value);
-    Ok(())
-}
-
 /// Saves the tray's settings `patch` gives; the icon follows at once.
 pub fn set_tray(
     store: &SettingsStore,
@@ -1428,10 +1415,6 @@ pub fn project_page(
         "download" => website_page(homepage, locale, "/download/"),
         "changelog" => website_page(homepage, locale, "/changelog/"),
         "guide" => format!("{}{docs}/guide/", homepage.trim_end_matches('/')),
-        "aiAccess" => format!(
-            "{}{docs}/guide/settings/ai-access/",
-            homepage.trim_end_matches('/')
-        ),
         // The issue forms, with the questions forum and the guide among them.
         "issues" => format!("{repository}/issues/new/choose"),
         "discussions" => format!("{repository}/discussions"),
@@ -2102,10 +2085,6 @@ mod tests {
                 page(locale, "guide").as_deref(),
                 Some("https://vincenzoallocca.dev/docs/guide/")
             );
-            assert_eq!(
-                page(locale, "aiAccess").as_deref(),
-                Some("https://vincenzoallocca.dev/docs/guide/settings/ai-access/")
-            );
         }
         for locale in Locale::ALL
             .iter()
@@ -2115,10 +2094,6 @@ mod tests {
             assert_eq!(
                 page(locale, "guide").as_deref(),
                 Some("https://vincenzoallocca.dev/en/docs/guide/")
-            );
-            assert_eq!(
-                page(locale, "aiAccess").as_deref(),
-                Some("https://vincenzoallocca.dev/en/docs/guide/settings/ai-access/")
             );
         }
         for name in ["issues", "discussions", "releases"] {

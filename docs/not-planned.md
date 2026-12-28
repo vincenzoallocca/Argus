@@ -28,19 +28,14 @@ Argus 是 Windows 上的本机任务管理器，读取并管理当前电脑的�
 
 macOS 支持已列入[路线图](roadmap.md)。社区的 macOS 分支稳定之前暂不合入 `main`，进展见 [macOS 社区实现的讨论](https://github.com/Ray-lea/Argus/discussions/610)。
 
-### 对外接口与 AI 操作
+### 对外接口
 
-其他程序只能以同一 Windows 用户的身份，经本机命名管道或按需启动的 `argus.exe --mcp` 只读查询 Argus。用法见 [AI 访问](guide/settings/ai-access.md)。
-
-以下需求超出这一边界：
+Argus 不向其他程序提供数据或操作接口。
 
 | 需求 | 原因 | 替代做法 | 讨论 |
 | --- | --- | --- | --- |
-| HTTP、REST 或 RPC 查询端点 | 常驻监听会带来长期的鉴权、错误处理与安全维护 | 按需启动 `argus.exe --mcp` | [#262](https://github.com/Ray-lea/Argus/issues/262)、[#630](https://github.com/Ray-lea/Argus/issues/630)、[#272](https://github.com/Ray-lea/Argus/pull/272) |
-| 无窗口的引擎模式，或供第三方界面使用的数据与命令通道 | 不增加第二条对外通道 | 使用现有的只读查询，缺少的读数可单独提出 | [#482](https://github.com/Ray-lea/Argus/issues/482) |
-| AI 客户端结束进程、修改优先级、启停服务或更改启动项 | MCP 保持只读，系统操作由用户在界面中执行 | 查询后在 Argus 中操作 | [#326](https://github.com/Ray-lea/Argus/issues/326)、[#482](https://github.com/Ray-lea/Argus/issues/482) |
-
-由 AI 客户端提出操作、用户在 Argus 中确认的方案另在 [#651](https://github.com/Ray-lea/Argus/issues/651) 讨论，尚无结论。
+| HTTP、REST 或 RPC 查询端点 | 常驻监听会带来长期的鉴权、错误处理与安全维护 | 无 | [#262](https://github.com/Ray-lea/Argus/issues/262)、[#630](https://github.com/Ray-lea/Argus/issues/630)、[#272](https://github.com/Ray-lea/Argus/pull/272) |
+| 无窗口的引擎模式，或供第三方界面使用的数据与命令通道 | 不提供对外通道 | 无 | [#482](https://github.com/Ray-lea/Argus/issues/482) |
 
 ### 系统操作与安全防护
 

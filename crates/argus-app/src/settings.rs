@@ -282,9 +282,6 @@ pub struct Settings {
     pub kernel_sensors: bool,
     /// A reminder only. Never authorizes setup, replacement or sampling.
     pub sensor_setup_pending: bool,
-    /// Answer AI clients' read-only questions (`argus --mcp`) over the
-    /// user's local pipe; off, the pipe does not exist.
-    pub ai_access: bool,
     /// Check for updates in the background.
     pub update_check: bool,
     /// Say in a Windows notification that an update waits while the window
@@ -334,7 +331,6 @@ impl Default for Settings {
             history_processes: Recording::default().processes,
             kernel_sensors: false,
             sensor_setup_pending: false,
-            ai_access: false,
             // Off in this fork: its releases carry no signed update manifest, so a
             // check can only fail, after asking every proxy too.
             update_check: false,

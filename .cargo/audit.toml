@@ -1,0 +1,6 @@
+[advisories]
+ignore = [
+    # zbus (D-Bus) comes in only through gpui's Linux platform crates; it is
+    # not in the dependency tree of either Windows target.
+    "RUSTSEC-2026-0724",
+]

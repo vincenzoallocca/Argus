@@ -10,7 +10,7 @@ At each 5-second window commit boundary (`flush_window`), each frame also summar
 
 History supports finding the nearest frame by time, computing usage summaries, clearing records, and expiring old data. Sampling gaps appear as breaks in charts.
 
-Live recording, raw daily indexes, and cross-day queries share `index::gap`, so the **History** page and MCP use identical gap evaluation. Stopping recording, system restarts, and sleep are checked first. When no exit marker is present and adjacent frame starts are at most 35 seconds apart, startup time, awake clock, and frame boundaries are combined to recognize 10-second or 30-second background sampling with a one-frame tolerance. When evidence for a short interval is insufficient, `unknown` is returned. Gap evaluation never backfills samples or alters a frame's covered duration. Merged days continue reading the gaps stored in the file.
+Live recording, raw daily indexes, and cross-day queries share `index::gap`. Stopping recording, system restarts, and sleep are checked first. When no exit marker is present and adjacent frame starts are at most 35 seconds apart, startup time, awake clock, and frame boundaries are combined to recognize 10-second or 30-second background sampling with a one-frame tolerance. When evidence for a short interval is insufficient, `unknown` is returned. Gap evaluation never backfills samples or alters a frame's covered duration. Merged days continue reading the gaps stored in the file.
 
 ### Files and modules
 
