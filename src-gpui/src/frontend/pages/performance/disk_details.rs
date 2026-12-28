@@ -250,7 +250,7 @@ impl Desktop {
         // The card's content box: its padding and border.
         let width = (self.detail_width(window) - 34.).max(160.);
         let mut cards = Vec::new();
-        let hint = self.support_hint(hardware_support::SupportScope::Disk(disk.info.index), cx);
+        let hint = self.support_hint(hardware_support::SupportScope::Disk(disk.info.index));
         if let Some(health) = &details.nvme_health {
             cards.push(self.disk_health(disk, details, health, read_at.take(), width));
         } else if let Some(health) = &details.smart_health {

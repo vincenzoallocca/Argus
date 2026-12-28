@@ -6,7 +6,6 @@ use argus_core::details::ProcessDetails;
 use super::{HostShellPort, ServicePrivilegeRouter};
 use crate::AppState;
 use crate::native_runtime::Host;
-use crate::updater;
 
 pub fn desktop_shell() -> Option<crate::explorer::Identity> {
     app_commands::desktop_shell()
@@ -307,9 +306,9 @@ pub fn app_info(app: &Host) -> argus_app::commands::AppInfo {
         build_kind: argus_app::config::build_kind(env!("ARGUS_VERSION"), cfg!(debug_assertions)),
         windows: crate::diagnostics::windows_version().map(str::to_owned),
         elevated: state.elevated,
-        updated: std::env::args().any(|a| a == updater::UPDATED_ARG),
         task_manager: state.task_manager_start,
-        portable: !cfg!(debug_assertions) && updater::status(app).portable,
+        portable: !cfg!(debug_assertions)
+            && crate::autostart::is_portable(&app.config().identifier),
         kernel_sensors_supported: crate::platform::KERNEL_SENSORS_SUPPORTED,
         board: argus_core::hardware::board_identity(),
     }

@@ -488,17 +488,13 @@
     "label": "Argus quick panel",
     "open": "Open Argus",
     "busiest": "Busiest",
-    "update": "Version {version} is ready",
-    "updateHint": "See what changed and install",
-    "install": "Update",
     "settings": "Tray settings",
     "quit": "Exit Argus"
   },
   "card": {
     "click": "Click: show or hide the window",
     "rightPanel": "Right-click: open the quick panel",
-    "rightMenu": "Right-click: open the menu",
-    "update": "Version {version}"
+    "rightMenu": "Right-click: open the menu"
   },
   "thresholds": {
     "title": "High and critical",

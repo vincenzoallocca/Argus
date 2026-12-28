@@ -36,7 +36,6 @@ writeFileSync(
     history: false,
     hotkeyEnabled: false,
     kernelSensors: false,
-    updateCheck: false,
     closeToTray: false,
   }),
 );
@@ -96,7 +95,7 @@ try {
   await until(() => events.some((event) => event.event === "shown"));
   report.shownMs = performance.now() - start;
   await sleep(3500);
-  report.ui = await inspect("tray-update", { testTrayUpdate: true });
+  report.ui = await inspect("ui");
   report.before = await inspect("sampling-before");
   await sleep(6500);
   report.after = await inspect("sampling-after");

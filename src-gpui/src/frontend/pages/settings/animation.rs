@@ -1,5 +1,5 @@
-//! Motion: the interface motion switch, the chart animation choice (both
-//! shown in the onboarding as well), and the rendering GPU choice.
+//! Motion: the interface motion switch, the chart animation choice and
+//! the rendering GPU choice.
 use super::*;
 use crate::frontend::widgets::{OpenSelect, Pick};
 use crate::settings::{GraphicsAdapter, SelectedAdapter, adapter_ordinals};
@@ -143,7 +143,7 @@ fn clipped_gpu(name: &str) -> String {
 }
 
 impl Desktop {
-    /// The interface motion toggle (also used by the onboarding).
+    /// The interface motion toggle.
     pub(in crate::frontend) fn motion_toggle(
         &self,
         id: &str,
@@ -163,7 +163,7 @@ impl Desktop {
         )
     }
 
-    /// The chart animation choice, labelled with frame rates (also used by the onboarding).
+    /// The chart animation choice, labelled with frame rates.
     pub(in crate::frontend) fn chart_select(
         &self,
         id: &str,

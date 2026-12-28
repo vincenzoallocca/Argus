@@ -17,14 +17,13 @@ Each release provides an installed version and a portable version, both availabl
 
 | Edition | Files | Highlights |
 | --- | --- | --- |
-| Installed (recommended) | `Argus_<version>_x64-setup.exe`, `Argus_<version>_arm64-setup.exe` | Installs to Program Files for all users and supports in-app updates |
+| Installed (recommended) | `Argus_<version>_x64-setup.exe`, `Argus_<version>_arm64-setup.exe` | Installs to Program Files for all users |
 | Portable | `Argus_<version>_x64.exe`, `Argus_<version>_arm64.exe` | Single executable that runs directly |
 
 Both editions share the same settings and history data, so switching from the portable version to the installed version requires no reconfiguration. Compared with the installed version, the portable version lacks:
 
-- In-app updates
 - Start menu shortcut and uninstall entry
-- Automatic updates for the privileged service and Task Manager replacement alongside new releases
+- Updating the privileged service and Task Manager replacement along with the installer
 
 > [!WARNING]
 > Installing the privileged service when the portable executable is placed in a folder writable by standard users introduces a privilege-escalation risk via binary replacement. Use the installed version when you need the privileged service; see [Risks of the portable version](../guide/settings/permissions.md#risks-of-the-portable-version).
@@ -57,15 +56,11 @@ During a fresh install, if the chosen location is not on a local fixed drive or 
 
 ## Updating
 
-The installed version upgrades through in-app updates:
+Argus does not check for updates by itself. For the installed version, download and run the new installer over the existing installation.
 
-- Automatic checks run about 1 minute after startup and once per day thereafter; you can also check manually in **Settings → Updates**.
-- Two update channels are available: Stable and Beta. When the download source is set to **Automatic**, Argus tries GitHub, the official Argus mirror, and an acceleration proxy in order.
-- Both installers and release metadata are verified by cryptographic signature; packages that fail verification are not installed.
+See [Updates](../guide/settings/updates.md) for how to update, and [Upgrading from older versions and data](../guide/settings/updates.md#upgrading-from-older-versions-and-data) for data handling when upgrading from 0.x releases.
 
-See [Updates](../guide/settings/updates.md) for update settings and download sources, and [Upgrading from older versions and data](../guide/settings/updates.md#upgrading-from-older-versions-and-data) for data handling when upgrading from 0.x releases.
-
-The portable version does not support in-app updates; download the new version from the website or GitHub and replace the existing executable. When Argus is not installed on the computer, the Task Manager replacement entry point opens a copy of the portable version, which likewise offers only a download link. If Task Manager replacement was turned on in the portable version, after replacing the executable, run the new version directly once and update the privileged service so the replacement entry point opens the new version; see [Task Manager replacement: Updates and uninstallation](../guide/settings/task-manager.md#updates-and-uninstallation).
+For the portable version, download the new version from GitHub and replace the existing executable. When Argus is not installed on the computer, the Task Manager replacement entry point opens a copy of the portable version. If Task Manager replacement was turned on in the portable version, after replacing the executable, run the new version directly once and update the privileged service so the replacement entry point opens the new version; see [Task Manager replacement: Updates and uninstallation](../guide/settings/task-manager.md#updates-and-uninstallation).
 
 ## Uninstalling
 

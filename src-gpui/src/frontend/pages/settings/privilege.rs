@@ -123,7 +123,6 @@ pub(in crate::frontend) fn administrator_view(
     status: Option<&argus_service::admin::Status>,
     loading: bool,
     busy: bool,
-    onboarding: bool,
 ) -> AdministratorView {
     let flag = |of: fn(&argus_service::admin::Status) -> bool| status.is_some_and(of);
     let (supported, enabled, ready, eligible) = (
@@ -158,11 +157,7 @@ pub(in crate::frontend) fn administrator_view(
         } else {
             "settings.administrator.currentStandard"
         },
-        if onboarding {
-            "settings.administrator.afterOnboarding"
-        } else {
-            "settings.administrator.restart"
-        },
+        "settings.administrator.restart",
     ];
     if status.is_some() && !supported {
         notes.push("admin.development");
@@ -443,19 +438,13 @@ impl Desktop {
     /// Says once per run that the service is registered but damaged, with a
     /// way to its card. A crash or an update that was cut short leaves it so,
     /// and Windows then fails to start it at every boot until it is repaired
-    /// or removed. The onboarding shows the state itself.
+    /// or removed.
     pub(in crate::frontend) fn notice_service_damage(
         &mut self,
         status: &argus_service::ServiceStatus,
     ) {
         if status.state != argus_service::ServiceState::Broken
             || self.overlay.privilege_damage_noticed
-            || self
-                .overlay
-                .modal
-                .iter()
-                .chain(&self.overlay.below)
-                .any(|modal| modal.kind == dialogs::ModalKind::Onboarding)
         {
             return;
         }
@@ -547,7 +536,7 @@ impl Desktop {
         }
     }
 
-    /// Runs a service action without asking (the onboarding acts in place).
+    /// Runs a service action without asking.
     pub(in crate::frontend) fn service_action(
         &mut self,
         action: argus_service::ManageServiceAction,
@@ -983,21 +972,18 @@ impl Desktop {
         );
     }
 
-    /// What the administrator setting shows, its error and its controls, under
-    /// `id`: the same on the settings card and in the onboarding.
-    fn administrator_parts(
+    /// Running Argus as administrator through the one-time grant.
+    pub(in crate::frontend) fn administrator_card(
         &self,
-        id: &'static str,
-        onboarding: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> (AdministratorView, Option<AnyElement>, Vec<AnyElement>) {
+    ) -> SectionCard {
         let status = self.held.administrator.get();
         let busy = self.overlay.busy.contains("administrator");
         let loading = (!self.held.administrator.came()
             && !self.overlay.errors.contains_key("administratorStatus"))
             || self.overlay.busy.contains("administratorStatus");
-        let view = administrator_view(status, loading, busy, onboarding);
+        let view = administrator_view(status, loading, busy);
         let error = self
             .overlay
             .errors
@@ -1014,7 +1000,7 @@ impl Desktop {
                     })
             })
             .or_else(|| self.overlay.errors.get("administratorStatus").cloned());
-        let error = self.card_error_opt(id, error, cx);
+        let error = self.card_error_opt("administrator", error, cx);
         let mut controls = vec![];
         if view.repair {
             controls.push(
@@ -1026,30 +1012,20 @@ impl Desktop {
                 )
                 .inert(busy)
                 .on_click(cx.listener(move |this, _, window, cx| {
-                    this.set_administrator(true, true, onboarding, window, cx)
+                    this.set_administrator(true, true, window, cx)
                 }))
                 .into_any_element(),
             );
         }
         controls.push(self.toggle(
-            id,
+            "administrator",
             label("settings.administrator.allow"),
             view.checked,
             view.disabled,
-            move |this, on, window, cx| this.set_administrator(on, false, onboarding, window, cx),
+            move |this, on, window, cx| this.set_administrator(on, false, window, cx),
             window,
             cx,
         ));
-        (view, error, controls)
-    }
-
-    /// Running Argus as administrator through the one-time grant.
-    pub(in crate::frontend) fn administrator_card(
-        &self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> SectionCard {
-        let (view, error, controls) = self.administrator_parts("administrator", false, window, cx);
         let note = div()
             .flex()
             .flex_col()
@@ -1069,81 +1045,12 @@ impl Desktop {
         )
     }
 
-    /// Compact administrator status row for the onboarding step, avoiding
-    /// repeating the step's heading title and description.
-    pub(in crate::frontend) fn administrator_onboarding(
-        &self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let p = self.nav.palette;
-        let (view, error, controls) =
-            self.administrator_parts("onboarding-administrator", true, window, cx);
-        let state = div()
-            .flex_1()
-            .min_w_0()
-            .flex()
-            .flex_col()
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(8.))
-                    .when(view.tone == "busy", |d| {
-                        d.child(self.spinner(14., p.accent))
-                    })
-                    .when(view.tone == "ok", |d| {
-                        d.child(icon("CheckIcon", p.accent).size(px(14.)))
-                    })
-                    .child(div().flex_1().min_w_0().child(label(view.state))),
-            )
-            .child(
-                div()
-                    .mt(px(2.))
-                    .flex()
-                    .flex_col()
-                    .text_size(theme::font(12.))
-                    .text_color(p.muted)
-                    .children(view.notes.iter().map(|key| div().child(label(key)))),
-            );
-        div()
-            .flex()
-            .flex_col()
-            .gap(px(8.))
-            .flex_shrink_0()
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(px(16.))
-                    .min_h(px(56.))
-                    .px(px(14.))
-                    .py(px(10.))
-                    .border_1()
-                    .border_color(p.stroke)
-                    .rounded(px(6.))
-                    .bg(p.layer)
-                    .child(state)
-                    .child(div().flex().items_center().gap(px(8.)).children(controls)),
-            )
-            .when_some(error, |d, error| {
-                d.child(
-                    div()
-                        .text_size(theme::font(12.))
-                        .text_color(p.danger)
-                        .child(error),
-                )
-            })
-            .into_any_element()
-    }
-
-    /// Turns the administrator start on or off, or repairs it. Outside the
-    /// onboarding the host restarts Argus at once with the new permissions.
+    /// Turns the administrator start on or off, or repairs it. The host
+    /// restarts Argus at once with the new permissions.
     fn set_administrator(
         &mut self,
         enabled: bool,
         repair: bool,
-        onboarding: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -1158,7 +1065,7 @@ impl Desktop {
                 label("settings.administrator.portableConfirm.confirm"),
                 false,
                 move |this, window, cx| {
-                    this.apply_set_administrator(true, false, onboarding, window, cx);
+                    this.apply_set_administrator(true, false, window, cx);
                 },
                 alt,
                 window,
@@ -1166,14 +1073,13 @@ impl Desktop {
             );
             return;
         }
-        self.apply_set_administrator(enabled, repair, onboarding, window, cx);
+        self.apply_set_administrator(enabled, repair, window, cx);
     }
 
     fn apply_set_administrator(
         &mut self,
         enabled: bool,
         repair: bool,
-        onboarding: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -1185,7 +1091,6 @@ impl Desktop {
         self.request(
             crate::app_command::AppCommand::SetAdministratorMode {
                 enabled,
-                defer: onboarding,
                 repair: Some(repair),
             },
             None,
@@ -1336,12 +1241,7 @@ mod tests {
     #[test]
     fn administrator_card_follows_the_grant() {
         // Off: the switch is free, nothing to repair.
-        let off = administrator_view(
-            Some(&status(false, false, false, None)),
-            false,
-            false,
-            false,
-        );
+        let off = administrator_view(Some(&status(false, false, false, None)), false, false);
         assert_eq!(
             off,
             AdministratorView {
@@ -1357,7 +1257,7 @@ mod tests {
             }
         );
         // Authorized and running elevated.
-        let on = administrator_view(Some(&status(true, true, true, None)), false, false, false);
+        let on = administrator_view(Some(&status(true, true, true, None)), false, false);
         assert_eq!(
             (on.state, on.tone, on.repair, on.checked, on.disabled),
             (
@@ -1370,8 +1270,7 @@ mod tests {
         );
         assert_eq!(on.notes[0], "settings.administrator.currentAdmin");
         // Enabled but not ready: the state asks for a repair, which is offered.
-        let broken =
-            administrator_view(Some(&status(true, false, false, None)), false, false, false);
+        let broken = administrator_view(Some(&status(true, false, false, None)), false, false);
         assert_eq!(
             (broken.state, broken.tone, broken.repair),
             ("settings.administrator.repair", "warn", true)
@@ -1379,7 +1278,6 @@ mod tests {
         // Ready, but this start fell back: repair stays offered.
         let fallback = administrator_view(
             Some(&status(true, true, false, Some(AdminError::Fallback))),
-            false,
             false,
             false,
         );
@@ -1392,7 +1290,7 @@ mod tests {
     #[test]
     fn administrator_card_waits_and_explains() {
         // Before the status arrives, and while a change runs.
-        let loading = administrator_view(None, true, false, false);
+        let loading = administrator_view(None, true, false);
         assert_eq!(
             (
                 loading.state,
@@ -1402,30 +1300,30 @@ mod tests {
             ),
             ("settings.administrator.busy", "busy", true, false)
         );
-        let busy = administrator_view(Some(&status(false, false, false, None)), false, true, true);
+        let busy = administrator_view(Some(&status(false, false, false, None)), false, true);
         assert_eq!(
             (busy.state, busy.disabled),
             ("settings.administrator.busy", true)
         );
-        assert_eq!(busy.notes[1], "settings.administrator.afterOnboarding");
+        assert_eq!(busy.notes[1], "settings.administrator.restart");
         // A development build: off and locked, with the reason.
         let mut development = status(false, false, false, None);
         development.supported = false;
-        let view = administrator_view(Some(&development), false, false, false);
+        let view = administrator_view(Some(&development), false, false);
         assert!(view.disabled);
         assert!(view.notes.contains(&"admin.development"));
         // An enabled grant can still be turned off there, but not repaired.
         development.enabled = true;
-        let view = administrator_view(Some(&development), false, false, false);
+        let view = administrator_view(Some(&development), false, false);
         assert!(!view.disabled && !view.repair);
         // An account without an administrator identity.
         let mut standard = status(false, false, false, None);
         standard.eligible = false;
-        let view = administrator_view(Some(&standard), false, false, false);
+        let view = administrator_view(Some(&standard), false, false);
         assert!(view.disabled);
         assert!(view.notes.contains(&"admin.standardAccount"));
         // A failed read: no status, nothing to explain beyond the two lines.
-        let failed = administrator_view(None, false, false, false);
+        let failed = administrator_view(None, false, false);
         assert_eq!(
             (failed.state, failed.disabled, failed.notes.len()),
             ("settings.administrator.off", true, 2)

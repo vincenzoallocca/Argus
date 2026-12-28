@@ -49,7 +49,6 @@
   "tray": {
     "show": "Argusを表示",
     "quit": "終了",
-    "update": "{version} にアップデート…",
     "tooltip": "CPU {cpu}% メモリ {memory}%"
   },
   "startup": {
@@ -69,32 +68,6 @@
     "pickFailed": "ファイルまたはフォルダーを選択するダイアログを開けませんでした。",
     "invalidInterval": "この更新間隔はサポートされていません",
     "autostartNotInstalled": "このウィンドウは タスク マネージャーの置き換えによって開かれ、インストールされている Argus が見つからないため、ここでサインイン時の起動をオンにすることはできません。Argus を終了し、直接実行してから、これをオンにします。"
-  },
-  "updater": {
-    "devBuild": "開発ビルドはアップデートをチェックしません。",
-    "noPublicKey": "このバージョンには更新署名の公開鍵が設定されていないため、更新を検証できません。",
-    "proxyInvalid": "プロキシアドレスが無効です",
-    "proxyNotHttps": "プロキシ アドレスは https:// で始まる必要があります",
-    "proxyQuery": "プロキシのアドレスに「?」または「#」は使用できません。",
-    "addressInvalid": "更新アドレスが無効です",
-    "signatureFailed": "アップデートは署名検証に失敗し、破棄されました",
-    "notFound": "アップデート情報が見つかりませんでした。",
-    "timeout": "接続がタイムアウトしました",
-    "connectFailed": "接続できませんでした",
-    "dnsFailed": "サーバーのアドレスを解決できませんでした",
-    "httpStatus": "サーバーがエラーを返しました（HTTP {code}）",
-    "interrupted": "転送が中断されました",
-    "redirects": "リダイレクトが多すぎます",
-    "requestFailed": "要求を完了できませんでした",
-    "sourceFailed": "{source}：{error}",
-    "downloadFailed": "アップデートをダウンロードできませんでした：{error}",
-    "nothingReady": "インストールできるアップデートがありません。",
-    "installerFailed": "インストーラーを起動できませんでした：{error}",
-    "invalidVersion": "バージョン番号が無効です",
-    "noDataFolder": "ダウンロードしたアップデート用のフォルダーが見つかりませんでした",
-    "saveFailed": "ダウンロードしたアップデートを保存できませんでした：{error}",
-    "keptChanged": "ダウンロードされたアップデートが変更または削除されました。再度ダウンロードされます。",
-    "cancelled": "管理者の承認がキャンセルされたため、更新はインストールされませんでした。"
   },
   "core": {
     "connections": {

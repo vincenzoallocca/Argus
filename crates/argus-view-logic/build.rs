@@ -10,7 +10,7 @@ use std::path::Path;
 
 /// The interface's catalogs: every file of a language but the ones the
 /// native layers and the installer read (`native`, `installer`).
-const CATALOGS: [&str; 17] = [
+const CATALOGS: [&str; 15] = [
     "actions",
     "common",
     "components",
@@ -19,7 +19,6 @@ const CATALOGS: [&str; 17] = [
     "fileLock",
     "format",
     "history",
-    "onboarding",
     "performance",
     "processes",
     "services",
@@ -27,7 +26,6 @@ const CATALOGS: [&str; 17] = [
     "shell",
     "startup",
     "tasks",
-    "updates",
 ];
 
 fn main() {

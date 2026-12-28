@@ -1,7 +1,6 @@
 mod activation;
 mod admin;
 mod app_command;
-mod async_runtime;
 mod autostart;
 mod catalog;
 mod commands;
@@ -38,11 +37,6 @@ mod task_manager_start;
 mod tasks;
 mod tray_anchor;
 mod ui_stall;
-mod update_check;
-mod update_signature;
-mod update_state;
-mod update_transport;
-mod updater;
 mod window_motion;
 mod window_picker;
 mod window_state;
@@ -62,6 +56,9 @@ use std::{
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
 };
+
+/// The project's repository: its releases, issues and discussions.
+pub(crate) const REPO: &str = "https://github.com/vincenzoallocca/Argus";
 
 static NETWORK_OWNED: AtomicBool = AtomicBool::new(false);
 static NETWORK_SESSION: OnceLock<String> = OnceLock::new();
@@ -156,8 +153,7 @@ pub fn run() -> anyhow::Result<()> {
     // Development builds never install the per-account administrator grant.
     argus_service::admin::configure_support(!cfg!(debug_assertions));
     for mode in [
-        updater::run_mode,
-        update_check::run_mode,
+        autostart::run_mode,
         packaging::run_mode,
         installer::run_mode,
         explorer::run_mode,
@@ -383,7 +379,6 @@ pub fn run() -> anyhow::Result<()> {
         default,
         recording_allowed: record_history,
     };
-    let (updates, update_worker) = updater::init_updates(&options.identifier, unread);
     let host = Host::new(
         options.identifier.clone(),
         app_state,
@@ -391,7 +386,6 @@ pub fn run() -> anyhow::Result<()> {
         hotkey::HotkeyState::default(),
         Latest::default(),
         history_dir,
-        updates,
     );
     let state = host.app();
     if record_history {
@@ -465,10 +459,6 @@ pub fn run() -> anyhow::Result<()> {
             }
         });
     }
-    if update_worker {
-        updater::start(&host);
-    }
-    options.hidden |= updater::take_relaunch_hidden(&host);
     log_start(options.hidden);
     memory_report::start(started, {
         let host = host.clone();

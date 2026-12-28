@@ -84,7 +84,6 @@ Times are medians on an idle PC, from the mouse click (for a cold start, from la
 <td width="50%" valign="top"><b>Look and languages</b><br>Mica backdrop, following the system accent color and light or dark theme; 14 interface languages</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>In-app updates</b><br>Stable and Beta channels, background downloads, and release notes in the app</td>
 <td width="50%" valign="top"><b>Permissions and privacy</b><br>Every process is visible to a standard user; the privileged service and administrator startup are optional. No usage telemetry or automatic crash reporting (<a href="../PRIVACY.md#english">privacy policy</a>)</td>
 </tr>
 </table>

@@ -476,17 +476,13 @@
     "label": "Argus 빠른 패널",
     "open": "Argus 열기",
     "busiest": "사용량이 높은 프로세스",
-    "update": "버전 {version} 업데이트가 준비되었습니다.",
-    "updateHint": "변경 사항 확인 후 설치",
-    "install": "업데이트",
     "settings": "트레이 설정",
     "quit": "Argus 종료"
   },
   "card": {
     "click": "클릭: 창 표시 또는 숨기기",
     "rightPanel": "오른쪽 클릭: 빠른 패널 열기",
-    "rightMenu": "오른쪽 클릭: 메뉴 열기",
-    "update": "새 버전 {version}"
+    "rightMenu": "오른쪽 클릭: 메뉴 열기"
   },
   "thresholds": {
     "title": "경고와 위험",

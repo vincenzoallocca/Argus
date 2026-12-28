@@ -47,7 +47,6 @@
   "tray": {
     "show": "顯示 Argus",
     "quit": "結束",
-    "update": "更新至 {version}…",
     "tooltip": "CPU {cpu}%  記憶體 {memory}%"
   },
   "startup": {
@@ -67,32 +66,6 @@
     "pickFailed": "無法開啟選擇檔案或資料夾的對話方塊。",
     "invalidInterval": "不支援此重新整理間隔",
     "autostartNotInstalled": "此視窗透過工作管理員取代功能開啟，找不到已安裝的 Argus，無法在此開啟開機啟動。請結束 Argus，直接執行 Argus 後再開啟。"
-  },
-  "updater": {
-    "devBuild": "開發版不檢查更新。",
-    "noPublicKey": "此版本未設定更新簽章公開金鑰，無法驗證更新。",
-    "proxyInvalid": "Proxy 位址無效",
-    "proxyNotHttps": "Proxy 位址必須以 https:// 開頭",
-    "proxyQuery": "Proxy 位址不能包含 ? 或 #",
-    "addressInvalid": "更新位址無效",
-    "signatureFailed": "更新套件簽章驗證失敗，已捨棄",
-    "notFound": "未找到更新資訊",
-    "timeout": "連線逾時",
-    "connectFailed": "無法連線",
-    "dnsFailed": "無法解析伺服器位址",
-    "httpStatus": "伺服器傳回錯誤（HTTP {code}）",
-    "interrupted": "傳輸中斷",
-    "redirects": "重新導向次數過多",
-    "requestFailed": "要求未能完成",
-    "sourceFailed": "{source}：{error}",
-    "downloadFailed": "下載失敗：{error}",
-    "nothingReady": "沒有可安裝的更新。",
-    "installerFailed": "無法啟動安裝程式：{error}",
-    "invalidVersion": "版本號無效",
-    "noDataFolder": "找不到儲存更新的資料夾",
-    "saveFailed": "無法儲存下載的更新：{error}",
-    "keptChanged": "已下載的更新套件已被修改或刪除，將重新下載。",
-    "cancelled": "已取消系統管理員授權，未安裝更新。"
   },
   "core": {
     "connections": {

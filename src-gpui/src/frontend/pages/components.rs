@@ -215,7 +215,6 @@ impl Desktop {
                             .find(|component| component.key == key)
                             .map_or("ComponentsIcon", |component| component.glyph),
                     },
-                    dot: None,
                 },
                 cards,
                 overlays,

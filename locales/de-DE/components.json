@@ -488,17 +488,13 @@
     "label": "Argus-Schnellfenster",
     "open": "Argus öffnen",
     "busiest": "Höchste Auslastung",
-    "update": "Version {version} ist bereit",
-    "updateHint": "Neuerungen ansehen und installieren",
-    "install": "Aktualisieren",
     "settings": "Einstellungen für den Infobereich",
     "quit": "Argus beenden"
   },
   "card": {
     "click": "Klicken: Fenster ein- oder ausblenden",
     "rightPanel": "Rechtsklick: Schnellfenster öffnen",
-    "rightMenu": "Rechtsklick: Menü öffnen",
-    "update": "Version {version}"
+    "rightMenu": "Rechtsklick: Menü öffnen"
   },
   "thresholds": {
     "title": "Hoch und kritisch",

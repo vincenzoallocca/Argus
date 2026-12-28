@@ -254,8 +254,8 @@ fn remember(
     }
 }
 
-/// The privileged service's state in a few words (also used by the
-/// onboarding); `None` while it is not known.
+/// The privileged service's state in a few words; `None` while it
+/// is not known.
 pub(in crate::frontend) fn service_state(status: Option<&argus_service::ServiceStatus>) -> String {
     use argus_service::ServiceState;
     let Some(status) = status else {

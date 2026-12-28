@@ -1,6 +1,6 @@
 # Common errors
 
-This page summarizes common errors and fixes when enabling the privileged service, running as administrator, kernel sensors, or Task Manager replacement, plus recording and startup problems caused by NVIDIA driver profiles. Clicking **How to fix** below an error on the Settings page or in the welcome guide opens the corresponding section.
+This page summarizes common errors and fixes when enabling the privileged service, running as administrator, kernel sensors, or Task Manager replacement, plus recording and startup problems caused by NVIDIA driver profiles. Clicking **How to fix** below an error on the Settings page opens the corresponding section.
 
 ## Folder permissions
 
@@ -192,7 +192,7 @@ With an NVIDIA GPU, `argus.log` in the [diagnostic logs](README.md#logs) records
 
 The following steps take place in NVIDIA App and must be done by you; Argus does not change driver profiles. After turning off **Instant Replay** in the NVIDIA App overlay (Alt+Z by default), showing the Argus window no longer starts recording; turn it back on when you want to record games.
 
-Do not work around this by renaming `argus.exe`: the installer and in-app updates replace only `argus.exe`, so a renamed program no longer updates with them, and Start menu shortcuts still point to the original file.
+Do not work around this by renaming `argus.exe`: the installer replaces only `argus.exe`, so a renamed program no longer updates with them, and Start menu shortcuts still point to the original file.
 
 ### Crashing on launch
 

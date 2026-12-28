@@ -95,7 +95,7 @@ export function startInteractionSession({ label, allowPhysicalMachine = false, r
   const app = JSON.parse(readFileSync(resolve(workRoot, "resources/app.json"), "utf8"));
   writeFileSync(join(config, "settings.json"), JSON.stringify({
     language: "en-US", theme: "dark", onboarding: 1, seenVersion: app.version,
-    closeToTray: false, hotkeyEnabled: true, history: true, kernelSensors: false, updateCheck: false,
+    closeToTray: false, hotkeyEnabled: true, history: true, kernelSensors: false,
   }));
   function writeArgusPreferences() {
     writeFileSync(join(config, "preferences.json"), JSON.stringify({ values: {
@@ -139,7 +139,7 @@ export function startInteractionSession({ label, allowPhysicalMachine = false, r
     nativeLaunch: "CreateProcess as debugger, detached before the first instruction, so a Task Manager replacement's IFEO debugger is skipped",
     nativeReplacementRegistered: spawnSync("reg.exe", ["query", "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\taskmgr.exe", "/v", "Debugger"], { windowsHide: true }).status === 0,
     argusMode: "Normal startup with an isolated profile; control-stdin is used only for graceful exit",
-    settings: { theme: "dark", history: true, processNetwork: true, hotkey: true, updateCheck: false, cpuView: "overall", processView: "list", networkColumn: false },
+    settings: { theme: "dark", history: true, processNetwork: true, hotkey: true, cpuView: "overall", processView: "list", networkColumn: false },
   };
   writeJson(join(output, "environment.json"), environment);
 

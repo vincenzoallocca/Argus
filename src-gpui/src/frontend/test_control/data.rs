@@ -31,10 +31,6 @@ impl Desktop {
                     println!("{}", refused.event("data", key));
                 }
             }
-            // The updater tells its state as it changes (`HostEvent::UpdateStatus`).
-            if data.contains_key("updates") {
-                self.follow_update_check(window, cx);
-            }
         }
         // A sample made up from the current one (fixture only), accepted as a
         // collected one: taken `at` ms from now on the wall clock, with `set`
@@ -159,7 +155,7 @@ impl Desktop {
         false
     }
 
-    /// `toast`, `updateNotice` and `recordHotkey`.
+    /// `toast` and `recordHotkey`.
     pub(super) fn control_notices(
         &mut self,
         control: &Value,
@@ -168,15 +164,6 @@ impl Desktop {
     ) {
         if let Some(text) = control["toast"].as_str() {
             self.notify_toast(widgets::ToastKind::Info, text.to_owned());
-        }
-        if self.options.fixture.is_some() && control["updateNotice"].as_bool() == Some(true) {
-            // With no status told, the notice of an update ready to install.
-            let status = self.held.updates.get();
-            let state = status.map_or(crate::updater::UpdatePhase::Ready, |status| status.state);
-            let version = status
-                .and_then(|status| status.version.clone())
-                .unwrap_or_default();
-            self.show_update_notice(state, &version);
         }
         if control["recordHotkey"].as_bool() == Some(true) {
             self.begin_hotkey(window, cx);

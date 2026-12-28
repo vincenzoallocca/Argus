@@ -40,7 +40,7 @@ Controls are separated by scope:
 
 - **Title bar**: holds only the brand mark, current page search box, and window caption buttons.
 - **Page bar**: holds page controls, the **Find window’s process** button, and the **More actions** menu.
-- **Status bar**: places pause and refresh rate next to the refresh status display, and shows update notices via the version badge. When labeled indicators and the refresh status no longer fit on one row, the status bar keeps only their icons while tightening padding and spacing; fit is computed from text widths and does not depend on the previous frame's layout.
+- **Status bar**: places pause and refresh rate next to the refresh status display. When labeled indicators and the refresh status no longer fit on one row, the status bar keeps only their icons while tightening padding and spacing; fit is computed from text widths and does not depend on the previous frame's layout.
 
 Separating them prevents buttons clustered in the title bar from fragmenting the drag region or forcing controls and the search box to wrap when the window narrows.
 
@@ -132,7 +132,7 @@ Menus and submenus vanish immediately on close. Dropdowns open by clipping outwa
 
 ## Dialog backdrop
 
-On Mica windows, the dialog backdrop linearly animates its dimness over 167 ms. The Windows renderer draws the page and dialog into separate premultiplied-alpha surfaces with a solid scrim layer between them. DirectComposition updates the scrim's opacity per display frame while the UI thread simultaneously measures popups, lays out release notes, or refreshes the process table. Title bar buttons and the dialog panel render above the scrim while page cards keep their own opacity.
+On Mica windows, the dialog backdrop linearly animates its dimness over 167 ms. The Windows renderer draws the page and dialog into separate premultiplied-alpha surfaces with a solid scrim layer between them. DirectComposition updates the scrim's opacity per display frame while the UI thread simultaneously measures popups or refreshes the process table. Title bar buttons and the dialog panel render above the scrim while page cards keep their own opacity.
 
 From the first panel opening until the last panel closes, the window keeps the same layer stack. On close, the panel and scrim begin fading together, with the panel removed after 100 ms; once the scrim finishes fading to full transparency, the window returns to normal rendering.
 

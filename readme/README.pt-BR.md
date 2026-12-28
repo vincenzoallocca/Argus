@@ -102,7 +102,6 @@ Os tempos são medianas em um PC ocioso, do clique (na inicialização a frio, d
 <td width="50%" valign="top"><b>Aparência e idiomas</b><br>Fundo Mica que acompanha a cor de destaque e o tema claro ou escuro do Windows; 14 idiomas de interface</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Atualizações integradas</b><br>Canais Estável e Beta, download em segundo plano e notas de versão no aplicativo</td>
 <td width="50%" valign="top"><b>Permissões e privacidade</b><br>Todos os processos são visíveis com uma conta padrão; o serviço privilegiado e a execução como administrador são opcionais. Sem telemetria de uso nem relatórios automáticos de falhas (<a href="../PRIVACY.md#english">política de privacidade</a>, em inglês)</td>
 </tr>
 </table>

@@ -209,7 +209,7 @@ impl Desktop {
             self.nav.system_motion = Some(system);
         }
         if self.nav.ticks.is_multiple_of(4) {
-            self.announce_update(window, cx);
+            self.offer_service_update(window, cx);
         }
         changed |= self.announce_administrator();
         changed |= self.tick_hotkey(window, cx);

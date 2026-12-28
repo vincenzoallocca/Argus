@@ -50,7 +50,6 @@
   "tray": {
     "show": "Argus'u göster",
     "quit": "Çık",
-    "update": "{version} sürümüne güncelle…",
     "tooltip": "CPU %{cpu}  Bellek %{memory}"
   },
   "startup": {
@@ -70,32 +69,6 @@
     "pickFailed": "Dosya veya klasör seçme iletişim kutusu açılamadı.",
     "invalidInterval": "Bu yenileme aralığı desteklenmiyor",
     "autostartNotInstalled": "Bu pencere Görev Yöneticisi değiştirmesi tarafından açıldı ve yüklü bir Argus bulunamadı; bu yüzden oturum açılınca başlatma buradan açılamıyor. Argus'tan çıkın, doğrudan çalıştırın, ardından bunu açın."
-  },
-  "updater": {
-    "devBuild": "Geliştirme derlemeleri güncellemeleri denetlemez.",
-    "noPublicKey": "Bu derlemede güncelleme imzalama ortak anahtarı yapılandırılmamış; bu yüzden güncellemeler doğrulanamıyor.",
-    "proxyInvalid": "Geçersiz proxy adresi",
-    "proxyNotHttps": "Proxy adresi https:// ile başlamalı",
-    "proxyQuery": "Proxy adresi ? veya # içeremez",
-    "addressInvalid": "Geçersiz güncelleme adresi",
-    "signatureFailed": "Güncelleme imza doğrulamasından geçemedi ve atıldı",
-    "notFound": "Güncelleme bilgisi bulunamadı",
-    "timeout": "Bağlantı zaman aşımına uğradı",
-    "connectFailed": "Bağlanılamadı",
-    "dnsFailed": "Sunucu adresi çözümlenemedi",
-    "httpStatus": "Sunucu bir hata döndürdü (HTTP {code})",
-    "interrupted": "Aktarım kesildi",
-    "redirects": "Çok fazla yeniden yönlendirme",
-    "requestFailed": "İstek tamamlanamadı",
-    "sourceFailed": "{source}: {error}",
-    "downloadFailed": "Güncelleme indirilemedi: {error}",
-    "nothingReady": "Yüklenmeye hazır güncelleme yok.",
-    "installerFailed": "Yükleyici başlatılamadı: {error}",
-    "invalidVersion": "Geçersiz sürüm numarası",
-    "noDataFolder": "İndirilen güncellemelerin klasörü bulunamadı",
-    "saveFailed": "İndirilen güncelleme kaydedilemedi: {error}",
-    "keptChanged": "İndirilen güncelleme değiştirildi veya kaldırıldı; yeniden indirilecek.",
-    "cancelled": "Yönetici izni reddedildi; güncelleme yüklenmedi."
   },
   "core": {
     "connections": {

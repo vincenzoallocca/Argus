@@ -10,56 +10,12 @@ use windows::{
     core::{GUID, PCWSTR},
 };
 
-use super::{RUNTIME, TRAY_MESSAGE, fill_wide, notify_icon, taskbar_draw, tray, tray_icon, wide};
+use super::{RUNTIME, TRAY_MESSAGE, notify_icon, taskbar_draw, tray, tray_icon, wide};
 use crate::settings::TrayIcon;
 pub(crate) use taskbar_draw::{Group as TaskbarGroup, Look as TaskbarLook};
 
-const BADGE_COLOR: [u8; 4] = [0x38, 0xBD, 0xF8, 0xFF];
-
-pub fn draw_badge(rgba: &mut [u8], size: u32, color: [u8; 4]) {
-    if size < 12 || rgba.len() < (size * size * 4) as usize {
-        return;
-    }
-    let s = size as f32;
-    let cx = s * 0.76;
-    let cy = s * 0.76;
-    let r_inner = (s * 0.19).max(2.0);
-    let r_outer = r_inner + (s * 0.06).max(1.0);
-    for y in 0..size {
-        for x in 0..size {
-            let dx = x as f32 + 0.5 - cx;
-            let dy = y as f32 + 0.5 - cy;
-            let dist = (dx * dx + dy * dy).sqrt();
-            if dist > r_outer + 0.5 {
-                continue;
-            }
-            let outer_cov = (r_outer + 0.5 - dist).clamp(0.0, 1.0);
-            let inner_cov = (r_inner + 0.5 - dist).clamp(0.0, 1.0);
-            let ring_cov = (outer_cov - inner_cov).clamp(0.0, 1.0);
-            let src_r = (color[0] as f32 * inner_cov + 15.0 * ring_cov) / outer_cov.max(1e-5);
-            let src_g = (color[1] as f32 * inner_cov + 23.0 * ring_cov) / outer_cov.max(1e-5);
-            let src_b = (color[2] as f32 * inner_cov + 42.0 * ring_cov) / outer_cov.max(1e-5);
-            let src_a = (color[3] as f32 / 255.0) * outer_cov;
-            let idx = ((y * size + x) * 4) as usize;
-            let dst_a = rgba[idx + 3] as f32 / 255.0;
-            let out_a = src_a + dst_a * (1.0 - src_a);
-            if out_a > 0.0 {
-                rgba[idx] = ((src_r * src_a + rgba[idx] as f32 * dst_a * (1.0 - src_a)) / out_a)
-                    .round() as u8;
-                rgba[idx + 1] = ((src_g * src_a + rgba[idx + 1] as f32 * dst_a * (1.0 - src_a))
-                    / out_a)
-                    .round() as u8;
-                rgba[idx + 2] = ((src_b * src_a + rgba[idx + 2] as f32 * dst_a * (1.0 - src_a))
-                    / out_a)
-                    .round() as u8;
-                rgba[idx + 3] = (out_a * 255.0).round() as u8;
-            }
-        }
-    }
-}
-
 /// The app icon at the notification area's size. LoadIcon would give the
-/// large size, which the shell and `create_badged_icon` shrink until the dots
+/// large size, which the shell shrinks until the dots
 /// run together; at this size Windows picks the icon's pixel master for it.
 /// Shared, so the repeated loads on every update return the same handle.
 unsafe fn base_tray_icon() -> windows::core::Result<HICON> {
@@ -75,63 +31,6 @@ unsafe fn base_tray_icon() -> windows::core::Result<HICON> {
         )
         .map(|icon| HICON(icon.0))
         .or_else(|_| LoadIconW(None, IDI_APPLICATION))
-    }
-}
-
-unsafe fn create_badged_icon(base: HICON) -> Option<HICON> {
-    unsafe {
-        let size = GetSystemMetrics(SM_CXSMICON).max(16) as u32;
-        let dc = CreateCompatibleDC(None);
-        if dc.is_invalid() {
-            return None;
-        }
-        let info = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER {
-                biSize: size_of::<BITMAPINFOHEADER>() as u32,
-                biWidth: size as i32,
-                biHeight: -(size as i32),
-                biPlanes: 1,
-                biBitCount: 32,
-                biCompression: BI_RGB.0,
-                ..Default::default()
-            },
-            ..Default::default()
-        };
-        let mut bits = std::ptr::null_mut();
-        let Ok(color_bmp) = CreateDIBSection(Some(dc), &info, DIB_RGB_COLORS, &mut bits, None, 0)
-        else {
-            let _ = DeleteDC(dc);
-            return None;
-        };
-        if bits.is_null() {
-            let _ = DeleteObject(color_bmp.into());
-            let _ = DeleteDC(dc);
-            return None;
-        }
-        let old = SelectObject(dc, color_bmp.into());
-        let _ = DrawIconEx(dc, 0, 0, base, size as i32, size as i32, 0, None, DI_NORMAL);
-        let slice = std::slice::from_raw_parts_mut(bits.cast::<u8>(), (size * size * 4) as usize);
-        for px in slice.as_chunks_mut::<4>().0 {
-            px.swap(0, 2);
-        }
-        draw_badge(slice, size, BADGE_COLOR);
-        for px in slice.as_chunks_mut::<4>().0 {
-            px.swap(0, 2);
-        }
-        let _ = SelectObject(dc, old);
-        let _ = DeleteDC(dc);
-        let mask_bmp = CreateBitmap(size as i32, size as i32, 1, 1, None);
-        let icon_info = ICONINFO {
-            fIcon: windows::core::BOOL(1),
-            xHotspot: 0,
-            yHotspot: 0,
-            hbmMask: mask_bmp,
-            hbmColor: color_bmp,
-        };
-        let icon = CreateIconIndirect(&icon_info).ok();
-        let _ = DeleteObject(mask_bmp.into());
-        let _ = DeleteObject(color_bmp.into());
-        icon
     }
 }
 
@@ -428,21 +327,21 @@ pub fn taskbar_preview(
 
 /// The icon a tray update shows.
 enum Live {
-    /// The app's icon (with its badge).
+    /// The app's icon.
     Logo,
     /// An icon already held by `NativeTray`.
     Same(HICON),
     /// A newly drawn live icon, its visual key, and its pixels.
     New(tray_icon::VisualKey, HICON, Vec<u8>),
     /// A newly drawn runner frame (`key`, `slot`, `icon`).
-    Runner((u32, bool, u8, bool), usize, HICON),
+    Runner((u32, bool, u8), usize, HICON),
 }
 
-/// The runner's five frames as `HICON`s for one `(size, light, tier, badge)`
+/// The runner's five frames as `HICON`s for one `(size, light, tier)`
 /// state, so cycling frames at up to 40 Hz reuses handles without resampling
 /// or GDI allocation on every tick.
 pub(super) struct RunnerIcons {
-    key: (u32, bool, u8, bool),
+    key: (u32, bool, u8),
     frames: [Option<isize>; tray_icon::FRAMES],
 }
 
@@ -451,8 +350,6 @@ pub(super) struct NativeTray {
     pub(super) guid: GUID,
     /// Cached shared `LR_SHARED` base icon `(size, HICON)`.
     pub(super) base: Option<(i32, isize)>,
-    /// Cached badged logo `(size, HICON)` owned by `NativeTray`.
-    pub(super) badge: Option<(i32, isize)>,
     pub(super) generation: Option<u64>,
     /// The live icon shown, its visual key, and the pixels it was made from.
     pub(super) live: Option<(tray_icon::VisualKey, isize, Vec<u8>)>,
@@ -460,8 +357,6 @@ pub(super) struct NativeTray {
     pub(super) runner: Option<RunnerIcons>,
     /// Reusable GDI surface/font for `Look::Number`.
     pub(super) text_scratch: TextScratch,
-    /// The number of the last notification the shell took (`tray::Notification`).
-    pub(super) notified: u64,
 }
 
 impl NativeTray {
@@ -470,12 +365,10 @@ impl NativeTray {
             hwnd,
             guid,
             base: None,
-            badge: None,
             generation: None,
             live: None,
             runner: None,
             text_scratch: TextScratch::default(),
-            notified: 0,
         }
     }
 
@@ -511,12 +404,7 @@ impl NativeTray {
             self.generation = None;
             self.set_live(None);
             self.clear_runner();
-            self.clear_badge();
             self.text_scratch.release();
-            // A notification the shell never took is not shown later.
-            if let Some(notification) = &update.notification {
-                self.notified = notification.number;
-            }
             return true;
         }
         if update.look != TrayIcon::Number {
@@ -537,7 +425,7 @@ impl NativeTray {
             Live::Same(icon) => icon,
             Live::Logo => {
                 let size = unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16);
-                let base = match self.base.filter(|(s, _)| *s == size) {
+                match self.base.filter(|(s, _)| *s == size) {
                     Some((_, handle)) => HICON(handle as _),
                     None => {
                         let Ok(loaded) = (unsafe { base_tray_icon() }) else {
@@ -546,16 +434,6 @@ impl NativeTray {
                         self.base = Some((size, loaded.0 as isize));
                         loaded
                     }
-                };
-                if update.badge && self.badge.is_none_or(|(s, _)| s != size) {
-                    self.clear_badge();
-                    self.badge =
-                        unsafe { create_badged_icon(base) }.map(|icon| (size, icon.0 as isize));
-                }
-                if update.badge {
-                    self.badge.map(|(_, icon)| HICON(icon as _)).unwrap_or(base)
-                } else {
-                    base
                 }
             }
         };
@@ -567,19 +445,6 @@ impl NativeTray {
         let title = wide(&update.title);
         let length = title.len().saturating_sub(1).min(data.szTip.len() - 1);
         data.szTip[..length].copy_from_slice(&title[..length]);
-        // A notification the shell has not taken yet goes with this write.
-        let notification = update
-            .notification
-            .as_ref()
-            .filter(|notification| notification.number != self.notified);
-        if let Some(notification) = notification {
-            data.uFlags |= NIF_INFO;
-            // No icon in the body: the notification's header shows the
-            // program's own. Quiet time (a new account's first hour) holds it.
-            data.dwInfoFlags = NIIF_NONE | NIIF_RESPECT_QUIET_TIME;
-            fill_wide(&mut data.szInfoTitle, &notification.title);
-            fill_wide(&mut data.szInfo, &notification.text);
-        }
         let known = self.generation == Some(update.generation);
         let (first, retry) = if known {
             (NIM_MODIFY, NIM_ADD)
@@ -647,9 +512,6 @@ impl NativeTray {
                         .store(notify(NIM_SETVERSION, &version), Ordering::Relaxed);
                 }
                 self.generation = Some(update.generation);
-                if let Some(notification) = notification {
-                    self.notified = notification.number;
-                }
                 true
             }
             None => {
@@ -672,12 +534,7 @@ impl NativeTray {
         };
         let size = unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16) as u32;
         if look == tray_icon::Look::Runner {
-            let key = (
-                size,
-                update.light,
-                tray_icon::memory_tier(update.memory),
-                update.badge,
-            );
+            let key = (size, update.light, tray_icon::memory_tier(update.memory));
             let slot = usize::from(update.frame) % tray_icon::FRAMES;
             if let Some(cached) = &self.runner
                 && cached.key == key
@@ -693,7 +550,6 @@ impl NativeTray {
                 memory: update.memory,
                 frame: slot as u8,
                 light: update.light,
-                badge: update.badge,
             };
             let pixels = tray_icon::render(spec, size, &|_, _, _| None);
             return match icon_from_rgba(&pixels, size) {
@@ -709,7 +565,6 @@ impl NativeTray {
             memory: update.memory,
             frame: update.frame,
             light: update.light,
-            badge: update.badge,
         };
         let key = tray_icon::visual_key(spec, size);
         if let Some((cached_key, icon, _)) = &self.live
@@ -745,14 +600,6 @@ impl NativeTray {
         }
     }
 
-    fn clear_badge(&mut self) {
-        if let Some((_, icon)) = self.badge.take() {
-            unsafe {
-                let _ = DestroyIcon(HICON(icon as _));
-            }
-        }
-    }
-
     fn clear_runner(&mut self) {
         if let Some(cached) = self.runner.take() {
             for icon in cached.frames.into_iter().flatten() {
@@ -768,7 +615,6 @@ impl Drop for NativeTray {
     fn drop(&mut self) {
         self.set_live(None);
         self.clear_runner();
-        self.clear_badge();
         self.text_scratch.release();
     }
 }
@@ -780,49 +626,9 @@ mod tray_tests {
     use crate::settings::TrayIcon;
     use std::path::Path;
     use windows::Win32::UI::Shell::{
-        NIF_GUID, NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIIF_RESPECT_QUIET_TIME,
-        NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION,
+        NIF_GUID, NIF_ICON, NIF_MESSAGE, NIF_SHOWTIP, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
+        NIM_SETVERSION,
     };
-
-    #[test]
-    fn a_notification_goes_with_writes_until_the_shell_takes_it_and_then_never_again() {
-        let mut icon = NativeTray::new(
-            1,
-            tray_identity::guid(
-                "dev.argus.taskmanager.test.tray",
-                Path::new(r"C:\Argus\argus.exe"),
-            ),
-        );
-        let update = tray::Update {
-            title: "Argus".into(),
-            look: TrayIcon::Logo,
-            notification: Some(tray::Notification {
-                number: 1,
-                title: "Argus 1.2.0 已准备就绪".into(),
-                text: "更".repeat(300),
-            }),
-            ..Default::default()
-        };
-        let mut carried = Vec::new();
-        for shell_answers in [false, true, true] {
-            icon.write_with(update.clone(), |message, data| {
-                if message == NIM_ADD || message == NIM_MODIFY {
-                    let info = data.uFlags.contains(NIF_INFO);
-                    carried.push(info);
-                    if info {
-                        let title = data.szInfoTitle.split(|unit| *unit == 0).next().unwrap();
-                        assert_eq!(String::from_utf16_lossy(title), "Argus 1.2.0 已准备就绪");
-                        // Cut to the field, with room for the terminating null.
-                        assert_eq!(data.szInfo.iter().position(|unit| *unit == 0), Some(255));
-                        assert!(data.dwInfoFlags.contains(NIIF_RESPECT_QUIET_TIME));
-                    }
-                }
-                shell_answers
-            });
-        }
-        // Refused (both attempts carried it), taken, then not sent again.
-        assert_eq!(carried, [true, true, true, false]);
-    }
 
     #[test]
     fn tray_requests_keep_identity_through_changes_recreation_retry_and_deletion() {
@@ -834,22 +640,21 @@ mod tray_tests {
         let mut calls = Vec::new();
         let mut icons = Vec::new();
         let mut adds = 0;
-        for (title, badge, generation, closed, look, tip) in [
-            ("initial", false, 0, false, TrayIcon::Load, false),
-            ("changed tooltip", true, 0, false, TrayIcon::Load, false),
-            ("Explorer restarted", false, 1, false, TrayIcon::Load, false),
-            ("same pixels", false, 1, false, TrayIcon::Load, true),
-            ("app icon", false, 1, false, TrayIcon::Logo, true),
-            ("", false, 1, true, TrayIcon::Logo, true),
+        for (title, load, generation, closed, look, tip) in [
+            ("initial", 35, 0, false, TrayIcon::Load, false),
+            ("changed tooltip", 80, 0, false, TrayIcon::Load, false),
+            ("Explorer restarted", 35, 1, false, TrayIcon::Load, false),
+            ("same pixels", 35, 1, false, TrayIcon::Load, true),
+            ("app icon", 35, 1, false, TrayIcon::Logo, true),
+            ("", 35, 1, true, TrayIcon::Logo, true),
         ] {
             icon.write_with(
                 tray::Update {
                     title: title.into(),
-                    badge,
                     generation,
                     closed,
                     look,
-                    load: Some(35),
+                    load: Some(load),
                     tip,
                     ..Default::default()
                 },
@@ -884,7 +689,7 @@ mod tray_tests {
                 NIM_DELETE
             ]
         );
-        // The badge drew new pixels; the same pixels keep the icon shown.
+        // The other load drew new pixels; the same pixels keep the icon shown.
         assert_ne!(icons[0], icons[1]);
         assert_eq!(icons[3], icons[4]);
         assert!(icon.live.is_none(), "the app's icon replaced the live one");
@@ -894,46 +699,33 @@ mod tray_tests {
     }
 
     #[test]
-    fn hiding_deletes_the_icon_and_its_handles_and_showing_adds_it_anew_without_old_notices() {
+    fn hiding_deletes_the_icon_and_its_handles_and_showing_adds_it_anew() {
         let guid = tray_identity::guid(
             "dev.argus.taskmanager.test.hidden",
             Path::new(r"C:\Argus\argus.exe"),
         );
         let mut tray = NativeTray::new(1, guid);
-        let update = |hidden: bool, notification: Option<u64>| tray::Update {
-            title: "Argus".into(),
-            look: TrayIcon::Load,
-            load: Some(40),
-            hidden,
-            notification: notification.map(|number| tray::Notification {
-                number,
-                title: "update".into(),
-                text: "text".into(),
-            }),
-            ..Default::default()
-        };
-        let write = |tray: &mut NativeTray, update: tray::Update| {
+        let write = |tray: &mut NativeTray, hidden: bool| {
+            let update = tray::Update {
+                title: "Argus".into(),
+                look: TrayIcon::Load,
+                load: Some(40),
+                hidden,
+                ..Default::default()
+            };
             let mut calls = Vec::new();
-            let mut info = false;
-            assert!(tray.write_with(update, |message, data| {
+            assert!(tray.write_with(update, |message, _| {
                 calls.push(message);
-                info |= data.uFlags.contains(NIF_INFO);
                 true
             }));
-            (calls, info)
+            calls
         };
-        assert_eq!(
-            write(&mut tray, update(false, None)).0,
-            [NIM_ADD, NIM_SETVERSION]
-        );
+        assert_eq!(write(&mut tray, false), [NIM_ADD, NIM_SETVERSION]);
         assert!(tray.live.is_some());
-        // Hidden with a notification the shell never took.
-        assert_eq!(write(&mut tray, update(true, Some(1))).0, [NIM_DELETE]);
-        assert!(tray.live.is_none() && tray.runner.is_none() && tray.badge.is_none());
-        // Shown again: added anew, the old notification left out.
-        let (calls, info) = write(&mut tray, update(false, Some(1)));
-        assert_eq!(calls, [NIM_ADD, NIM_SETVERSION]);
-        assert!(!info);
+        assert_eq!(write(&mut tray, true), [NIM_DELETE]);
+        assert!(tray.live.is_none() && tray.runner.is_none());
+        // Shown again: added anew.
+        assert_eq!(write(&mut tray, false), [NIM_ADD, NIM_SETVERSION]);
     }
 
     #[test]

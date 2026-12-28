@@ -9,7 +9,6 @@ mod settings;
 mod vitals;
 pub(in crate::frontend) mod watch;
 use super::*;
-pub(super) use about::UpdateCheck;
 use argus_view_logic::fonts::FontRole;
 pub(super) use details::{cpu_time, date_time};
 use gpui_kit::component::ActiveTheme;
@@ -285,26 +284,6 @@ impl Desktop {
             return self.history_controls(cx);
         }
         div().into_any_element()
-    }
-
-    pub(in crate::frontend) fn configure_privilege(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.request(
-            crate::app_command::AppCommand::CompleteOnboarding {
-                version: welcome::configuration()["onboardingVersion"]
-                    .as_u64()
-                    .unwrap_or(0) as u32,
-            },
-            Some(Answer::Settings),
-            crate::app_command::RequestMeta::default(),
-            window,
-            cx,
-        );
-        self.act(FrontendAction::CloseOverlay, window, cx);
-        self.set_settings_section("privilege", window, cx);
     }
 
     pub(in crate::frontend) fn set_history_page_and_load(
@@ -670,27 +649,6 @@ impl Desktop {
                     self.prefs.set(key, value);
                     return;
                 }
-            }
-            "updateCheck" | "updateChannel" | "updateRoute" | "updateProxy" => {
-                use crate::frontend::backend::settings_edit::{UpdateChange, update_settings};
-                // The update settings are saved together: those held as the
-                // command is sent, with the one named changed.
-                let change = match key {
-                    "updateCheck" => Some(UpdateChange::Check(value.as_bool().unwrap_or(false))),
-                    "updateChannel" => serde_json::from_value(value)
-                        .ok()
-                        .map(UpdateChange::Channel),
-                    "updateRoute" => serde_json::from_value(value).ok().map(UpdateChange::Route),
-                    // "updateProxy", the last of the four.
-                    _ => Some(UpdateChange::Proxy(
-                        value.as_str().unwrap_or_default().to_owned(),
-                    )),
-                };
-                // A channel or a route that is none saves nothing.
-                if let Some(change) = change {
-                    self.edit_settings(update_settings(change), window, cx);
-                }
-                return;
             }
             _ => {}
         }

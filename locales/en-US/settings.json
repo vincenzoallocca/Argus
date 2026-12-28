@@ -7,7 +7,6 @@
     "motion": "Animations",
     "data": "Data and history",
     "rules": "Rules",
-    "update": "Updates",
     "transfer": "Import and export"
   },
   "toggle": {
@@ -247,6 +246,12 @@
       "body": "The authorization record is missing, so the previously authorized account cannot be verified. Repair reinstalls the service files and authorizes the current Windows account (other programs under this account can call it too; proceed only on a personal account). Any active Task Manager replacement is restored first. Requires administrator permission.",
       "confirm": "Repair and enable",
       "action": "Repair service"
+    },
+    "serviceUpdate": {
+      "title": "Update the privileged service?",
+      "body": "The privileged service is version {serviceVersion}, which doesn't match Argus {version}. Some features may not work. Updating requires administrator permission.",
+      "bodyOlder": "The privileged service is older and incompatible with Argus {version}. Service-backed actions and data are unavailable until updated. Updating requires administrator permission.",
+      "confirm": "Update service"
     }
   },
   "taskManager": {
@@ -504,84 +509,11 @@
       "sentence": "{parts}."
     }
   },
-  "update": {
-    "error": "Couldn't save the update settings: {error}",
-    "status": {
-      "loading": "Reading update status…",
-      "disabled": "Not checking for updates",
-      "idle": "Haven't checked for updates yet",
-      "checking": "Checking for updates…",
-      "upToDate": "Argus is up to date",
-      "available": "New version available: {version}",
-      "downloading": "Downloading {version}",
-      "downloadingPercent": "Downloading {version} · {percent}%",
-      "ready": "Argus {version} is ready",
-      "installing": "Starting the installer for {version}…",
-      "error": "Update failed"
-    },
-    "current": "Current version {version} · {build}",
-    "detail": {
-      "ready": "Installing requires administrator permission. Argus exits during the installation and restarts when it's done.",
-      "downloaded": "Downloaded {received} from {source}.",
-      "downloadedOf": "Downloaded {received} of {total} from {source}.",
-      "checked": "Last checked: {time}.",
-      "checkedFrom": "Last checked: {time}, from {source}.",
-      "source": "Updates come from GitHub Releases or the official Argus mirror. Argus verifies the installer signature before installation."
-    },
-    "restart": "Restart and update",
-    "download": "Download",
-    "check": "Check for updates",
-    "auto": {
-      "title": "Check for updates automatically",
-      "desc": "Checks once a day. New versions download in the background and are installed only after confirmation."
-    },
-    "whatsNew": {
-      "title": "Show what's new after updating",
-      "desc": "When off, only a notice in the bottom-right corner says that Argus was updated.",
-      "view": "See this version's changes"
-    },
-    "channel": {
-      "label": "Update channel",
-      "desc": "Beta gets new features earlier but may be less stable than Stable. After switching from Beta to Stable, Argus updates only once a stable version is newer than the current one.",
-      "stable": "Stable",
-      "beta": "Beta"
-    },
-    "route": {
-      "label": "Download source",
-      "desc": "GitHub proxies are run by third parties and can see this PC's IP address and the files it downloads. Installers must pass signature and version checks.",
-      "auto": "Automatic (GitHub, official mirror, then proxies)",
-      "direct": "GitHub only",
-      "proxy": "GitHub proxy only"
-    },
-    "proxy": {
-      "label": "GitHub proxy",
-      "fallback": "If GitHub and the official mirror are unavailable, Argus tries this proxy, then the other built-in proxies.",
-      "only": "All update requests go through this proxy.",
-      "custom": "Custom…"
-    },
-    "custom": {
-      "title": "Custom proxy",
-      "desc": "A prefix added before GitHub URLs. It must use https, e.g. https://example.com/.",
-      "label": "Custom proxy URL",
-      "save": "Save"
-    },
-    "star": {
-      "title": "Star reminder",
-      "desc": "Shows a card in the bottom-right corner of the window once a day, asking for a star on GitHub."
-    },
-    "notify": {
-      "title": "Notify me when an update is available",
-      "desc": "While the window is hidden in the system tray or not in front, a Windows notification announces new versions. Click it to see what's new. When off, only the window shows the notice.",
-      "manual": "Automatic update checks are off: new versions are announced only after Check for updates is clicked.",
-      "trayHidden": "The tray icon is hidden: new versions are announced in the window once it opens."
-    }
-  },
   "about": {
     "tagline": "A fast, modern, information-rich Windows task manager.",
     "admin": "Running as administrator.",
     "service": "Running as a standard user. The privileged service is connected and carries out actions that need administrator rights.",
     "standard": "Running as a standard user. Information and actions for some system processes are limited.",
-    "whatsNew": "What's new",
     "quit": "Exit Argus",
     "support": "Project and support",
     "links": {
@@ -597,11 +529,6 @@
         "discussions": "Discussions",
         "releases": "Releases"
       }
-    },
-    "onboarding": {
-      "title": "Welcome guide",
-      "desc": "Go through the essential settings and tips again.",
-      "open": "Open guide"
     },
     "community": {
       "title": "Feedback and community",
@@ -695,7 +622,6 @@
     "currentAdmin": "Current process: administrator",
     "currentStandard": "Current process: standard permissions",
     "restart": "Argus restarts after switching, keeping settings and history.",
-    "afterOnboarding": "Continue setup after authorizing. Argus restarts with the selected permissions when setup finishes.",
     "portableConfirm": {
       "title": "Enable running as administrator in portable build?",
       "body": "This registers a persistent Task Scheduler entry and keeps a protected copy under Program Files\\Argus Privileged. The portable build has no Windows uninstall entry; turn this off or use “Clean up system components” before moving or deleting this file. The installer is recommended for daily use.",
@@ -824,11 +750,6 @@
   "hardwareSupport": {
     "title": "Hardware support",
     "none": "No unsupported hardware found.",
-    "found": "Not supported yet: {items}",
-    "idle": "Unsupported processors, motherboards and memory can be identified once the kernel sensors are connected.",
-    "disks": "Disks are checked when their details page is opened.",
-    "view": "View",
-    "submit": "Submit hardware data",
     "table": "The extended sensors of this processor are not supported yet ({version}). Power limits, supply rails and memory clocks are missing; other readings are not affected.",
     "tableModel": "The extended sensors ({version}) were checked on other processor models only; this model is not supported yet. Power limits, supply rails and memory clocks are missing; other readings are not affected.",
     "vendor": "Processors from this vendor are not supported yet. Readings such as temperature and voltage are unavailable.",
@@ -838,21 +759,6 @@
     "boardChip": "The sensor chip of this motherboard is not supported yet ({id}). Motherboard fan speeds are missing; other readings are not affected.",
     "memory": "The memory controller of this platform is not supported yet ({kind}). Memory timings are missing; other readings are not affected.",
     "disk": "This SSD model is not supported yet ({model}). Figures such as remaining life and total data read and written are missing; the SMART attributes are still shown.",
-    "usbBridge": "The bridge chip of this USB disk is not supported yet ({id}). The health information of the drive cannot be read.",
-    "intro": "This is the whole report. It has no serial numbers, account names or paths. Argus uploads nothing: copy the report and paste it into the GitHub form.",
-    "load": "Sample again under high load: the report keeps both sets, and values at idle and under load are easier to check.",
-    "sampling": "Sampling…",
-    "resample": "Sample again",
-    "copy": "Copy report",
-    "open": "Open the GitHub form",
-    "report": "Hardware support report",
-    "updateService": "The privileged service is not the same version as Argus. Update the service in Settings → Permissions first.",
-    "updateArgus": "A newer version is available and may already support this hardware. Update Argus first.",
-    "sampleMissing": "The report has no raw sensor data. It can still be submitted.",
-    "sampleBusy": "Wait 10 seconds between samples, then try again.",
-    "clear": "Clear samples",
-    "kept": "Raw samples in this report: {groups}. Frames per sample: {frames}.",
-    "retryFailed": "Sampling failed. The report still includes the previous raw data.",
-    "recopy": "The report changed. Review it and copy it again."
+    "usbBridge": "The bridge chip of this USB disk is not supported yet ({id}). The health information of the drive cannot be read."
   }
 }

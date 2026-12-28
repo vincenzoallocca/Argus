@@ -11,7 +11,6 @@ const MIN_RAIL: f32 = 180.;
 const NAV_LEFT: f32 = 14.;
 const NAV_RIGHT: f32 = 12.;
 const NAV_GAP: f32 = 10.;
-const DOT: f32 = 6.;
 const GAP: f32 = 32.;
 /// The column of cards beside the list: this wide while the page has the
 /// room, then wider by half of the room beyond, up to `WIDEST`.
@@ -225,9 +224,6 @@ pub(super) struct RailEntry {
     pub key: &'static str,
     pub name: String,
     pub icon: &'static str,
-    /// An accent dot after the name: none for an entry that never shows one,
-    /// or whether it shows (room is kept for it either way).
-    pub dot: Option<bool>,
 }
 
 /// A section with its rail entry, searchable cards, and any floating overlays
@@ -725,12 +721,7 @@ impl Desktop {
         let controls = NAV_LEFT + f32::from(window.rem_size()) + NAV_GAP + NAV_RIGHT;
         let rail_width = sections.iter().fold(MIN_RAIL, |width, section| {
             let text = theme::text_width(&section.entry.name, theme::font(13.), window, cx);
-            let dot = if section.entry.dot.is_some() {
-                NAV_GAP + DOT
-            } else {
-                0.
-            };
-            width.max(f32::from(text.ceil()) + controls + dot)
+            width.max(f32::from(text.ceil()) + controls)
         });
 
         let visible: Vec<RailSection> = if filtering {
@@ -1063,9 +1054,6 @@ impl Desktop {
                                         .text_color(if current { p.muted } else { p.faint })
                                         .child(match_count.to_string()),
                                 )
-                            })
-                            .when(!filtering && entry.dot == Some(true), |b| {
-                                b.child(div().ml_auto().size(px(DOT)).rounded_full().bg(p.accent))
                             })
                             // Where tests take hold of it.
                             .when(test, |b| {

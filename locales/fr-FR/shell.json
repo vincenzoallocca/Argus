@@ -96,7 +96,7 @@
     "holdHint": "Maintenez Ctrl enfoncée sur les pages Processus et Performances pour suspendre brièvement",
     "interval": "Actualisation toutes les {seconds} s",
     "version": "v{version}",
-    "versionHint": "Argus {version} · {build}\nCliquez pour voir les nouveautés de cette version ; faites un clic droit pour copier le numéro de version"
+    "versionHint": "Argus {version} · {build}\nCliquez pour copier le numéro de version"
   },
   "star": {
     "title": "Attribuer une étoile à Argus sur GitHub",
@@ -107,8 +107,6 @@
     "settings": "Ouvrir les paramètres"
   },
   "portable": {
-    "title": "Vous utilisez la version portable",
-    "body": "La version portable n’offre ni mises à jour intégrées, ni raccourci Démarrer, ni entrée de désinstallation Windows. Si vous activez le service privilégié, le démarrage administrateur ou le remplacement du Gestionnaire des tâches, nettoyez-les dans les paramètres avant de supprimer l’exécutable ; la version installée est recommandée au quotidien (réglages et historique conservés).",
     "website": "Télécharger depuis le site Web",
     "github": "Télécharger depuis GitHub"
   },

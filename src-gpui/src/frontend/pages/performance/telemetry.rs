@@ -313,7 +313,7 @@ impl Desktop {
         }
         // Where no readings follow, what is missing is said here.
         if sensors.is_none_or(|s| s.state != argus_core::hardware::SensorState::Ready)
-            && let Some(hint) = self.support_hint(hardware_support::SupportScope::Processor, cx)
+            && let Some(hint) = self.support_hint(hardware_support::SupportScope::Processor)
         {
             info = div()
                 .flex()
@@ -765,7 +765,7 @@ impl Desktop {
             );
         }
         let hint = (sensors.state == argus_core::hardware::SensorState::Ready)
-            .then(|| self.support_hint(hardware_support::SupportScope::Processor, cx))
+            .then(|| self.support_hint(hardware_support::SupportScope::Processor))
             .flatten();
         // A table that is not decoded is one of the gaps.
         let status = sensors.smu_state.and_then(|state| {

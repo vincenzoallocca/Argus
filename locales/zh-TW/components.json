@@ -476,17 +476,13 @@
     "label": "Argus 快速面板",
     "open": "開啟 Argus",
     "busiest": "使用率最高",
-    "update": "新版本 {version} 已就緒",
-    "updateHint": "檢視更新說明並安裝",
-    "install": "更新",
     "settings": "系統匣設定",
     "quit": "結束 Argus"
   },
   "card": {
     "click": "按一下：顯示或隱藏視窗",
     "rightPanel": "按滑鼠右鍵：開啟快速面板",
-    "rightMenu": "按滑鼠右鍵：開啟功能表",
-    "update": "新版本 {version}"
+    "rightMenu": "按滑鼠右鍵：開啟功能表"
   },
   "thresholds": {
     "title": "偏高與嚴重",

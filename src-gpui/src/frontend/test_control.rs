@@ -51,8 +51,6 @@ impl Desktop {
             "columnsCategory" => {
                 FrontendAction::ColumnsCategory(value.as_str().unwrap_or("all").to_owned())
             }
-            "finishOnboarding" => FrontendAction::FinishOnboarding,
-            "configurePrivilege" => FrontendAction::ConfigurePrivilege,
             "refreshDiskDetails" => {
                 let Some(index) = value.as_u64() else { return };
                 FrontendAction::RefreshDiskDetails(index)

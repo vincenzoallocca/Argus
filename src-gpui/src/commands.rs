@@ -1,13 +1,13 @@
 //! Host command adapters: wires [`argus_app::commands`] to GPUI/Win32 ports
 //! (`HostShellPort`, `ServicePrivilegeRouter`, `HostGraphicsPort`) and keeps
-//! host-only operations (hotkeys, autostart, updater, admin/taskmgr bridges).
+//! host-only operations (hotkeys, autostart, admin/taskmgr bridges).
 
 mod dispatch;
 mod history;
+mod links;
 mod process;
 mod services;
 mod settings;
-mod updates;
 
 use crate::native_runtime::Host;
 use crate::settings::{Settings, TaskbarMonitor, Theme};
@@ -21,11 +21,16 @@ use argus_core::handles::HandleReport;
 use argus_core::{os_message, tr};
 use argus_service::{Operation, Reply, Routed};
 
+use crate::shell;
 pub use dispatch::{OnMain, execute, execute_on_main};
 pub use history::{
     clear_history, history_channels, history_events, history_frame, history_move, history_open_dir,
     history_points, history_range, history_reset_dir, history_table, history_usage,
     set_history_enabled, set_history_options, watch_points, watch_process,
+};
+pub use links::{
+    open_download_page, open_help, open_homepage, open_project_page, open_repository,
+    open_sensor_driver_page,
 };
 pub use process::{
     app_info, control_process_window, create_dump, debug_process, desktop_shell, disk_details,
@@ -42,22 +47,14 @@ pub use services::{
     set_service_start_type_registry, set_startup_enabled,
 };
 pub use settings::{
-    administrator_status, apply_administrator_mode, apply_imported_settings, complete_onboarding,
-    export_config, finish_config_import, finish_hotkey, get_settings, manage_privileged_service,
-    note_version_seen, privileged_service_status, read_config_import, resume_hotkey, rule_stats,
-    save_change, set_administrator_mode, set_autostart, set_background_intervals,
-    set_close_to_tray, set_desktop_monitor, set_graphics_adapter, set_hardware_acceleration,
-    set_hotkey, set_hotkey_enabled, set_kernel_sensors, set_language, set_rules,
-    set_taskbar_monitor, set_theme, set_thresholds, set_tray, set_update_notify, set_whats_new,
-    suspend_hotkey,
+    administrator_status, apply_imported_settings, export_config, finish_config_import,
+    finish_hotkey, get_settings, manage_privileged_service, note_version_seen,
+    privileged_service_status, read_config_import, resume_hotkey, rule_stats, save_change,
+    set_administrator_mode, set_autostart, set_background_intervals, set_close_to_tray,
+    set_desktop_monitor, set_graphics_adapter, set_hardware_acceleration, set_hotkey,
+    set_hotkey_enabled, set_kernel_sensors, set_language, set_rules, set_taskbar_monitor,
+    set_theme, set_thresholds, set_tray, suspend_hotkey,
 };
-pub use updates::{
-    check_update, install_update, open_download_page, open_hardware_issue, open_help,
-    open_homepage, open_project_page, open_release_page, open_repository, open_sensor_driver_page,
-    set_update_settings, update_status,
-};
-
-use crate::shell;
 
 pub(super) struct HostShellPort<'a>(pub(super) Option<&'a Host>);
 
@@ -323,7 +320,7 @@ mod tests {
     use crate::app_command::{AppCommand, AppReply, HostActionError};
     use crate::native_runtime::Host;
     use crate::settings::SettingsView;
-    use crate::{AppState, updater};
+    use crate::{AppState, REPO};
     use argus_core::history as core_history;
     use std::time::Duration;
 
@@ -763,7 +760,7 @@ mod tests {
     fn the_link_cards_open_only_their_own_pages() {
         use argus_core::i18n::Locale;
         let page = |locale, name| {
-            app_commands::project_page("https://vincenzoallocca.dev/", updater::REPO, locale, name)
+            app_commands::project_page("https://vincenzoallocca.dev/", REPO, locale, name)
         };
         assert_eq!(
             page(Locale::EnUs, "changelog").as_deref(),
@@ -788,10 +785,7 @@ mod tests {
         );
         for name in ["issues", "discussions", "releases"] {
             let address = page(Locale::DeDe, name).expect("repository page");
-            assert!(
-                address.starts_with(&format!("{}/", updater::REPO)),
-                "{address}"
-            );
+            assert!(address.starts_with(&format!("{}/", REPO)), "{address}");
         }
         // Nothing else, so a request cannot name an address of its own.
         assert_eq!(page(Locale::ZhCn, "https://example.com"), None);
@@ -802,7 +796,7 @@ mod tests {
     /// back for the run, and the settings say why (`unread`). Nothing is
     /// watched, not even asked about of the sampler; the history folder
     /// standing in neither moves nor is cleared; the hotkey does not change;
-    /// no update is looked for; and the file is left as it was. With
+    /// and the file is left as it was. With
     /// settings that read, the same requests go through.
     #[cfg(windows)]
     #[test]
@@ -835,11 +829,6 @@ mod tests {
         let host = |store: SettingsStore| {
             let unread = store.unread();
             let active = store.get().history_dir.unwrap_or_else(|| history.clone());
-            let (updates, update_worker) =
-                updater::init_updates("dev.argus.taskmanager.test.settings-unread", unread);
-            if unread {
-                assert!(!update_worker);
-            }
             Host::new(
                 "dev.argus.taskmanager.test.settings-unread".into(),
                 AppState {
@@ -860,7 +849,6 @@ mod tests {
                     default: history.clone(),
                     recording_allowed: false,
                 },
-                updates,
             )
         };
         let watch = |host: &Host, action| execute(host, AppCommand::WatchProcess { action });
@@ -890,10 +878,6 @@ mod tests {
             !view.hotkey_enabled,
             "the settings page reports an active global hotkey"
         );
-        assert!(
-            !view.update_check,
-            "the settings page reports automatic checks are enabled"
-        );
         assert!(matches!(
             watch(&unread, WatchAction::Status),
             Ok(AppReply::WatchProcess(None))
@@ -906,10 +890,6 @@ mod tests {
             crate::shell::hotkey::set(&unread, "Ctrl+Alt+KeyK"),
             Err(crate::hotkey::HotkeyError::SaveFailed)
         ));
-        crate::async_runtime::block_on(updater::check(&unread));
-        let status = updater::status(&unread);
-        assert!(matches!(status.state, updater::UpdatePhase::Disabled));
-        assert!(status.checked_at.is_none());
         drop(held);
         // A confirmation or retention choice made from the defaults may
         // arrive after the file becomes readable.

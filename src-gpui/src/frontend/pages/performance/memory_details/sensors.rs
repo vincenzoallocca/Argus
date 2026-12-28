@@ -185,7 +185,7 @@ impl Desktop {
             ));
         }
         // Said in place of "no timings": what is missing is support for them.
-        let hint = self.support_hint(hardware_support::SupportScope::Memory, cx);
+        let hint = self.support_hint(hardware_support::SupportScope::Memory);
         let mut notes = Vec::new();
         for (state, key) in [
             (data.timing_state, "noTiming"),

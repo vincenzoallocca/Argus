@@ -5,7 +5,7 @@
     { "note": "Portable build with active integrations on Settings -> Permissions." },
     { "control": { "page": "settings", "settingsSection": "privilege", "theme": "dark", "pointerOutside": true,
         "data": {
-          "info": { "version": "0.1.0", "elevated": false, "updated": false, "taskManager": false, "portable": true, "kernelSensorsSupported": true },
+          "info": { "version": "0.1.0", "elevated": false, "taskManager": false, "portable": true, "kernelSensorsSupported": true },
           "settings": { "kernelSensors": true },
           "privilege": { "state": "running", "authorized": true, "version": "0.1.0", "incompatible": false, "error": null },
           "taskmgr": { "state": "enabled", "canEnable": false, "canRestore": true, "recoveryPath": "C:\\Program Files\\Argus Privileged\\argus-taskmgr-recover.exe" },

@@ -7,7 +7,6 @@
     "motion": "动画",
     "data": "数据与历史",
     "rules": "规则",
-    "update": "更新",
     "transfer": "导入与导出"
   },
   "toggle": {
@@ -247,6 +246,12 @@
       "body": "授权记录已丢失，无法确认原授权账户。修复将重装服务文件并授权给当前 Windows 账户（此账户下的其他程序均可调用，请仅在个人账户上操作），已启用的任务管理器替换将先恢复为 Windows 任务管理器。修复需管理员授权。",
       "confirm": "修复并启用",
       "action": "修复服务"
+    },
+    "serviceUpdate": {
+      "title": "更新特权服务？",
+      "body": "特权服务的版本为 {serviceVersion}，与 Argus {version} 不一致，部分功能可能无法使用。更新需要管理员授权。",
+      "bodyOlder": "特权服务版本较旧，与 Argus {version} 不兼容。更新前需要服务权限的操作与数据将暂不可用。更新需要管理员授权。",
+      "confirm": "更新服务"
     }
   },
   "taskManager": {
@@ -483,84 +488,11 @@
       "sentence": "{parts}。"
     }
   },
-  "update": {
-    "error": "无法保存更新设置：{error}",
-    "status": {
-      "loading": "正在读取更新状态…",
-      "disabled": "不检查更新",
-      "idle": "尚未检查更新",
-      "checking": "正在检查更新…",
-      "upToDate": "已是最新版本",
-      "available": "发现新版本 {version}",
-      "downloading": "正在下载 {version}",
-      "downloadingPercent": "正在下载 {version} · {percent}%",
-      "ready": "Argus {version} 已准备就绪",
-      "installing": "正在启动 {version} 的安装程序…",
-      "error": "更新失败"
-    },
-    "current": "当前版本 {version} · {build}",
-    "detail": {
-      "ready": "安装需要管理员授权；安装期间 Argus 将退出，完成后自动重新启动。",
-      "downloaded": "已下载 {received}，来自 {source}。",
-      "downloadedOf": "已下载 {received} / {total}，来自 {source}。",
-      "checked": "上次检查：{time}。",
-      "checkedFrom": "上次检查：{time}，来自 {source}。",
-      "source": "更新来自 GitHub Releases 或 Argus 官方镜像，安装前校验安装包签名。"
-    },
-    "restart": "重启并更新",
-    "download": "前往下载",
-    "check": "检查更新",
-    "auto": {
-      "title": "自动检查更新",
-      "desc": "每天检查一次，新版本在后台下载，安装前需手动确认。"
-    },
-    "whatsNew": {
-      "title": "更新后显示更新内容",
-      "desc": "关闭后仅在右下角提示已更新。",
-      "view": "查看本版本更新"
-    },
-    "channel": {
-      "label": "更新通道",
-      "desc": "测试版提前提供新功能，稳定性可能不及稳定版。由测试版切换到稳定版后，需等到稳定版的版本号高于当前版本时才会更新。",
-      "stable": "稳定版",
-      "beta": "测试版"
-    },
-    "route": {
-      "label": "下载线路",
-      "desc": "加速代理由第三方提供，可获知本机的 IP 地址及所下载的文件；安装包须通过签名与版本号校验。",
-      "auto": "自动（GitHub、官方镜像、加速代理）",
-      "direct": "仅连接 GitHub",
-      "proxy": "仅使用加速代理"
-    },
-    "proxy": {
-      "label": "加速代理",
-      "fallback": "GitHub 和官方镜像均连接失败时，依次尝试此代理和其他内置代理。",
-      "only": "所有更新请求均经由此代理。",
-      "custom": "自定义…"
-    },
-    "custom": {
-      "title": "自定义代理",
-      "desc": "添加在 GitHub 地址之前的前缀，须使用 https，例如 https://example.com/。",
-      "label": "自定义代理地址",
-      "save": "保存"
-    },
-    "star": {
-      "title": "Star 提醒",
-      "desc": "每天在窗口右下角提醒一次，邀请在 GitHub 上为 Argus 点亮 Star。"
-    },
-    "notify": {
-      "title": "有新版本时发送通知",
-      "desc": "窗口隐藏在托盘或未处于前台时，通过 Windows 通知提示新版本，单击通知可查看更新内容。关闭后仅在窗口中提示。",
-      "manual": "自动检查更新已关闭，只在单击“检查更新”后提示新版本。",
-      "trayHidden": "托盘图标已隐藏，新版本改为打开窗口后提示。"
-    }
-  },
   "about": {
     "tagline": "快速、现代、信息丰富的 Windows 任务管理器。",
     "admin": "正在以管理员身份运行。",
     "service": "正在以标准权限运行；特权服务已连接，可代为执行需要管理员权限的操作。",
     "standard": "正在以标准权限运行，部分系统进程的信息与操作受限。",
-    "whatsNew": "更新内容",
     "quit": "退出 Argus",
     "support": "项目与支持",
     "links": {
@@ -576,11 +508,6 @@
         "discussions": "讨论区",
         "releases": "发行版"
       }
-    },
-    "onboarding": {
-      "title": "首次启动引导",
-      "desc": "重新查看常用设置与使用提示。",
-      "open": "打开引导"
     },
     "community": {
       "title": "交流与反馈",
@@ -674,7 +601,6 @@
     "currentAdmin": "当前进程：管理员权限",
     "currentStandard": "当前进程：普通权限",
     "restart": "切换后将重新启动 Argus，并保留设置与历史记录。",
-    "afterOnboarding": "授权后可继续完成引导，结束引导时重新启动并应用权限。",
     "portableConfirm": {
       "title": "在免安装版中开启管理员运行？",
       "body": "开启后会在任务计划程序注册持久化任务，并在 Program Files 下的 Argus Privileged 保留受保护副本。免安装版没有系统卸载入口，移动或删除程序文件前务必先关闭此开关或使用“清理系统组件”。日常使用建议改用安装版。",
@@ -800,11 +726,6 @@
   "hardwareSupport": {
     "title": "硬件适配",
     "none": "未发现未适配的硬件。",
-    "found": "尚未适配：{items}",
-    "idle": "内核传感器连接后，才能识别未适配的处理器、主板与内存。",
-    "disks": "磁盘在打开其详情页后识别。",
-    "view": "查看",
-    "submit": "提交适配数据",
     "table": "此处理器的扩展传感器尚未适配（{version}），缺少功耗上限、供电与内存频率等读数，其他读数不受影响。",
     "tableModel": "扩展传感器（{version}）只在其他型号的处理器上核对过，此型号尚未适配。缺少功耗上限、供电与内存频率等读数，其他读数不受影响。",
     "vendor": "暂不支持此厂商的处理器，温度与电压等读数不可用。",
@@ -814,21 +735,6 @@
     "boardChip": "主板的传感器芯片尚未适配（{id}），缺少主板风扇转速，其他读数不受影响。",
     "memory": "此平台的内存控制器尚未适配（{kind}），缺少内存时序，其他读数不受影响。",
     "disk": "此固态硬盘的型号尚未适配（{model}），缺少剩余寿命与累计读写等统计，SMART 属性仍可查看。",
-    "usbBridge": "此 USB 磁盘的桥接芯片尚未适配（{id}），无法读取硬盘的健康信息。",
-    "intro": "以下是报告的全部内容，不含序列号、账户名与路径。Argus 不会自动上传，请复制报告并粘贴到 GitHub 表单。",
-    "load": "在高负载时重新采样一次，报告会同时保留空闲与负载两组数据，更便于核对。",
-    "sampling": "正在采样…",
-    "resample": "重新采样",
-    "copy": "复制报告",
-    "open": "前往 GitHub 提交",
-    "report": "硬件适配报告",
-    "updateService": "特权服务与 Argus 的版本不一致，请先在“设置 → 权限”中更新服务。",
-    "updateArgus": "有可用的新版本，可能已适配此硬件，请先更新 Argus。",
-    "sampleMissing": "报告未包含传感器的原始数据，仍可提交。",
-    "sampleBusy": "两次采样需间隔 10 秒，请稍后重试。",
-    "clear": "清空采样",
-    "kept": "报告含 {groups} 组原始数据，帧数为 {frames}。",
-    "retryFailed": "本次采样失败，已保留之前的原始数据。",
-    "recopy": "报告已更新，请核对后重新复制。"
+    "usbBridge": "此 USB 磁盘的桥接芯片尚未适配（{id}），无法读取硬盘的健康信息。"
   }
 }

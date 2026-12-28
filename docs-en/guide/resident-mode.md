@@ -43,20 +43,18 @@ Trend, Share, and Number follow the CPU utilization row in [Thresholds](#thresho
 
 Trend, Share, and Number update at the active refresh interval (**Refresh rate** while visible, or **Refresh rate in the tray** while hidden). Runner animates independently of sampling, updating its pace and color from the latest reading; when no reading is available, it runs at minimum speed in the taskbar text color, and switching styles stops the animation loop.
 
-When a new version is ready, an accent dot appears on the icon: right of the emblem's title bar for Trend, replacing the top-right dot for Share, at top-right for Number and Runner, and at bottom-right for App icon.
-
 The tray icon uses a stable identifier per executable path so Windows remembers whether it belongs on the taskbar or in the overflow area.
 
 ## Hiding the Tray Icon
 
 Turn off **Show tray icon** on the Components page to hide the tray icon while Argus keeps running as usual, with sampling, history recording, and rules unaffected. Whether Argus stays in the background after the window closes is still decided by **Keep running in the background when closed**: when that option is off, closing the window exits Argus, and the description of **Show tray icon** notes this. While hidden:
 
-- Unavailable: Clicking the icon to toggle the window, the hover card (if enabled), the quick panel or tray menu, and Windows notifications for new versions (if enabled).
+- Unavailable: Clicking the icon to toggle the window, the hover card (if enabled), and the quick panel or tray menu.
 - Still opens the window: The [global shortcut](settings/shortcuts.md#global-shortcut) (when enabled and registered), clicking the [Taskbar monitor](#taskbar-monitor), double-clicking the [Desktop monitor](#desktop-monitor), or launching Argus again.
 
 When at least one of the global shortcut, Taskbar monitor, or Desktop monitor is available, the icon hides immediately with a confirmation toast in the bottom-right corner. When all three are off, closing the window leaves relaunching Argus as the only way to reopen it: Argus asks for confirmation before hiding and shows an amber note on the Components page afterward.
 
-While the icon is hidden, icon-dependent settings in the System tray section (**Tray icon**, **Hover card**, **Right-clicking the tray icon**) collapse and expand again once shown. New versions are announced inside the window when opened instead; see [Updates](settings/updates.md).
+While the icon is hidden, icon-dependent settings in the System tray section (**Tray icon**, **Hover card**, **Right-clicking the tray icon**) collapse and expand again once shown.
 
 Turning **Show tray icon** back on takes effect immediately without confirmation using the current style and live reading; notifications skipped while hidden are not replayed.
 
@@ -74,7 +72,7 @@ Turning off **Hover card** falls back to the standard system tooltip showing CPU
 
 Right-clicking the tray icon (or pressing the Menu key while it has focus) opens the quick panel by default above the taskbar next to the tray icon:
 
-- Version number at the top; when an update is ready, an **Update** button opens the update dialog.
+- Version number at the top.
 - Four live cards for CPU, memory, GPU, and network, each with a 60-sample curve; click any card to jump to that device on the Performance page.
 - The three busiest processes by CPU; click any process to locate it on the Processes page.
 - Footer actions for **Open Argus**, Pause/Resume updates, **Tray settings** (opens Components), and **Exit Argus**.
@@ -90,7 +88,7 @@ When the tray icon is inside the **Show hidden icons** overflow flyout, the hove
 
 ### Tray Menu
 
-**Right-clicking the tray icon** on the Components page can be switched to **Menu**, which lists only **Open Argus**, **Update to x.y.z** (when an update is ready), and **Exit Argus**.
+**Right-clicking the tray icon** on the Components page can be switched to **Menu**, which lists only **Open Argus** and **Exit Argus**.
 
 ## Desktop Monitor
 

@@ -22,12 +22,9 @@
           "dir": "D:\\Program Files\\Argus\\history",
           "defaultDir": "C:\\Users\\Example\\AppData\\Local\\dev.argus.taskmanager\\history",
           "custom": true, "notSaved": "denied" } } }, "capture": "place-not-saved" },
-    { "control": { "data": { "settings": { "unread": true, "history": false, "hotkeyEnabled": false, "updateCheck": false } }, "locate": { "section": "data", "item": "history" } }, "capture": "history-paused" },
+    { "control": { "data": { "settings": { "unread": true, "history": false, "hotkeyEnabled": false } }, "locate": { "section": "data", "item": "history" } }, "capture": "history-paused" },
     { "control": { "clickAnchor": "history" }, "inspect": "layout", "label": "recording-paused", "expectNot": { "skippedRequest.command": "set_history_enabled" } },
     { "control": { "settingsSection": "hotkey" }, "capture": "hotkey-paused" },
-    { "control": { "recordHotkey": true }, "inspect": "layout", "label": "recorder-paused", "expectNot": { "skippedRequest.command": "suspend_hotkey" } },
-    { "control": { "settingsSection": "update" }, "capture": "update-paused" },
-    { "control": { "clickAnchor": "update-auto" }, "inspect": "layout", "label": "auto-update-paused", "expectNot": { "skippedRequest.command": "set_update_settings" } },
-    { "control": { "clickAnchor": "whatsNew" }, "inspect": "layout", "label": "update-notes-paused", "expectNot": { "skippedRequest.command": "set_whats_new" } }
+    { "control": { "recordHotkey": true }, "inspect": "layout", "label": "recorder-paused", "expectNot": { "skippedRequest.command": "suspend_hotkey" } }
   ]
 }

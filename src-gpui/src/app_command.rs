@@ -11,10 +11,9 @@ use crate::explorer::RestartError;
 use crate::hotkey::HotkeyError;
 use crate::settings::{
     DesktopMonitorPatch, GraphicsAdapter, HistoryOptionsPatch, Language, Settings, SettingsView,
-    TaskbarMonitorPatch, Theme, ThresholdsPatch, TrayPatch, UpdateChannel, UpdateRoute,
+    TaskbarMonitorPatch, Theme, ThresholdsPatch, TrayPatch,
 };
 use crate::tasks::{TaskError, TaskOptions};
-use crate::updater::{InstallError, UpdateStatus};
 use argus_app::preferences::Preferences;
 use argus_app::settings::transfer::{ImportedConfig, TransferError, TransferOp};
 use argus_core::actions::{
@@ -33,7 +32,7 @@ use argus_core::watch::{WatchAction, WatchView};
 use argus_service::ServiceStatus;
 
 /// Host-level command failure, wrapping core action errors together with
-/// host-only escalation/service mismatch variants and task/hotkey/updater errors.
+/// host-only escalation/service mismatch variants and task/hotkey errors.
 #[derive(Debug, Clone)]
 pub enum HostActionError {
     Action(ActionError),
@@ -42,7 +41,6 @@ pub enum HostActionError {
     Task(TaskError),
     Hotkey(HotkeyError),
     Restart(RestartError),
-    Install(InstallError),
     Transfer {
         op: TransferOp,
         error: TransferError,
@@ -98,12 +96,6 @@ impl From<HotkeyError> for HostActionError {
 impl From<RestartError> for HostActionError {
     fn from(error: RestartError) -> Self {
         Self::Restart(error)
-    }
-}
-
-impl From<InstallError> for HostActionError {
-    fn from(error: InstallError) -> Self {
-        Self::Install(error)
     }
 }
 
@@ -184,9 +176,7 @@ impl HostActionError {
                 TransferError::Corrupt => "corrupt",
                 TransferError::Io { .. } => "io",
             },
-            Self::Install(_) | Self::Restart(_) | Self::Message(_) | Self::Guided { .. } => {
-                "failed"
-            }
+            Self::Restart(_) | Self::Message(_) | Self::Guided { .. } => "failed",
         }
     }
 
@@ -195,7 +185,6 @@ impl HostActionError {
             Self::Action(error) => {
                 crate::errors::format_action_error(error).map(std::borrow::Cow::Owned)
             }
-            Self::Install(error) => Some(std::borrow::Cow::Borrowed(error.message.as_str())),
             Self::Transfer { op, error } => Some(std::borrow::Cow::Owned(
                 crate::errors::format_transfer_error(*op, error),
             )),
@@ -230,7 +219,6 @@ impl HostActionError {
             Self::Task(error) => serde_json::to_value(error).unwrap_or(Value::Null),
             Self::Hotkey(error) => serde_json::to_value(error).unwrap_or(Value::Null),
             Self::Restart(error) => serde_json::to_value(error).unwrap_or(Value::Null),
-            Self::Install(error) => serde_json::to_value(error).unwrap_or(Value::Null),
             Self::Transfer { op, .. } => json!({ "kind": self.kind(), "op": op }),
             Self::Routing(message) => json!({ "kind": "routing", "message": message }),
             Self::Message(message) => Value::String(message.clone()),
@@ -281,9 +269,6 @@ impl HostActionError {
             }
             "restart_explorer" => serde_json::from_value::<RestartError>(value.clone())
                 .map(Self::Restart)
-                .unwrap_or_else(|_| Self::Message(value.to_string())),
-            "install_update" => serde_json::from_value::<InstallError>(value.clone())
-                .map(Self::Install)
                 .unwrap_or_else(|_| Self::Message(value.to_string())),
             _ => serde_json::from_value::<ActionError>(value.clone())
                 .map(Self::from)
@@ -604,7 +589,6 @@ pub enum AppCommand {
         index: u32,
     },
     /// Reads a power table that is not decoded, for the support report.
-    SmuTableSample,
     KillProcess {
         pid: u32,
         create_time: i64,
@@ -645,18 +629,7 @@ pub enum AppCommand {
     AdministratorStatus,
     SetAdministratorMode {
         enabled: bool,
-        defer: bool,
         repair: Option<bool>,
-    },
-    ApplyAdministratorMode,
-    CompleteOnboarding {
-        version: u32,
-    },
-    SetWhatsNew {
-        enabled: bool,
-    },
-    SetUpdateNotify {
-        enabled: bool,
     },
     SetHardwareAcceleration {
         enabled: bool,
@@ -751,29 +724,12 @@ pub enum AppCommand {
     },
     ClearHistory,
     Quit,
-    UpdateStatus,
-    CheckUpdate,
-    InstallUpdate,
-    SetUpdateSettings {
-        check: bool,
-        channel: UpdateChannel,
-        route: UpdateRoute,
-        proxy: String,
-    },
-    OpenReleasePage {
-        version: String,
-    },
     OpenSensorDriverPage,
     OpenHomepage,
     OpenRepository,
     OpenDownloadPage,
     OpenProjectPage {
         page: String,
-    },
-    /// The hardware support form with its title and code filled in.
-    OpenHardwareIssue {
-        title: String,
-        code: String,
     },
     /// The guide's section on resolving an error a card shows.
     OpenHelp {
@@ -925,7 +881,6 @@ pub enum AppReply {
     Signature(argus_core::Signature),
     Inspection(argus_core::inspector::Report),
     DiskDetails(Box<DiskDetails>),
-    SmuTableSample(Box<argus_core::hardware::SmuTableSample>),
     Text(String),
     OptionalText(Option<String>),
     Settings(SettingsView),
@@ -940,7 +895,6 @@ pub enum AppReply {
     HistoryTable(history::HistoryTable),
     HistoryUsage(argus_app::commands::HistoryUsageView),
     WatchProcess(Option<WatchView>),
-    UpdateStatus(UpdateStatus),
     Services(Vec<ServiceInfo>),
     ServiceDeletion(argus_app::commands::ServiceDeletion),
     Startup(Vec<StartupItem>),
@@ -971,7 +925,6 @@ impl AppReply {
             Self::Signature(v) => serde_json::to_value(v).expect("serializable signature"),
             Self::Inspection(v) => serde_json::to_value(v).expect("serializable inspection"),
             Self::DiskDetails(v) => serde_json::to_value(v).expect("serializable disk details"),
-            Self::SmuTableSample(v) => serde_json::to_value(v).expect("serializable sample"),
             Self::Text(v) | Self::SensorDriverForeign(v) => Value::String(v),
             Self::OptionalText(v) => serde_json::to_value(v).expect("serializable optional text"),
             Self::Settings(v) => serde_json::to_value(v).expect("serializable settings view"),
@@ -992,7 +945,6 @@ impl AppReply {
             Self::HistoryTable(v) => serde_json::to_value(v).expect("serializable history table"),
             Self::HistoryUsage(v) => serde_json::to_value(v).expect("serializable history usage"),
             Self::WatchProcess(v) => serde_json::to_value(v).expect("serializable watch view"),
-            Self::UpdateStatus(v) => serde_json::to_value(v).expect("serializable update status"),
             Self::Services(v) => serde_json::to_value(v).expect("serializable services"),
             Self::ServiceDeletion(v) => {
                 serde_json::to_value(v).expect("serializable service deletion")
@@ -1047,9 +999,6 @@ impl AppReply {
             "disk_details" => serde_json::from_value::<DiskDetails>(value)
                 .map(|d| Self::DiskDetails(Box::new(d)))
                 .map_err(|_| decode_err()),
-            "smu_table_sample" => serde_json::from_value(value)
-                .map(|sample| Self::SmuTableSample(Box::new(sample)))
-                .map_err(|_| decode_err()),
             "create_dump" => serde_json::from_value(value)
                 .map(Self::Text)
                 .map_err(|_| decode_err()),
@@ -1059,9 +1008,6 @@ impl AppReply {
             "get_settings"
             | "set_language"
             | "set_theme"
-            | "complete_onboarding"
-            | "set_whats_new"
-            | "set_update_notify"
             | "set_hardware_acceleration"
             | "set_graphics_adapter"
             | "note_version_seen"
@@ -1080,8 +1026,7 @@ impl AppReply {
             | "set_history_options"
             | "history_move"
             | "history_reset_dir"
-            | "set_kernel_sensors"
-            | "set_update_settings" => serde_json::from_value(value)
+            | "set_kernel_sensors" => serde_json::from_value(value)
                 .map(Self::Settings)
                 .map_err(|_| decode_err()),
             "privileged_service_status" | "manage_privileged_service" => {
@@ -1116,9 +1061,6 @@ impl AppReply {
                 .map_err(|_| decode_err()),
             "watch_process" => serde_json::from_value(value)
                 .map(Self::WatchProcess)
-                .map_err(|_| decode_err()),
-            "update_status" | "check_update" => serde_json::from_value(value)
-                .map(Self::UpdateStatus)
                 .map_err(|_| decode_err()),
             "delete_service" => serde_json::from_value(value)
                 .map(Self::ServiceDeletion)
@@ -1173,7 +1115,6 @@ impl AppCommand {
             Self::CheckSignature { .. } => "check_signature",
             Self::InspectProcess(_) => "inspect_process",
             Self::DiskDetails { .. } => "disk_details",
-            Self::SmuTableSample => "smu_table_sample",
             Self::KillProcess { .. } => "kill_process",
             Self::CreateDump { .. } => "create_dump",
             Self::RegisteredDebugger => "registered_debugger",
@@ -1187,10 +1128,6 @@ impl AppCommand {
             Self::SetTheme { .. } => "set_theme",
             Self::AdministratorStatus => "administrator_status",
             Self::SetAdministratorMode { .. } => "set_administrator_mode",
-            Self::ApplyAdministratorMode => "apply_administrator_mode",
-            Self::CompleteOnboarding { .. } => "complete_onboarding",
-            Self::SetWhatsNew { .. } => "set_whats_new",
-            Self::SetUpdateNotify { .. } => "set_update_notify",
             Self::SetHardwareAcceleration { .. } => "set_hardware_acceleration",
             Self::SetGraphicsAdapter { .. } => "set_graphics_adapter",
             Self::NoteVersionSeen => "note_version_seen",
@@ -1224,17 +1161,11 @@ impl AppCommand {
             Self::SetKernelSensors { .. } => "set_kernel_sensors",
             Self::ClearHistory => "clear_history",
             Self::Quit => "quit",
-            Self::UpdateStatus => "update_status",
-            Self::CheckUpdate => "check_update",
-            Self::InstallUpdate => "install_update",
-            Self::SetUpdateSettings { .. } => "set_update_settings",
-            Self::OpenReleasePage { .. } => "open_release_page",
             Self::OpenSensorDriverPage => "open_sensor_driver_page",
             Self::OpenHomepage => "open_homepage",
             Self::OpenRepository => "open_repository",
             Self::OpenDownloadPage => "open_download_page",
             Self::OpenProjectPage { .. } => "open_project_page",
-            Self::OpenHardwareIssue { .. } => "open_hardware_issue",
             Self::OpenHelp { .. } => "open_help",
             Self::OpenLogDir => "open_log_dir",
             Self::PortableCleanup { .. } => "portable_cleanup",
@@ -1436,7 +1367,6 @@ impl AppCommand {
             Self::GetSettings
                 | Self::SetInterval { .. }
                 | Self::SetPaused { .. }
-                | Self::UpdateStatus
                 | Self::SetTheme { .. }
                 | Self::SetLanguage { .. }
                 | Self::SetHardwareAcceleration { .. }
@@ -1458,7 +1388,6 @@ impl AppCommand {
                 | Self::HistoryUsage
                 | Self::TaskManagerStatus
                 | Self::PrivilegedServiceStatus
-                | Self::UpdateStatus
                 | Self::RuleStats
         )
     }
@@ -1605,15 +1534,10 @@ impl AppCommand {
             Self::InspectProcess(request) => json!({ "request": request }),
             Self::DiskDetails { index } => json!({ "index": index }),
             Self::RevealInExplorer { path } => json!({ "path": path }),
-            Self::SetAdministratorMode {
-                enabled,
-                defer,
-                repair,
-            } => json!({ "enabled": enabled, "defer": defer, "repair": repair }),
-            Self::CompleteOnboarding { version } => json!({ "version": version }),
-            Self::SetWhatsNew { enabled }
-            | Self::SetUpdateNotify { enabled }
-            | Self::SetCloseToTray { enabled }
+            Self::SetAdministratorMode { enabled, repair } => {
+                json!({ "enabled": enabled, "repair": repair })
+            }
+            Self::SetCloseToTray { enabled }
             | Self::SetHotkeyEnabled { enabled }
             | Self::SetAutostart { enabled }
             | Self::SetHistoryEnabled { enabled } => json!({ "enabled": enabled }),
@@ -1662,15 +1586,7 @@ impl AppCommand {
                 json!({ "dir": dir, "moveRecords": move_records })
             }
             Self::HistoryResetDir { move_records } => json!({ "moveRecords": move_records }),
-            Self::SetUpdateSettings {
-                check,
-                channel,
-                route,
-                proxy,
-            } => json!({ "check": check, "channel": channel, "route": route, "proxy": proxy }),
-            Self::OpenReleasePage { version } => json!({ "version": version }),
             Self::OpenProjectPage { page } => json!({ "page": page }),
-            Self::OpenHardwareIssue { title, code } => json!({ "title": title, "code": code }),
             Self::OpenHelp { help } => json!({ "help": help.name() }),
             Self::ControlService { name, action } => json!({ "name": name, "action": action }),
             Self::SetServiceStartType { name, start_type }
@@ -1730,7 +1646,6 @@ impl AppCommand {
                 domain: arg_or_default(args, "domain"),
                 sessions: arg_or_default(args, "sessions"),
             },
-            "smu_table_sample" => Self::SmuTableSample,
             "disk_details" => Self::DiskDetails {
                 index: arg_or_default(args, "index"),
             },

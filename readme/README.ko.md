@@ -102,7 +102,6 @@ Argus는 Rust에서 Windows 네이티브 API를 직접 호출하고 GPUI Kit 네
 <td width="50%" valign="top"><b>모양 및 언어</b><br>Mica 배경, 시스템 강조색과 밝은·어두운 테마 연동, 14개 인터페이스 언어 지원</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>앱 내 업데이트</b><br>안정 버전과 베타 채널, 백그라운드 다운로드, 앱 내 업데이트 내역 확인</td>
 <td width="50%" valign="top"><b>권한과 개인 정보</b><br>표준 사용자 권한으로 모든 프로세스 확인 가능, 특권 서비스와 관리자 권한 실행은 선택 사항. 사용 원격 분석과 자동 충돌 보고 없음(<a href="../PRIVACY.md#english">개인정보 처리방침</a>, 영어)</td>
 </tr>
 </table>

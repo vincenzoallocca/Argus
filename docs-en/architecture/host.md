@@ -8,13 +8,13 @@ This page describes the modules and mechanisms of the native host: startup and s
 
 ### Process and Thread Priorities
 
-At entry, the main process raises its priority to `HIGH_PRIORITY_CLASS`. The sampler, async runtime, system tray, startup diagnostic probes, and core collector worker threads run at `THREAD_PRIORITY_BELOW_NORMAL` so UI interactions take scheduling priority under heavy CPU load.
+At entry, the main process raises its priority to `HIGH_PRIORITY_CLASS`. The sampler, system tray, startup diagnostic probes, and core collector worker threads run at `THREAD_PRIORITY_BELOW_NORMAL` so UI interactions take scheduling priority under heavy CPU load.
 
 ### Core Runtime and Ports
 
-`admin.rs` handles administrator startup and privilege handoff before window creation. The Settings page applies switches immediately, while onboarding applies them upon completion; see [Administrator Startup](administrator-startup.md). Before installation or uninstallation, `argus.exe --argus-close-copies` terminates UI copies in the administrator startup and Task Manager replacement directories to release the single-instance lock and files pending replacement.
+`admin.rs` handles administrator startup and privilege handoff before window creation. The Settings page applies switches immediately; see [Administrator Startup](administrator-startup.md). Before installation or uninstallation, `argus.exe --argus-close-copies` terminates UI copies in the administrator startup and Task Manager replacement directories to release the single-instance lock and files pending replacement.
 
-`native_runtime.rs` provides the statically typed `HostServices` (`Host`), a coalesced `HostEvent` queue, and main-thread scheduling without a dynamic service locator. State owned by `Host` is defined in modules that do not reference it: shortcut rules and state machines live in `hotkey.rs`, update state in `update_state.rs`, and tray anchor geometry in `tray_anchor.rs`.
+`native_runtime.rs` provides the statically typed `HostServices` (`Host`), a coalesced `HostEvent` queue, and main-thread scheduling without a dynamic service locator. State owned by `Host` is defined in modules that do not reference it: shortcut rules and state machines live in `hotkey.rs`, and tray anchor geometry in `tray_anchor.rs`.
 
 `app_command.rs` defines strongly typed `AppCommand`, `AppReply`, and `HostActionError`, and `execute` in `commands/dispatch.rs` routes each command to its use case. Background commands are scheduled directly on `cx.background_executor`, and password credentials are passed by value as `SecretString`. Polling commands such as system debugger queries return optional text via `AppReply::OptionalText`; the UI uses `Heard<String>` to distinguish unanswered, answered empty, and populated text, deduplicating identical replies.
 
@@ -379,7 +379,7 @@ Commands for theme, display language, and global shortcuts run on the UI thread,
 
 Before exiting (in the app quit handler, after `run` returns, and in `exit_now` before launching an update), `SettingsStore::flush` waits for in-flight saves and writes any unsaved changes. Reading settings never blocks on an in-flight save, keeping the window procedure and UI thread unaffected by disk flushes.
 
-Host-requested exits (tray menu, window close, Exit button on About, etc.) first wait for in-flight UI settings commands to reply so queued settings commands (see [Settings Command Ordering](#settings-command-ordering)) can flush in order before entering app shutdown. This wait is capped at 2 seconds (`QUIT_WAIT` in `src-gpui/src/frontend/backend/settings_edit.rs`); on timeout, exit proceeds normally without saving unsent edits, and the diagnostic log records whether a settings command was in flight, how many were queued, and whether taskbar monitor edits were pending. `exit_now` before update installation and Windows session shutdown bypass this wait.
+Host-requested exits (tray menu, window close, Exit button on About, etc.) first wait for in-flight UI settings commands to reply so queued settings commands (see [Settings Command Ordering](#settings-command-ordering)) can flush in order before entering app shutdown. This wait is capped at 2 seconds (`QUIT_WAIT` in `src-gpui/src/frontend/backend/settings_edit.rs`); on timeout, exit proceeds normally without saving unsent edits, and the diagnostic log records whether a settings command was in flight, how many were queued, and whether taskbar monitor edits were pending. Windows session shutdown bypasses this wait.
 
 Full files written by v0.5.0 and earlier are pruned on the next save; on first launch of a new version, recording `seenVersion` triggers one save.
 
@@ -389,7 +389,7 @@ If `settings.json` does not exist at startup, defaults are used; if its contents
 
 If it still cannot be read, the session runs with defaults and never writes `settings.json` so the original file remains intact for the next startup. All save entry points on `SettingsStore` (`update`, `save`, and `flush` on exit) immediately return the startup read error without touching the file, and the UI reports a save failure. Once diagnostic logging initializes, the read failure is logged; when the main window first shows, a notice explains that changes will not be saved and that closing the locking program and restarting restores the original settings.
 
-History recording and process observation are paused, along with opening, creating, moving, or clearing the history folder. Global shortcut registration and editing are paused. Settings explains the pause on the History and Keyboard shortcuts cards. Automatic and manual update checks, resuming downloaded updates, onboarding, and what's-new dialogs are also paused until the next normal startup.
+History recording and process observation are paused, along with opening, creating, moving, or clearing the history folder. Global shortcut registration and editing are paused. Settings explains the pause on the History and Keyboard shortcuts cards.
 
 ### Settings Command Ordering
 
@@ -397,7 +397,7 @@ Every settings command replies with the complete settings object, stored in the 
 
 - UI-thread commands (theme, language, global shortcut) run immediately. Their replies read settings on the UI thread and are never older than an in-flight reply.
 - Other settings commands (toggles, tray, monitors, process rules, history, etc.) queue and run sequentially in issue order once the in-flight command replies. Because they read settings on a background thread, running two concurrently could let the earlier read arrive last and overwrite the UI with stale settings.
-- Update settings (check, channel, route, proxy), background refresh intervals, and process rules each save as a group via a single command (`src-gpui/src/frontend/backend/settings_edit.rs`). These commands assemble their payload from the latest held settings only when dispatched, modifying only the chosen field: later queued edits include earlier results, and if an earlier edit fails, the later edit saves only its own change. Settings, onboarding, and the process context menu all go through this path.
+- Background refresh intervals, and process rules each save as a group via a single command (`src-gpui/src/frontend/backend/settings_edit.rs`). These commands assemble their payload from the latest held settings only when dispatched, modifying only the chosen field: later queued edits include earlier results, and if an earlier edit fails, the later edit saves only its own change. Settings and the process context menu all go through this path.
 - Checks such as whether a proxy matches the saved one or whether a program already has a rule are likewise evaluated against held settings at assembly time: immediately if no settings command is in flight, or after queuing otherwise (displaying the existing rule if found). Confirmation before creating a rule for a shared executable name (such as `node.exe`) from the process list is also shown only after confirming no rule exists yet.
 - Taskbar monitor custom reading names and paired-rate order save one item at a time; each command carries only the changed item so a failed earlier edit is not written along with a later one.
 
@@ -430,7 +430,7 @@ Step 1 removes the History page's saved time range: v0.5.0 and earlier saved cli
 
 Machine-, installation-, and security-specific settings are excluded from export and retain their local values on import, governed jointly by `keep_local`:
 
-- Onboarding and version state: `onboarding`, `seenVersion`
+- First-run and version state: `onboarding`, `seenVersion`
 - Local paths and graphics adapter: `historyDir`, `hardwareAcceleration`, `graphicsAdapter`
 - Driver switch requiring explicit opt-in: `kernelSensors`
 - Screen coordinates: `desktopMonitor.position`
@@ -445,7 +445,7 @@ The new process inherits the old process's privilege level directly—bypassing 
 
 ## Data Directories and Identifiers
 
-The configuration directory stores `settings.json` and `preferences.json`; the local data directory stores update files, diagnostic logs, and the disk-details read marker.
+The configuration directory stores `settings.json` and `preferences.json`; the local data directory stores diagnostic logs, and the disk-details read marker.
 
 Release identifiers come from `resources/app.json`. Development builds append `.devbuild` and a stable workspace fingerprint so separate workspaces isolate their settings and single-instance locks; tests can also pass an explicit isolated identifier.
 
@@ -493,7 +493,7 @@ Marker creation, retention, and evaluation work as follows:
 
 - **Write**: Before issuing the query, the worker thread writes `disk-details-read.pending` to the local data directory and flushes it to disk (`FlushFileBuffers`), without involving the UI thread.
 - **Retention**: After the read returns, the marker stays for 120 seconds before a background thread deletes it; any subsequent read resets the timer from its completion. In issue #133, blue screens occurred 8–35 seconds after the query returned, so the retention window is more than three times the longest observed delay.
-- **Normal exit**: Deletes the marker, including on Windows session shutdown and before in-app updates. If a read is still in flight at exit, the host waits up to 300 ms and leaves the marker in place if it has not returned.
+- **Normal exit**: Deletes the marker, including on Windows session shutdown. If a read is still in flight at exit, the host waits up to 300 ms and leaves the marker in place if it has not returned.
 - **Marker present at startup**: Indicates the previous session ended abnormally during a read or retention window. The diagnostic log records one line containing only the disk index being read; opening the Details page skips reading and shows an explanation with a **Read anyway** button.
 - **Resuming automatic reads**: User-requested reads proceed normally; once a read returns and survives the retention window, the marker is deleted and automatic reads resume. Until then, the marker remains—even across normal exits—so the problem does not recur automatically on later launches.
 - **Detection and failures**: Abnormal exit detection checks only file existence; file contents are used solely to log which disk was read. Write, flush, or delete failures are logged without blocking reads; if deletion fails, the file is overwritten to indicate no pending read so the next startup treats it as absent.
@@ -628,20 +628,6 @@ Because calling this API from an elevated process launches the file manager elev
 
 ## Updates
 
-The updater handles downloading, cancellation, and pre-install re-verification. The client verifies installer and release-note signatures against the public key in `resources/app.json` and checks that the signed version matches.
-
-The installer exits running UI copies, updates existing administrator startup records, and refreshes the privileged service. Installed copies running via administrator startup or Task Manager replacement still support in-app updates, while portable builds provide a download link.
-
-The updater identifies an installed copy by the `argus.exe` registered in the uninstall entry: when the running program is that file, or is an administrator startup copy whose source is that file, it updates as an installed copy. Portable builds can also enable Task Manager replacement, so the replacement's UI copy is treated as installed only when an installed copy exists on this computer; otherwise the copy comes from a portable build and likewise offers only a download link. Without this, the installer would install another copy under Program Files while the portable build's program files and the shortcuts pointing to them stayed at the old version.
+Argus does not check for updates. The installer exits running UI copies, updates existing administrator startup records, and refreshes the privileged service.
 
 `--argus-updater-check` reports the installation type before UI startup for packaging verification.
-
-## Update Notifications
-
-Windows notifications for new versions are emitted from the tray icon (`NIF_INFO` via `Shell_NotifyIcon`, `shell::notify_update`). The UI decides when to send them (`update_notice` in `argus-view-logic`): once per version, switching to a bottom-right in-window notice when the window is in the foreground. When the tray icon is hidden, the UI suppresses system notifications in favor of the bottom-right in-window notice; the tray thread likewise discards notifications received while hidden and does not replay them when the icon is shown again.
-
-The tray thread keeps only the latest numbered notification and hands it to Shell on the next icon write, never repeating it once accepted. Notifications omit a body icon, show the app's own name and icon in the title bar, and set `NIIF_RESPECT_QUIET_TIME`.
-
-Clicking the notification delivers `NIN_BALLOONUSERCLICK` to the tray callback, opening the update dialog before showing the main window so returning to the foreground does not prompt about the background refresh interval. Test instances neither create a tray icon nor send notifications.
-
-WinRT toasts (vendored GPUI's `App::show_system_notification`) are not used. Measured on Windows 11 build 26300, when an AppUserModelID is registered only under `HKCU\Software\Classes\AppUserModelId`, Windows marks its notifications as delivered yet neither shows a popup nor adds them to Notification Center, and the app receives no `Activated` or other events. Only installed builds have a Start Menu shortcut carrying that AppUserModelID.

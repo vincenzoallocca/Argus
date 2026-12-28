@@ -26,7 +26,7 @@ pub const FORMAT_VERSION: u64 = 1;
 pub const MAX_BYTES: u64 = 4 * 1024 * 1024;
 
 /// Copies machine-local, installation-local and security-sensitive settings
-/// from `local` onto `target`: the onboarding and seen version, the history
+/// from `local` onto `target`: the first-run and seen versions, the history
 /// folder, hardware acceleration and the graphics adapter, kernel sensors
 /// (enabling them installs a driver) and the desktop monitor's position on
 /// screen.
@@ -366,7 +366,7 @@ mod tests {
     use super::*;
     use crate::settings::{
         DeskLayout, DeskStyle, GraphicsAdapter, Language, Metric, Reading, SelectedAdapter,
-        TaskbarSize, Theme, TrayIcon, UpdateChannel,
+        TaskbarSize, Theme, TrayIcon,
     };
 
     fn sample_time() -> OffsetDateTime {
@@ -463,7 +463,6 @@ mod tests {
         // must revert to defaults rather than linger.
         local.close_to_tray = false;
         local.tray_icon = TrayIcon::Runner;
-        local.update_channel = UpdateChannel::Beta;
         local.desktop_monitor.enabled = true;
         local.desktop_monitor.opacity = 70;
 
@@ -502,7 +501,6 @@ mod tests {
         // Transferable settings omitted from file revert to defaults:
         assert!(merged.close_to_tray);
         assert_eq!(merged.tray_icon, TrayIcon::default());
-        assert_eq!(merged.update_channel, UpdateChannel::default());
         assert!(!merged.desktop_monitor.enabled);
         assert_eq!(merged.desktop_monitor.opacity, 100);
         // Local-only settings keep the machine's current values:
@@ -674,9 +672,6 @@ mod tests {
         source.history = false;
         source.history_keep_days = Some(14);
         source.history_processes = 40;
-        source.update_check = true;
-        source.update_channel = UpdateChannel::Beta;
-        source.whats_new = false;
         source.desktop_monitor.enabled = true;
         source.desktop_monitor.style = DeskStyle::Curves;
         source.desktop_monitor.metrics = vec![Reading::from(Metric::Cpu)];

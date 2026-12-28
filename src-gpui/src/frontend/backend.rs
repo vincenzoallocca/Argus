@@ -64,7 +64,6 @@ pub(in crate::frontend) fn polled(command: &str) -> bool {
             | "history_usage"
             | "task_manager_status"
             | "privileged_service_status"
-            | "update_status"
             | "rule_stats"
     )
 }
@@ -186,7 +185,6 @@ impl Desktop {
         cx: &mut Context<Self>,
     ) {
         match held {
-            settings_edit::Held::Same => {}
             settings_edit::Held::Rule(id) => {
                 self.nav.focus_rule = Some((id, Instant::now()));
                 cx.notify();
@@ -257,15 +255,6 @@ impl Desktop {
         let Some(pending) = self.pending.remove(&id) else {
             return;
         };
-        if pending.cache == Some(Answer::SmuSample)
-            && pending
-                .meta
-                .generation
-                .is_some_and(|generation| generation != u64::from(self.held.smu_samples.asked()))
-        {
-            cx.notify();
-            return;
-        }
         if pending.cache == Some(Answer::Inspector) {
             // A stacked confirmation covers the Inspector without closing it.
             // Its opening remains the owner of the in-flight read.
@@ -491,12 +480,6 @@ impl Desktop {
                 })
                 .flatten();
             match event {
-                HostEvent::UpdateStatus(status) => {
-                    changed |= self.held.updates.get() != Some(&status);
-                    self.held.updates = held::Heard::Told(status);
-                    self.follow_update_check(window, cx);
-                    self.refresh_tray(cx);
-                }
                 HostEvent::ThemeChanged { dark } => {
                     self.set_theme(dark, window, cx);
                 }
@@ -510,7 +493,6 @@ impl Desktop {
                 }
                 HostEvent::Restored(info) => self.restored(&info, window, cx),
                 HostEvent::HotkeyChanged => self.hotkey_changed(window, cx),
-                HostEvent::ShowUpdate => self.open_dialog("update", json!({}), window, cx),
                 HostEvent::CloseQuits(monitors) => self.close_quits(monitors, window, cx),
                 HostEvent::TrayPanel(anchor) => {
                     self.tray_flyout(super::tray::Kind::Panel, anchor, window, cx)
@@ -1579,8 +1561,6 @@ impl Desktop {
             FrontendAction::ColumnsCategory(category) => {
                 self.column_category(&category, window, cx);
             }
-            FrontendAction::FinishOnboarding => self.finish_onboarding(window, cx),
-            FrontendAction::ConfigurePrivilege => self.configure_privilege(window, cx),
             FrontendAction::RefreshDiskDetails(index) => {
                 self.read_disk_details(index, window, cx);
             }

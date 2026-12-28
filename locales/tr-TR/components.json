@@ -488,17 +488,13 @@
     "label": "Argus hızlı paneli",
     "open": "Argus'u aç",
     "busiest": "En yoğun",
-    "update": "{version} sürümü hazır",
-    "updateHint": "Neyin değiştiğini görün ve yükleyin",
-    "install": "Güncelle",
     "settings": "Sistem tepsisi ayarları",
     "quit": "Argus'tan çık"
   },
   "card": {
     "click": "Tıklama: pencereyi göster veya gizle",
     "rightPanel": "Sağ tıklama: hızlı paneli aç",
-    "rightMenu": "Sağ tıklama: menüyü aç",
-    "update": "Sürüm {version}"
+    "rightMenu": "Sağ tıklama: menüyü aç"
   },
   "thresholds": {
     "title": "Yüksek ve kritik",

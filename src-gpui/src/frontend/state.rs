@@ -290,9 +290,6 @@ pub(in crate::frontend) struct NavigationChromeState {
     pub focus_rule: Option<(String, Instant)>,
     /// Page epoch when the About page last polled privileged service status.
     pub about_epoch: Option<u64>,
-    /// A check for updates asked for on the About page, followed until its
-    /// outcome is told.
-    pub update_check: pages::UpdateCheck,
     /// Page epoch when Settings last polled history usage and taskmgr status.
     pub settings_epoch: Option<u64>,
 }
@@ -309,8 +306,6 @@ pub(in crate::frontend) struct OverlayModalState {
     /// Dialogs stacked beneath `modal`, bottom first.
     pub below: Vec<dialogs::Modal>,
     pub modal_seq: u64,
-    /// Dialogs waiting for onboarding to close.
-    pub queued: Vec<(dialogs::ModalKind, Value)>,
     /// The full-window dim shared by the dialog stack.
     pub scrim: Rc<dialogs::ScrimState>,
     pub scrim_view: Option<Entity<dialogs::Scrim>>,
@@ -321,13 +316,6 @@ pub(in crate::frontend) struct OverlayModalState {
     pub dialog_shown: RefCell<HashMap<u64, Instant>>,
     /// Top dialog fading out: `(id, started_at, cancelled)`.
     pub dialog_leaving: Option<(u64, Instant, bool)>,
-    pub dialog_follow: Option<Instant>,
-    /// The support report as last built, with what it was built from.
-    pub support_preview: RefCell<Option<Rc<hardware_support::SupportPreview>>>,
-    /// Release versions toggled opposite to their default open/closed fold state.
-    pub release_folds: Vec<String>,
-    pub release_heights: Rc<RefCell<HashMap<SharedString, Pixels>>>,
-    pub release_hover: RefCell<Option<SharedString>>,
     pub toasts: Vec<widgets::Toast>,
     pub toast_seq: u64,
     pub welcome_checked: bool,
@@ -344,7 +332,6 @@ pub(in crate::frontend) struct OverlayModalState {
     pub forms: HashMap<String, Entity<InputState>>,
     pub inputs: HashMap<String, Entity<InputState>>,
     pub input_subscriptions: Vec<Subscription>,
-    pub proxy_draft: Option<String>,
     pub spin: Option<widgets::Spin>,
     pub spin_hover: Option<(&'static str, bool)>,
     pub color_picker: Option<ColorPickerState>,

@@ -1,15 +1,11 @@
 //! Hardware that Argus does not decode yet: what the pages say of it in
-//! place, and the way to its support report (`dialogs::support_report`).
+//! place.
 use super::*;
 use argus_core::hardware::DiskStats;
 use argus_core::hardware::disk_details::DiskDetails;
 use argus_core::hardware::{
-    SmuSampleState, SupportGap, UnsupportedCpu, UnsupportedSmuTable, disk_gap, support_gaps,
+    SupportGap, UnsupportedCpu, UnsupportedSmuTable, disk_gap, support_gaps,
 };
-use argus_view_logic::hardware_report::{self, Report};
-use layout::anchor_probe;
-use pages::section_rail::SectionCard;
-use widgets::Tone;
 
 /// What is missing for `gap`, in the interface's language.
 pub(in crate::frontend) fn gap_text(gap: &SupportGap) -> String {
@@ -53,9 +49,8 @@ pub(in crate::frontend) fn gap_text(gap: &SupportGap) -> String {
     }
 }
 
-/// The part of the computer that a page's hint and its report are about: one
-/// issue collects the data of one kind of hardware.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// The part of the computer that a page's hint is about.
+#[derive(Clone, Copy)]
 pub(in crate::frontend) enum SupportScope {
     All,
     /// With the motherboard, whose readings the processor's page shows.
@@ -66,28 +61,6 @@ pub(in crate::frontend) enum SupportScope {
 }
 
 impl SupportScope {
-    /// As the report's dialog keeps it.
-    pub(in crate::frontend) fn args(self) -> Value {
-        match self {
-            Self::All => json!({}),
-            Self::Processor => json!({"scope": "processor"}),
-            Self::Memory => json!({"scope": "memory"}),
-            Self::Disk(index) => json!({"scope": "disk", "disk": index}),
-        }
-    }
-
-    pub(in crate::frontend) fn of(args: &Value) -> Self {
-        match args["scope"].as_str() {
-            Some("processor") => Self::Processor,
-            Some("memory") => Self::Memory,
-            Some("disk") => args["disk"]
-                .as_u64()
-                .and_then(|index| u32::try_from(index).ok())
-                .map_or(Self::All, Self::Disk),
-            _ => Self::All,
-        }
-    }
-
     /// Whether a gap that the snapshot tells belongs here.
     fn holds(self, gap: &SupportGap) -> bool {
         match self {
@@ -102,53 +75,6 @@ impl SupportScope {
             Self::Disk(_) => false,
         }
     }
-}
-
-/// What to do before a report is worth sending: the hardware may be decoded
-/// by what is not installed yet.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::frontend) enum UpdateFirst {
-    Argus,
-    Service,
-}
-
-impl UpdateFirst {
-    pub(in crate::frontend) const fn text(self) -> &'static str {
-        match self {
-            Self::Argus => "settings.hardwareSupport.updateArgus",
-            Self::Service => "settings.hardwareSupport.updateService",
-        }
-    }
-}
-
-/// `service` is the version a running service tells, None while unknown.
-fn update_first(
-    app: &str,
-    service: Option<&str>,
-    newer: bool,
-    sampled: Option<SmuSampleState>,
-) -> Option<UpdateFirst> {
-    if newer {
-        Some(UpdateFirst::Argus)
-    } else if service.is_some_and(|version| version != app)
-        || sampled == Some(SmuSampleState::ServiceOutdated)
-    {
-        Some(UpdateFirst::Service)
-    } else {
-        None
-    }
-}
-
-/// Every user action refers to exactly the contents shown in this preview.
-pub(in crate::frontend) struct SupportPreview {
-    pub id: u64,
-    revision: (u32, u64),
-    service: Option<String>,
-    pub gaps: Vec<SupportGap>,
-    pub text: SharedString,
-    pub issue: Option<(String, String)>,
-    pub copied: std::cell::Cell<bool>,
-    pub recopy: bool,
 }
 
 fn same_disk(previous: &[DiskStats], current: &[DiskStats], index: u64) -> bool {
@@ -171,11 +97,7 @@ impl Desktop {
         };
         let previous = &previous.hardware.disks;
         let keep = |index| same_disk(previous, current, index);
-        let count = self.held.disk_details.len();
         self.held.disk_details.retain(|&index, _| keep(index));
-        if self.held.disk_details.len() != count {
-            self.held.disk_revision = self.held.disk_revision.wrapping_add(1);
-        }
         self.pending.retain(|_, request| match request.cache {
             Some(Answer::DiskDetails(index)) => keep(index),
             _ => true,
@@ -209,13 +131,6 @@ impl Desktop {
         gaps
     }
 
-    /// Those that a report can help with: what the way to the project offers.
-    pub(in crate::frontend) fn reportable_gaps(&self, scope: SupportScope) -> Vec<SupportGap> {
-        let mut gaps = self.support_gaps(scope);
-        gaps.retain(SupportGap::reportable);
-        gaps
-    }
-
     /// The present disks that a gap is known of, by their number: those whose
     /// details page has been opened. Nothing else reads them.
     fn unsupported_disks(&self, scope: SupportScope) -> Vec<&DiskDetails> {
@@ -239,130 +154,13 @@ impl Desktop {
         disks
     }
 
-    fn service_version(&self) -> Option<&str> {
-        self.held
-            .privilege
-            .get()
-            .filter(|service| service.state == argus_service::ServiceState::Running)
-            .and_then(|service| service.version.as_deref())
-    }
-
-    pub(in crate::frontend) fn support_update_first(
-        &self,
-        gaps: &[SupportGap],
-    ) -> Option<UpdateFirst> {
-        use crate::update_state::UpdatePhase;
-        let newer = self.held.updates.get().is_some_and(|status| {
-            matches!(
-                status.state,
-                UpdatePhase::Available
-                    | UpdatePhase::Downloading
-                    | UpdatePhase::Ready
-                    | UpdatePhase::Installing
-            )
-        });
-        update_first(
-            &self.held.info.version,
-            self.service_version(),
-            newer,
-            if self.held.privilege.get().is_some_and(|s| s.incompatible) {
-                Some(SmuSampleState::ServiceOutdated)
-            } else {
-                self.held.smu_samples.for_gaps(gaps).and_then(|s| s.last())
-            },
-        )
-    }
-
-    pub(in crate::frontend) fn support_preview(
-        &self,
-        id: u64,
-        scope: SupportScope,
-    ) -> Rc<SupportPreview> {
-        let gaps = self.reportable_gaps(scope);
-        let revision = (
-            self.held
-                .smu_samples
-                .for_gaps(&gaps)
-                .map_or(0, |s| s.asked()),
-            if matches!(scope, SupportScope::All | SupportScope::Disk(_)) {
-                self.held.disk_revision
-            } else {
-                0
-            },
-        );
-        let service = self.service_version();
-        let mut held = self.overlay.support_preview.borrow_mut();
-        if let Some(old) = held.as_ref()
-            && old.id == id
-            && old.revision == revision
-            && old.gaps == gaps
-            && old.service.as_deref() == service
-        {
-            return old.clone();
-        }
-        let info = &self.held.info;
-        let argus = if info.build.trim().is_empty() {
-            &info.version
-        } else {
-            &info.build
-        };
-        let hardware = self.snapshot.as_deref().map(|s| &s.hardware);
-        let issue = hardware.and_then(|hw| hardware_report::issue(hw, &gaps));
-        let text = if let Some(hardware) = hardware.filter(|_| !gaps.is_empty()) {
-            Report {
-                argus,
-                service,
-                windows: info.windows.as_deref(),
-                board: &info.board,
-                hardware,
-                gaps: &gaps,
-                disks: &self.unsupported_disks(scope),
-                samples: &self.held.smu_samples,
-            }
-            .markdown()
-        } else {
-            String::new()
-        };
-        let previous = held.as_ref().filter(|old| old.id == id);
-        let copied = previous.is_some_and(|old| old.copied.get() && old.text.as_ref() == text);
-        let recopy = previous.is_some_and(|old| old.recopy || old.copied.get());
-        let preview = Rc::new(SupportPreview {
-            id,
-            revision,
-            service: service.map(str::to_owned),
-            gaps,
-            text: text.into(),
-            issue,
-            copied: std::cell::Cell::new(copied),
-            recopy,
-        });
-        *held = Some(preview.clone());
-        preview
-    }
-
-    /// The lines on a page that say which readings are missing and why, with
-    /// the way to the report under them where one can help. None where
-    /// nothing is missing.
-    pub(in crate::frontend) fn support_hint(
-        &self,
-        scope: SupportScope,
-        cx: &Context<Self>,
-    ) -> Option<AnyElement> {
+    /// The lines on a page that say which readings are missing and why. None
+    /// where nothing is missing.
+    pub(in crate::frontend) fn support_hint(&self, scope: SupportScope) -> Option<AnyElement> {
         let gaps = self.support_gaps(scope);
         if gaps.is_empty() {
             return None;
         }
-        let link = gaps.iter().any(SupportGap::reportable).then(|| {
-            self.btn_small(
-                "support-report",
-                label("settings.hardwareSupport.submit"),
-                Some("DocumentIcon"),
-                Tone::Ghost,
-            )
-            .on_click(cx.listener(move |this, _, window, cx| {
-                this.open_support_report(scope, window, cx);
-            }))
-        });
         Some(
             div()
                 .flex()
@@ -371,88 +169,14 @@ impl Desktop {
                 .text_size(theme::font(12.))
                 .text_color(self.nav.palette.muted)
                 .children(gaps.iter().map(|gap| div().child(gap_text(gap))))
-                .children(link.map(|link| {
-                    // Pulled left by its padding, so that its icon starts
-                    // where the text above it does.
-                    div().flex().ml(px(-8.)).child(
-                        div()
-                            .relative()
-                            .child(link)
-                            .child(anchor_probe("support-report", self.nav.anchors.clone())),
-                    )
-                }))
                 .into_any_element(),
         )
-    }
-
-    /// The About page's row: what is not supported yet, and the report.
-    pub(in crate::frontend) fn support_card(&self, cx: &mut Context<Self>) -> SectionCard {
-        let gaps = self.support_gaps(SupportScope::All);
-        let connected = self.held.settings.kernel_sensors
-            && self
-                .snapshot
-                .as_deref()
-                .and_then(|snapshot| snapshot.hardware.cpu_sensors.as_ref())
-                .is_some_and(|sensors| sensors.state == argus_core::hardware::SensorState::Ready);
-        let desc = if !gaps.is_empty() {
-            // "Not supported yet" is for what a report can change; the rest
-            // says why instead.
-            let (open, closed): (Vec<_>, Vec<_>) = gaps.iter().partition(|gap| gap.reportable());
-            let codes: Vec<_> = open.iter().map(|gap| gap.code()).collect();
-            let found = (!codes.is_empty())
-                .then(|| tr!("settings.hardwareSupport.found", items = codes.join(" / ")));
-            found
-                .into_iter()
-                .chain(closed.into_iter().map(gap_text))
-                .collect()
-        } else {
-            vec![
-                label(if connected {
-                    "settings.hardwareSupport.none"
-                } else {
-                    "settings.hardwareSupport.idle"
-                }),
-                label("settings.hardwareSupport.disks"),
-            ]
-        };
-        let title = label("settings.hardwareSupport.title");
-        let view = gaps.iter().any(SupportGap::reportable).then(|| {
-            div()
-                .relative()
-                .child(
-                    self.btn(
-                        "support-view",
-                        label("settings.hardwareSupport.view"),
-                        None,
-                        Tone::Plain,
-                    )
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.open_support_report(SupportScope::All, window, cx);
-                    })),
-                )
-                .child(anchor_probe("support-view", self.nav.anchors.clone()))
-                .into_any_element()
-        });
-        let element = self.setting(
-            "hardwareSupport",
-            self.glyph("ChipIcon"),
-            title.clone(),
-            Some(
-                div()
-                    .children(desc.iter().map(|line| div().child(line.clone())))
-                    .into_any_element(),
-            ),
-            None,
-            view.into_iter().collect(),
-        );
-        SectionCard::new(element, [title, desc.join(" ")])
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{SupportScope, UpdateFirst, same_disk, update_first};
-    use argus_core::hardware::SmuSampleState;
+    use super::same_disk;
     use serde_json::json;
 
     #[test]
@@ -467,43 +191,5 @@ mod tests {
         assert!(same_disk(&old, &[disk("Contoso SSD")], 1));
         assert!(!same_disk(&old, &[], 1));
         assert!(!same_disk(&old, &[disk("Contoso HDD")], 1));
-    }
-
-    #[test]
-    fn a_dialog_keeps_what_its_report_is_about() {
-        for scope in [
-            SupportScope::All,
-            SupportScope::Processor,
-            SupportScope::Memory,
-            SupportScope::Disk(3),
-        ] {
-            assert_eq!(SupportScope::of(&scope.args()), scope);
-        }
-        assert_eq!(
-            SupportScope::of(&json!({"scope": "disk"})),
-            SupportScope::All
-        );
-    }
-
-    #[test]
-    fn a_report_waits_for_updates_that_may_bring_support() {
-        let check = |service, newer, sampled| update_first("1.0.0", service, newer, sampled);
-        assert_eq!(check(Some("1.0.0"), false, None), None);
-        // Not told yet: no reason to hold a report back.
-        assert_eq!(check(None, false, None), None);
-        assert_eq!(check(Some("1.0.0"), true, None), Some(UpdateFirst::Argus));
-        assert_eq!(check(Some("0.9.0"), true, None), Some(UpdateFirst::Argus));
-        assert_eq!(
-            check(Some("0.9.0"), false, None),
-            Some(UpdateFirst::Service)
-        );
-        assert_eq!(
-            check(None, false, Some(SmuSampleState::ServiceOutdated)),
-            Some(UpdateFirst::Service)
-        );
-        assert_eq!(
-            check(Some("1.0.0"), false, Some(SmuSampleState::Sampled)),
-            None
-        );
     }
 }

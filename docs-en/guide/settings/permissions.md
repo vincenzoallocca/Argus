@@ -19,7 +19,7 @@ The authorization applies only to the program file that was running when it was 
 
 The global shortcut shows the running administrator instance; it does not launch Argus when it is not running.
 
-The card displays both the authorization state and the current process permissions. Switching permissions restarts Argus while keeping settings and history; when switched during the welcome guide, the restart happens after the guide finishes or is skipped. Revoking authorization keeps the sign-in startup preference.
+The card displays both the authorization state and the current process permissions. Switching permissions restarts Argus while keeping settings and history. Revoking authorization keeps the sign-in startup preference.
 
 For administrator accounts with UAC turned off, processes use that account's default privileges. If administrator startup authorization becomes invalid, Argus opens with standard permissions and shows a repair entry here.
 

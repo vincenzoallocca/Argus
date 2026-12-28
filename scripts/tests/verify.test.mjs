@@ -111,11 +111,7 @@ test("a frontend file runs its step files; one no rule names runs localization",
   assert.deepEqual(stepFilesFor("src-gpui/src/frontend/something_new.rs"), ["localization"]);
   // Every file of a page split into a folder runs that page's step files.
   assert.deepEqual(stepFilesFor("src-gpui/src/frontend/pages/settings/hotkey.rs"), ["section-rail", "setting-folds", "service-damaged", "hardware-acceleration", "history-settings"]);
-  assert.deepEqual(stepFilesFor("src-gpui/src/frontend/welcome/update_reader.rs"), ["update-reader", "about-update-check"]);
   // Its notes under a failed step link to the guide as the settings cards do.
-  assert.deepEqual(stepFilesFor("src-gpui/src/frontend/welcome/onboarding.rs"), ["error-help", "portable-notice", "onboarding-steps"]);
-  // The onboarding's steps and texts run the walk through every step.
-  assert.deepEqual(stepFilesFor("resources/desktop.json"), ["onboarding-steps"]);
   assert.deepEqual(stepFilesFor("src-gpui/src/frontend/dialogs/frame.rs"), ["localization"]);
   assert.deepEqual(stepFilesFor("src-gpui/src/frontend/charts/sprites.rs"), ["performance-menus", "cpu-cores", "gpu-low-power", "desk-live"]);
   assert.deepEqual(stepFilesFor("src-gpui/src/frontend/pages/performance/cpu.rs"), ["performance-menus", "cpu-cores", "device-order", "device-drag-scroll", "gpu-low-power"]);
@@ -162,7 +158,6 @@ test("the interface's logic outside GPUI runs the step files of the module that 
     ["crates/argus-view-logic/src/prefs.rs", "src-gpui/src/frontend/prefs.rs"],
     ["crates/argus-view-logic/src/catalog.rs", "src-gpui/src/catalog.rs"],
     ["crates/argus-view-logic/src/regional.rs", "src-gpui/src/regional.rs"],
-    ["crates/argus-view-logic/src/update_notice.rs", "src-gpui/src/frontend/release_notes.rs"],
     ["crates/argus-view-logic/src/monitor_projection.rs", "src-gpui/src/frontend/monitors.rs"],
     ["crates/argus-view-logic/src/units.rs", "src-gpui/src/frontend/units.rs"],
   ])

@@ -324,7 +324,7 @@ Live readings, curve data, smoothing, and fills remain intact. Full resolution i
 
 ## Dialogs and Input
 
-Dialogs are split by responsibility across `frontend/dialogs/` (frame, motion, backdrop, alerts, file locks, processes, services, and task launch) and `frontend/welcome/` (`onboarding.rs`, `update_reader.rs`). Window modal state is identified by `ModalKind`, and closing a dialog cleans up corresponding `modal-{id}-*` entries in the focus and anchor tables.
+Dialogs are split by responsibility across `frontend/dialogs/` (frame, motion, backdrop, alerts, file locks, processes, services, and task launch). Window modal state is identified by `ModalKind`, and closing a dialog cleans up corresponding `modal-{id}-*` entries in the focus and anchor tables.
 
 Dialogs open centered. On the first frame measuring body and footer height, a paint transform keeps the panel transparent while the window continues showing the previous frame. Once measured, the panel fades in directly at its centered position.
 
@@ -341,8 +341,6 @@ When the first dialog opens or the last dialog closes, the backdrop fades linear
 ### Height Changes
 
 Forms keep their top edge fixed when asynchronous queries return or explanations expand, transitioning height over 167 ms.
-
-The Update and What's New dialogs stay centered while loading, expanding, and transitioning height. When a release entry expands or collapses, the content itself animates height using the website changelog's timing and curve: 1.6 ms per pixel clamped to 240–420 ms on `cubic-bezier(0.2, 0.8, 0.2, 1)`. The window follows content height directly during that transition without stacking its own transition; hover highlights and entrance animations use the same curve.
 
 Once content reaches the available window height, the body switches to a native scroll container with a persistent scroll handle and smooth wheel animation while the footer stays pinned. Resizing the window recenters the dialog.
 

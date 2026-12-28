@@ -96,7 +96,7 @@
     "holdHint": "Mantenga pulsada Ctrl en las páginas Procesos y Rendimiento para pausar brevemente",
     "interval": "Actualiza cada {seconds} s",
     "version": "v{version}",
-    "versionHint": "Argus {version} · {build}\nHaga clic para ver las novedades de esta versión; haga clic derecho para copiar el número de versión"
+    "versionHint": "Argus {version} · {build}\nHaga clic para copiar el número de versión"
   },
   "star": {
     "title": "Dar una estrella a Argus en GitHub",
@@ -107,8 +107,6 @@
     "settings": "Abrir Configuración"
   },
   "portable": {
-    "title": "Esta es la versión portátil",
-    "body": "La versión portátil no incluye actualizaciones integradas, acceso directo en Inicio ni entrada de desinstalación en Windows. Si activas el servicio privilegiado, el inicio como administrador o el reemplazo del Administrador de tareas, límpialos en Ajustes antes de eliminar el archivo; para uso diario se recomienda la versión instalada (se conservan ajustes e historial).",
     "website": "Descargar desde el sitio web",
     "github": "Descargar desde GitHub"
   },

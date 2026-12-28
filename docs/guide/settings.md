@@ -6,7 +6,7 @@
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="../images/guide/settings-dark.png">
-<img src="../images/guide/settings-light.png" alt="设置页：左侧列出语言与外观、启动与后台、快捷键、权限、动画、数据与历史、规则与更新等分组，右侧显示语言与外观分组的界面语言、主题、导航栏位置等设置项">
+<img src="../images/guide/settings-light.png" alt="设置页：左侧列出语言与外观、启动与后台、快捷键、权限、动画、数据与历史与规则等分组，右侧显示语言与外观分组的界面语言、主题、导航栏位置等设置项">
 </picture>
 
 功能关闭时，仅在功能开启时生效的设置项收起，分组中只保留开关，开启后展开；搜索时，收起的设置项照常列出。
@@ -21,7 +21,7 @@
 
 ## 更新
 
-自动检查、更新通道、下载线路与签名校验见[更新](settings/updates.md)。
+更新的方法与旧版数据的处理见[更新](settings/updates.md)。
 
 ## 导入与导出
 

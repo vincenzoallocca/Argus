@@ -1,7 +1,6 @@
 //! Application layout uses the native component rhythm and theme roles.
 use super::units::ByteUnitExt as _;
 use super::*;
-use crate::updater::{UpdatePhase, UpdateStatus};
 use gpui_kit::base::ElementExt;
 use gpui_kit::base::motion::MotionStatus;
 use gpui_kit::component::ActiveTheme;
@@ -341,9 +340,6 @@ impl Desktop {
         let hover = p.hover;
         let press = p.press;
         let hover_strong = p.hover_strong;
-        let update_waiting = self.held.updates.get().is_some_and(|status| {
-            matches!(status.state, UpdatePhase::Ready | UpdatePhase::Available)
-        });
         // The names fade in as the pane opens (`fade-in`, 167 ms linear).
         let fade_names = !cx.reduce_motion();
         let marker_width = theme::dimension("navigationIndicatorWidth");
@@ -431,9 +427,6 @@ impl Desktop {
             let chosen = index == selected;
             let control = SharedString::from(format!("page-nav-{page}"));
             let title = tr!("shell.pageTitle", page = name.clone(), key = index + 1);
-            let has_dot = page == Page::Settings && update_waiting;
-            let dot =
-                move || has_dot.then(|| div().absolute().size(px(6.)).rounded_full().bg(p.accent));
             gpui_kit::base::Tab::new(("page", index))
                 .selected(chosen)
                 .line_height(theme::line_height())
@@ -514,18 +507,13 @@ impl Desktop {
                                     .flex_shrink_0()
                                     .whitespace_nowrap()
                                     .when(chosen, |d| d.font_weight(theme::LABEL_WEIGHT))
-                                    .child(name.clone())
-                                    .children(dot().map(|dot| dot.top(px(-1.)).right(px(-7.)))),
+                                    .child(name.clone()),
                             ),
                         )
                         .child(
-                            layer().opacity(icon_alpha).child(
-                                div()
-                                    .relative()
-                                    .flex_shrink_0()
-                                    .child(theme::glyph(glyph))
-                                    .children(dot().map(|dot| dot.top(px(-2.)).right(px(-3.)))),
-                            ),
+                            layer()
+                                .opacity(icon_alpha)
+                                .child(div().relative().flex_shrink_0().child(theme::glyph(glyph))),
                         )
                 })
                 .when(top && !morphing && icons, |tab| {
@@ -539,8 +527,7 @@ impl Desktop {
                             div()
                                 .relative()
                                 .flex_shrink_0()
-                                .child(self.moving_icon(&control, glyph, None, None))
-                                .children(dot().map(|dot| dot.top(px(-2.)).right(px(-3.)))),
+                                .child(self.moving_icon(&control, glyph, None, None)),
                         )
                         .child(self.icon_probe(&control))
                 })
@@ -563,8 +550,7 @@ impl Desktop {
                                     .justify_center()
                                     .when(chosen, |d| d.font_weight(theme::LABEL_WEIGHT))
                                     .child(name.clone()),
-                            )
-                            .children(dot().map(|dot| dot.top(px(-1.)).right(px(-7.)))),
+                            ),
                     )
                 })
                 .when(!top, |tab| {
@@ -577,8 +563,7 @@ impl Desktop {
                                 .relative()
                                 .flex_shrink_0()
                                 // In the entry's colour, which brightens on hover.
-                                .child(self.moving_icon(&control, glyph, None, None))
-                                .children(dot().map(|dot| dot.top(px(-2.)).right(px(-3.)))),
+                                .child(self.moving_icon(&control, glyph, None, None)),
                         )
                         .child(self.icon_probe(&control))
                         .when(self.nav.nav_expanded, |tab| {
@@ -1536,22 +1521,6 @@ impl Desktop {
             Page::Processes | Page::Services | Page::Network | Page::History
         ) || (self.nav.page == Page::Performance && self.compact_device_layout(window))
     }
-    /// The update state the toolbar's update button shows, if it shows one.
-    fn update_button(&self) -> Option<&UpdateStatus> {
-        self.held
-            .updates
-            .get()
-            .filter(|status| {
-                matches!(
-                    status.state,
-                    UpdatePhase::Ready | UpdatePhase::Available | UpdatePhase::Downloading
-                )
-            })
-            .filter(|status| {
-                self.prefs.get::<String>("updateDismissed", String::new())
-                    != status.version.as_deref().unwrap_or_default()
-            })
-    }
     /// Minimum search box width: placeholder plus icon/padding, measured for
     /// the current font face and size.
     fn search_fit(&self, window: &Window, cx: &App) -> Pixels {
@@ -1778,10 +1747,7 @@ impl Desktop {
     ) -> AnyElement {
         let p = self.nav.palette;
         let sys = self.snapshot.as_ref().map(|s| &s.system);
-        let version = match self.update_button() {
-            Some(updates) => self.update_badge(updates, cx),
-            None => self.version_badge(cx),
-        };
+        let version = self.version_badge(cx);
         let mut figures = div()
             .flex()
             .flex_wrap()
@@ -1940,10 +1906,7 @@ impl Desktop {
         // before its name.
         let badge = px(8. * 2. + 2.);
         let named = badge + px(12. + 5.);
-        let lead = match self.update_button() {
-            Some(updates) => named + text(&update_texts(updates).0),
-            None => badge + text(&self.version_text()),
-        };
+        let lead = badge + text(&self.version_text());
         // The border; the reading's insets, dot, gaps and chevron; the
         // divider; the pause button.
         let refresh = px(2. + (7. + 6. + 6. + 6. + 12. + 6.) + 1. + (6. + 12. + 6.))
@@ -1979,8 +1942,7 @@ impl Desktop {
         }
     }
     /// The version, a test build's commit count with it (the hash is in the
-    /// tooltip): it opens this version's notes, and copies the full version
-    /// on a right click.
+    /// tooltip): a click copies the full version.
     fn version_badge(&self, cx: &mut Context<Self>) -> AnyElement {
         let p = self.nav.palette;
         let build = self.shown_version().to_owned();
@@ -2009,88 +1971,13 @@ impl Desktop {
             .when(self.options.test, |d| {
                 d.child(anchor_probe("version-badge", self.nav.anchors.clone()))
             })
-            .on_click(cx.listener(|this, _, window, cx| {
-                this.open_dialog("whatsnew", json!({}), window, cx)
-            }))
-            .on_mouse_down(
-                MouseButton::Right,
-                cx.listener(move |this, _, window, cx| {
-                    cx.stop_propagation();
-                    this.act(
-                        FrontendAction::Copy(copied.clone(), "actions.copyWhat.version"),
-                        window,
-                        cx,
-                    );
-                }),
-            )
-            .into_any_element()
-    }
-    /// The version badge while an update waits: the download's progress
-    /// fills it; ready to install, or a newer portable build out, it wears the
-    /// accent. It opens the update; a right click offers to skip the version.
-    fn update_badge(&self, updates: &UpdateStatus, cx: &mut Context<Self>) -> AnyElement {
-        let p = self.nav.palette;
-        let version = updates.version.clone().unwrap_or_default();
-        let (title, hint) = update_texts(updates);
-        let progress = update_progress(updates).unwrap_or(0.);
-        let filled = updates.state != UpdatePhase::Downloading;
-        let color = if filled { p.on_accent } else { p.ink };
-        Button::new("update-status")
-            .relative()
-            .flex()
-            .items_center()
-            .gap(px(5.))
-            .h(px(20.))
-            .my(px(-2.))
-            .px(px(8.))
-            .rounded_full()
-            .overflow_hidden()
-            .text_color(color)
-            .font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)])))
-            .when(filled, |b| b.bg(p.accent).hover(|s| s.opacity(0.92)))
-            .when(!filled, |b| {
-                b.border_1()
-                    .border_color(p.stroke)
-                    .hover(move |s| s.bg(p.hover))
-                    .child(
-                        div()
-                            .absolute()
-                            .left_0()
-                            .top_0()
-                            .bottom_0()
-                            .w(relative(progress as f32))
-                            .bg(p.accent.opacity(0.22)),
-                    )
-            })
-            .child(icon("UpdateIcon", color).size(px(12.)))
-            .child(title)
-            .accessibility_label(hint.clone())
-            .tooltip(move |window, cx| widgets::tooltip(hint.clone(), window, cx))
-            .on_click(cx.listener(|this, _, window, cx| {
+            .on_click(cx.listener(move |this, _, window, cx| {
                 this.act(
-                    FrontendAction::Dialog("update".into(), json!({})),
+                    FrontendAction::Copy(copied.clone(), "actions.copyWhat.version"),
                     window,
                     cx,
-                )
+                );
             }))
-            .on_mouse_down(MouseButton::Right, {
-                cx.listener(move |this, _, window, cx| {
-                    cx.stop_propagation();
-                    let items = vec![
-                        MenuItem::new(
-                            label("updates.menu.view"),
-                            FrontendAction::Dialog("update".into(), json!({})),
-                        )
-                        .icon("UpdateIcon"),
-                        MenuItem::new(
-                            label("updates.menu.dismiss"),
-                            FrontendAction::Preference("updateDismissed".into(), json!(version)),
-                        )
-                        .icon("DismissIcon"),
-                    ];
-                    this.act(FrontendAction::Popup(items), window, cx);
-                })
-            })
             .into_any_element()
     }
     /// Sampling in the status bar: a press pauses or resumes every page, the
@@ -2566,47 +2453,6 @@ pub(in crate::frontend) fn status_uptime(seconds: f64) -> String {
         tr!("format.uptime.hours", hours = hours, minutes = minutes)
     } else {
         tr!("format.uptime.minutes", minutes = minutes, seconds = s % 60)
-    }
-}
-
-/// The share of an update received, once the installer's size is known.
-fn update_progress(updates: &UpdateStatus) -> Option<f64> {
-    updates
-        .total
-        .filter(|total| *total > 0)
-        .map(|total| (updates.received as f64 / total as f64).clamp(0., 1.))
-}
-
-/// The update badge's text and its tooltip.
-fn update_texts(updates: &UpdateStatus) -> (String, String) {
-    let version = updates.version.clone().unwrap_or_default();
-    match updates.state {
-        UpdatePhase::Downloading => (
-            match update_progress(updates) {
-                Some(progress) => tr!(
-                    "settings.update.status.downloadingPercent",
-                    version = version,
-                    percent = (progress * 100.).floor() as u64
-                ),
-                None => tr!("settings.update.status.downloading", version = version),
-            },
-            tr!("updates.button.downloadingTitle", version = version),
-        ),
-        UpdatePhase::Available => (
-            tr!("updates.badge.available", version = version),
-            tr!("updates.button.availableTitle", version = version),
-        ),
-        // Of the rest, only a ready update has a button (`update_button`).
-        UpdatePhase::Ready
-        | UpdatePhase::Disabled
-        | UpdatePhase::Idle
-        | UpdatePhase::Checking
-        | UpdatePhase::UpToDate
-        | UpdatePhase::Installing
-        | UpdatePhase::Error => (
-            tr!("updates.badge.ready", version = version),
-            tr!("updates.button.title", version = version),
-        ),
     }
 }
 

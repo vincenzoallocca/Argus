@@ -51,7 +51,6 @@
   "tray": {
     "show": "Mostra Argus",
     "quit": "Esci",
-    "update": "Aggiorna alla {version}…",
     "tooltip": "CPU {cpu}%  Memoria {memory}%"
   },
   "startup": {
@@ -71,32 +70,6 @@
     "pickFailed": "Impossibile aprire la finestra per scegliere un file o una cartella.",
     "invalidInterval": "Questa frequenza di aggiornamento non è supportata",
     "autostartNotInstalled": "Questa finestra è stata aperta al posto di Gestione attività e non c'è un Argus installato, quindi da qui non puoi attivare l'avvio all'accesso. Esci da Argus, avvialo direttamente e poi attiva questa opzione."
-  },
-  "updater": {
-    "devBuild": "Le versioni di sviluppo non cercano aggiornamenti.",
-    "noPublicKey": "In questa versione manca la chiave pubblica per la firma degli aggiornamenti, quindi non è possibile verificarli.",
-    "proxyInvalid": "Indirizzo proxy non valido",
-    "proxyNotHttps": "L'indirizzo del proxy deve iniziare con https://",
-    "proxyQuery": "L'indirizzo del proxy non può contenere ? o #",
-    "addressInvalid": "Indirizzo di aggiornamento non valido",
-    "signatureFailed": "La firma dell'aggiornamento non è valida: il file è stato scartato",
-    "notFound": "Nessuna informazione sugli aggiornamenti",
-    "timeout": "Tempo scaduto per la connessione",
-    "connectFailed": "Connessione non riuscita",
-    "dnsFailed": "Indirizzo del server non trovato",
-    "httpStatus": "Il server ha risposto con un errore (HTTP {code})",
-    "interrupted": "Il trasferimento si è interrotto",
-    "redirects": "Troppi reindirizzamenti",
-    "requestFailed": "Richiesta non riuscita",
-    "sourceFailed": "{source}: {error}",
-    "downloadFailed": "Impossibile scaricare l'aggiornamento: {error}",
-    "nothingReady": "Nessun aggiornamento pronto da installare.",
-    "installerFailed": "Impossibile avviare il programma di installazione: {error}",
-    "invalidVersion": "Numero di versione non valido",
-    "noDataFolder": "Cartella degli aggiornamenti scaricati non trovata",
-    "saveFailed": "Impossibile salvare l'aggiornamento scaricato: {error}",
-    "keptChanged": "L'aggiornamento scaricato è stato modificato o rimosso: verrà scaricato di nuovo.",
-    "cancelled": "Autorizzazione di amministratore rifiutata: l'aggiornamento non è stato installato."
   },
   "core": {
     "connections": {

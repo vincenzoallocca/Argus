@@ -102,7 +102,6 @@ Los tiempos son medianas en un equipo inactivo, desde el clic (en un arranque en
 <td width="50%" valign="top"><b>Aspecto e idiomas</b><br>Fondo Mica, color de énfasis y tema claro u oscuro según Windows; 14 idiomas de interfaz</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Actualizaciones integradas</b><br>Canales Estable y Beta, descarga en segundo plano y notas de la versión en la aplicación</td>
 <td width="50%" valign="top"><b>Permisos y privacidad</b><br>Todos los procesos son visibles con una cuenta estándar; el servicio privilegiado y el inicio como administrador son opcionales. Sin telemetría de uso ni informes automáticos de errores (<a href="../PRIVACY.md#english">política de privacidad</a>, en inglés)</td>
 </tr>
 </table>

@@ -7,7 +7,6 @@
     "motion": "Animasyonlar",
     "data": "Veriler ve geçmiş",
     "rules": "Kurallar",
-    "update": "Güncellemeler",
     "transfer": "İçe ve dışa aktarma"
   },
   "toggle": {
@@ -247,6 +246,12 @@
       "body": "Yetkilendirme kaydı eksik olduğundan daha önce yetkilendirilen hesap doğrulanamıyor. Onarım, hizmet dosyalarını yeniden yükler ve hizmeti geçerli Windows hesabına yetkilendirir (bu hesaptaki diğer programlar da çağırabilir; yalnızca kişisel hesapta devam edin). Etkin Görev Yöneticisi değişimi varsa önce Windows Görev Yöneticisi geri yüklenir. Yönetici izni gerekir.",
       "confirm": "Onar ve etkinleştir",
       "action": "Hizmeti onar"
+    },
+    "serviceUpdate": {
+      "title": "Ayrıcalıklı hizmet güncellensin mi?",
+      "body": "Ayrıcalıklı hizmetin sürümü {serviceVersion}; bu, Argus {version} ile eşleşmiyor. Bazı özellikler çalışmayabilir. Güncelleme için yönetici izni gerekir.",
+      "bodyOlder": "Ayrıcalıklı hizmet daha eski ve Argus {version} ile uyumsuz. Güncellenene kadar hizmete bağlı işlemler ve veriler kullanılamaz. Güncelleme için yönetici izni gerekir.",
+      "confirm": "Hizmeti güncelle"
     }
   },
   "taskManager": {
@@ -504,84 +509,11 @@
       "sentence": "{parts}."
     }
   },
-  "update": {
-    "error": "Güncelleme ayarları kaydedilemedi: {error}",
-    "status": {
-      "loading": "Güncelleme durumu okunuyor…",
-      "disabled": "Güncellemeler denetlenmiyor",
-      "idle": "Güncellemeler henüz denetlenmedi",
-      "checking": "Güncellemeler denetleniyor…",
-      "upToDate": "Argus güncel",
-      "available": "Yeni sürüm kullanılabilir: {version}",
-      "downloading": "{version} indiriliyor",
-      "downloadingPercent": "{version} indiriliyor · %{percent}",
-      "ready": "Argus {version} hazır",
-      "installing": "{version} yükleyicisi başlatılıyor…",
-      "error": "Güncelleme başarısız"
-    },
-    "current": "Geçerli sürüm {version} · {build}",
-    "detail": {
-      "ready": "Yükleme için yönetici izni gerekir. Argus yükleme sırasında kapanır ve bittiğinde yeniden başlar.",
-      "downloaded": "{source} kaynağından {received} indirildi.",
-      "downloadedOf": "{source} kaynağından {total} içinden {received} indirildi.",
-      "checked": "Son denetim: {time}.",
-      "checkedFrom": "Son denetim: {time}, {source} kaynağından.",
-      "source": "Güncellemeler GitHub Releases'ten veya resmi Argus yansısından gelir. Argus, yüklemeden önce yükleyici imzasını doğrular."
-    },
-    "restart": "Yeniden başlat ve güncelle",
-    "download": "İndir",
-    "check": "Güncellemeleri denetle",
-    "auto": {
-      "title": "Güncellemeleri otomatik denetle",
-      "desc": "Günde bir kez denetler. Yeni sürümler arka planda indirilir ve yalnızca onaydan sonra yüklenir."
-    },
-    "whatsNew": {
-      "title": "Güncellemeden sonra yenilikleri göster",
-      "desc": "Kapalıyken yalnızca sağ alt köşedeki bir bildirim Argus'un güncellendiğini söyler.",
-      "view": "Bu sürümün değişikliklerini gör"
-    },
-    "channel": {
-      "label": "Güncelleme kanalı",
-      "desc": "Beta yeni özellikleri daha erken alır ancak Kararlı'dan daha az kararlı olabilir. Beta'dan Kararlı'ya geçtikten sonra Argus, yalnızca geçerli sürümden daha yeni bir kararlı sürüm çıktığında güncellenir.",
-      "stable": "Kararlı",
-      "beta": "Beta"
-    },
-    "route": {
-      "label": "İndirme kaynağı",
-      "desc": "GitHub proxy'leri üçüncü taraflarca işletilir ve bu bilgisayarın IP adresini ve indirdiği dosyaları görebilir. Yükleyiciler imza ve sürüm denetimlerinden geçmek zorundadır.",
-      "auto": "Otomatik (GitHub, resmi yansı, ardından proxy'ler)",
-      "direct": "Yalnızca GitHub",
-      "proxy": "Yalnızca GitHub proxy'si"
-    },
-    "proxy": {
-      "label": "GitHub proxy'si",
-      "fallback": "GitHub ve resmi yansı kullanılamıyorsa Argus önce bu proxy'yi, ardından diğer yerleşik proxy'leri dener.",
-      "only": "Tüm güncelleme istekleri bu proxy üzerinden geçer.",
-      "custom": "Özel…"
-    },
-    "custom": {
-      "title": "Özel proxy",
-      "desc": "GitHub URL'lerinin önüne eklenen bir ön ek. https kullanmalıdır, ör. https://example.com/.",
-      "label": "Özel proxy URL'si",
-      "save": "Kaydet"
-    },
-    "star": {
-      "title": "Yıldız hatırlatıcısı",
-      "desc": "Günde bir kez pencerenin sağ alt köşesinde GitHub'da yıldız isteyen bir kart gösterir."
-    },
-    "notify": {
-      "title": "Güncelleme olduğunda bana bildir",
-      "desc": "Pencere sistem tepsisinde gizliyken veya önde değilken yeni sürümleri bir Windows bildirimi duyurur. Yenilikleri görmek için tıklayın. Kapalıyken bildirimi yalnızca pencere gösterir.",
-      "manual": "Güncellemelerin otomatik denetlenmesi kapalı: yeni sürümler yalnızca Güncellemeleri denetle'ye tıklandıktan sonra duyurulur.",
-      "trayHidden": "Sistem tepsisi simgesi gizli: yeni sürümler pencere açıldığında duyurulur."
-    }
-  },
   "about": {
     "tagline": "Hızlı, modern ve bilgi dolu bir Windows görev yöneticisi.",
     "admin": "Yönetici olarak çalışıyor.",
     "service": "Standart kullanıcı olarak çalışıyor. Ayrıcalıklı hizmet bağlı ve yönetici hakları gerektiren eylemleri yürütüyor.",
     "standard": "Standart kullanıcı olarak çalışıyor. Bazı sistem işlemlerine ait bilgiler ve eylemler sınırlı.",
-    "whatsNew": "Yenilikler",
     "quit": "Argus'tan çık",
     "support": "Proje ve destek",
     "links": {
@@ -597,11 +529,6 @@
         "discussions": "Tartışmalar",
         "releases": "Sürümler"
       }
-    },
-    "onboarding": {
-      "title": "Karşılama rehberi",
-      "desc": "Temel ayarları ve ipuçlarını yeniden gözden geçirin.",
-      "open": "Rehberi aç"
     },
     "community": {
       "title": "Geri bildirim ve topluluk",
@@ -695,7 +622,6 @@
     "currentAdmin": "Geçerli işlem: yönetici",
     "currentStandard": "Geçerli işlem: standart izinler",
     "restart": "Argus geçişten sonra ayarları ve geçmişi koruyarak yeniden başlar.",
-    "afterOnboarding": "Yetkilendirdikten sonra kuruluma devam edin. Kurulum bittiğinde Argus seçilen izinlerle yeniden başlar.",
     "portableConfirm": {
       "title": "Taşınabilir sürümde yönetici olarak çalıştırma açılsın mı?",
       "body": "Bu seçenek Görev Zamanlayıcı'ya kalıcı bir görev kaydeder ve Program Files\\Argus Privileged altında korumalı bir kopya tutar. Taşınabilir sürümde kaldırma girdisi yoktur; bu dosyayı taşımadan veya silmeden önce kapatın ya da “Sistem bileşenlerini temizle” seçeneğini kullanın. Günlük kullanım için yükleyici önerilir.",
@@ -824,11 +750,6 @@
   "hardwareSupport": {
     "title": "Donanım desteği",
     "none": "Desteklenmeyen donanım bulunamadı.",
-    "found": "Henüz desteklenmiyor: {items}",
-    "idle": "Desteklenmeyen işlemciler, anakartlar ve bellekler, çekirdek sensörleri bağlandıktan sonra belirlenebilir.",
-    "disks": "Diskler, ayrıntı sayfaları açıldığında denetlenir.",
-    "view": "Görüntüle",
-    "submit": "Donanım verilerini gönder",
     "table": "Bu işlemcinin genişletilmiş sensörleri henüz desteklenmiyor ({version}). Güç sınırları, besleme ve bellek saat hızları eksik; diğer okumalar etkilenmez.",
     "tableModel": "Genişletilmiş sensörler ({version}) yalnızca başka işlemci modellerinde doğrulandı; bu model henüz desteklenmiyor. Güç sınırları, besleme ve bellek saat hızları eksik; diğer okumalar etkilenmez.",
     "vendor": "Bu üreticinin işlemcileri henüz desteklenmiyor. Sıcaklık ve voltaj gibi okumalar kullanılamıyor.",
@@ -838,21 +759,6 @@
     "boardChip": "Bu anakartın sensör yongası henüz desteklenmiyor ({id}). Anakart fan hızları eksik; diğer okumalar etkilenmez.",
     "memory": "Bu platformun bellek denetleyicisi henüz desteklenmiyor ({kind}). Bellek zamanlamaları eksik; diğer okumalar etkilenmez.",
     "disk": "Bu SSD modeli henüz desteklenmiyor ({model}). Kalan ömür ve toplam okunan ve yazılan veri gibi değerler eksik; SMART öznitelikleri görüntülenmeye devam eder.",
-    "usbBridge": "Bu USB diskin köprü yongası henüz desteklenmiyor ({id}). Sürücünün sağlık bilgisi okunamıyor.",
-    "intro": "Raporun tamamı budur. Seri numarası, hesap adı veya yol içermez. Argus hiçbir şey yüklemez: raporu kopyalayıp GitHub formuna yapıştırın.",
-    "load": "Yüksek yük altında yeniden örnekleyin: rapor her iki veri kümesini de tutar; boşta ve yük altındaki değerleri denetlemek kolaylaşır.",
-    "sampling": "Örnekleniyor…",
-    "resample": "Yeniden örnekle",
-    "copy": "Raporu kopyala",
-    "open": "GitHub formunu aç",
-    "report": "Donanım desteği raporu",
-    "updateService": "Ayrıcalıklı hizmet Argus ile aynı sürümde değil. Önce Ayarlar → İzinler bölümünde hizmeti güncelleyin.",
-    "updateArgus": "Bu donanımı zaten destekliyor olabilecek daha yeni bir sürüm var. Önce Argus'u güncelleyin.",
-    "sampleMissing": "Raporda ham sensör verisi yok; yine de gönderilebilir.",
-    "sampleBusy": "İki örnekleme arasında 10 saniye bekleyip yeniden deneyin.",
-    "clear": "Örnekleri temizle",
-    "kept": "Rapordaki ham örnek sayısı: {groups}. Örnek başına kare sayısı: {frames}.",
-    "retryFailed": "Örnekleme başarısız oldu. Önceki ham veriler raporda tutuldu.",
-    "recopy": "Rapor değişti. Kontrol edip yeniden kopyalayın."
+    "usbBridge": "Bu USB diskin köprü yongası henüz desteklenmiyor ({id}). Sürücünün sağlık bilgisi okunamıyor."
   }
 }

@@ -33,7 +33,7 @@ While the system is suspended, Argus pauses sampling, tray icon updates, and the
 
 Selecting a minimized or tray refresh rate shorter than 5 seconds takes effect immediately and expands a note beneath the description warning that background CPU usage and power draw will increase—especially on battery power.
 
-**Refresh rate in the tray** is located on the [Components page](../resident-mode.md#components-page) and follows the same rules. Neither background interval is shown in the welcome guide.
+**Refresh rate in the tray** is located on the [Components page](../resident-mode.md#components-page) and follows the same rules.
 
 ### Notice when the interval was relaxed
 

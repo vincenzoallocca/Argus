@@ -1,6 +1,6 @@
 # Interface and Controls
 
-This page introduces the Argus window layout, first-run onboarding, page navigation, common cross-page actions, keyboard and touch controls, permissions, and the About page.
+This page introduces the Argus window layout, page navigation, common cross-page actions, keyboard and touch controls, permissions, and the About page.
 
 ## Window Layout
 
@@ -19,7 +19,7 @@ The title bar shows the icon and name on the left, the search box for the curren
 
 By default, the navigation bar appears as tabs below the title bar, with the page bar to the right of the tabs. When the page bar runs short of space (for example, in a narrow window), the tabs collapse to icons just like a collapsed side navigation bar, showing page names and shortcuts on hover; they expand back to text when space allows, animating smoothly between the two states.
 
-In **Settings → Language and appearance** or during first-run onboarding, you can switch to the side navigation bar. The side navigation bar sits on the left edge of the window, with **Settings** and **About** at the bottom. By default it shows icons only, with page names and shortcuts on hover.
+In **Settings → Language and appearance** you can switch to the side navigation bar. The side navigation bar sits on the left edge of the window, with **Settings** and **About** at the bottom. By default it shows icons only, with page names and shortcuts on hover.
 
 Click the ☰ button at the top of the side navigation bar to expand it and show page names, and click again to collapse it. When expanded, drag its right edge to resize it (150–320 px), or double-click the right edge to restore the default width. The navigation position, expanded state, and width are preserved across restarts.
 
@@ -42,7 +42,7 @@ Empty space between the tabs (or page title) and the controls can also be dragge
 
 The status bar shows the version number on the left, followed by system readings, and the refresh controls and permission badge on the right:
 
-- **Version number**: Development builds append the commit count after the version number, and hovering shows the full version and update channel. Click to view what is new in the current version, or right-click to copy the version number. When a new version is available, it turns into an update badge; see [Status bar version number](settings/updates.md#status-bar-version-number).
+- **Version number**: Development builds append the commit count after the version number, and hovering shows the full version and build type. Click to copy the version number.
 - **System readings**: Threads, handles, cached memory, paged pool, and system up time. In narrow windows, items hide from the last one backward.
 - **Refresh controls**: The left side displays the current refresh status, such as "Updates every 1 s" or "Updates paused"; click to choose a refresh rate, and click again to close the menu. The button on the right pauses or resumes updates across all pages, keeping a fixed position regardless of status text length.
 - **Permission badge**: **Administrator** means Argus is running elevated; **Privileged service** means Argus is running as a standard user and delegates operations requiring administrator rights to the connected privileged service; **Standard user** means neither is active. Hover for details.
@@ -69,31 +69,9 @@ Hover over CPU temperature and power to see their sources. GPU power prefers wat
 
 ## First Run
 
-On first launch, Argus opens an onboarding guide to configure common settings. Changes in each step are saved immediately. Click **Skip** or press Esc at any step to finish onboarding; you can reopen it anytime from the [About](#about) page.
-
-### Onboarding Steps
-
-> [!NOTE]
-> Installing the privileged service, enabling kernel sensors, and replacing Windows Task Manager during onboarding all require administrator authorization. Kernel sensors and Task Manager replacement depend on the privileged service.
-
-Onboarding walks through the following steps:
-
-1. Choose the display language and theme.
-2. Configure navigation position, interface animations, curve animations, and refresh rate.
-3. Configure **Start when signing in to Windows**, **Keep running in the background when closed**, and view the shortcut to show or hide the window.
-4. Choose the [tray icon](resident-mode.md#tray-icon) style and turn [Taskbar monitor](resident-mode.md#taskbar-monitor) and [Desktop monitor](resident-mode.md#desktop-monitor) on or off. Displayed readings, styles, and thresholds can be customized on the [Components page](resident-mode.md#components-page).
-5. Configure automatic update checks, update notifications, update channel, and download route.
-6. Optional: Enable **Run as administrator**. After authorization, permissions switch when onboarding finishes.
-7. Optional: Configure the privileged service and its authorized scope. You can install it here or skip and install it later in **Settings → Permissions**.
-8. Optional: Enable **Kernel sensors**. Enabling it automatically prepares the PawnIO driver.
-9. Choose whether to replace Windows Task Manager with Argus.
-10. Review common tips: shortcuts for switching pages and searching, context menus and multi-select, picking a window to locate its process, dropping files to check file locks, History and process observation, and AI access.
+On first launch, Argus opens the main window directly; common options can be adjusted in **Settings** and on the **Components** page.
 
 Minimized and tray refresh intervals default to 5 seconds and can be adjusted in [Data and history](settings/data.md#refresh-intervals) and on the [Components page](resident-mode.md#components-page).
-
-### Portable Version Notice
-
-The portable version shows a one-time notice about edition differences and download links below **Display language** in step 1 of onboarding and on each Windows account's first normal entry into the main window. For the full comparison with the installed version and shared data details, see [Install and update](../start/install.md).
 
 ## Pages
 
@@ -109,7 +87,7 @@ The navigation bar lists the following pages in order:
 | History | Ctrl+6 | Recorded system readings and busiest processes over time; see [History](history.md) |
 | Components | Ctrl+7 | Tray icon, hover card, quick panel, tray behavior, [Desktop monitor](resident-mode.md#desktop-monitor), [Taskbar monitor](resident-mode.md#taskbar-monitor), and [Thresholds](resident-mode.md#thresholds); see [Components](resident-mode.md#components-page) |
 | Settings | Ctrl+8 | Application configuration; see [Settings](settings.md) |
-| About | Ctrl+9 | Version, permissions, changelog, project links, licenses, and logs; see [About](#about) |
+| About | Ctrl+9 | Version, permissions, project links, licenses, and logs; see [About](#about) |
 
 ## History
 
@@ -215,7 +193,7 @@ Standard permissions are sufficient to view all processes. When higher privilege
 
 ## About
 
-The About page sits after **Settings** in the navigation bar. It shows the version, current permission level, and license, and provides entry points for release notes, [checking for updates](settings/updates.md#checking-for-updates-from-the-about-page), exiting Argus, and reopening first-run onboarding.
+The About page sits after **Settings** in the navigation bar. It shows the version, current permission level, and license, and provides a button to exit Argus.
 
 ### Version and Links
 

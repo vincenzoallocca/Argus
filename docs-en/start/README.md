@@ -23,7 +23,6 @@ The table below lists Argus's main features and where to learn more:
 | Process tuning | Set priority, enable efficiency mode, or add rules applied automatically on every launch | [Processes](../guide/processes.md) |
 | Tray and monitors | Live CPU usage in the tray icon, plus persistent desktop monitor and taskbar monitor | [Background mode, tray, and shortcuts](../guide/resident-mode.md) |
 | Replace Task Manager | Replace Windows Task Manager so Ctrl+Shift+Esc opens Argus | [Replace Task Manager](../guide/settings/task-manager.md) |
-| In-app updates | Stable and Beta channels, background downloads, and built-in release notes | [Installation and updates](install.md) |
 
 ## How it works
 
@@ -34,7 +33,7 @@ Argus can view all processes with standard user permissions. Operations that req
 - **Privileged service**: An optional Windows service that carries out administrator-level operations while Argus runs with standard permissions.
 - **Run as administrator**: Starts Argus itself elevated as administrator.
 
-Both options can be enabled during the welcome guide on first launch or in **Settings → Permissions**. See [Permissions](../guide/settings/permissions.md) for the scope of each mode.
+Both options can be enabled in **Settings → Permissions**. See [Permissions](../guide/settings/permissions.md) for the scope of each mode.
 
 Reading internal CPU sensors (such as per-core temperatures and voltages) requires enabling **Kernel sensors**, which relies on the privileged service and the signed PawnIO driver. See [Hardware data sources and limits](../guide/hardware-data.md) for data sources and limitations.
 

@@ -492,17 +492,13 @@
     "label": "Panel rápido de Argus",
     "open": "Abrir Argus",
     "busiest": "Más activos",
-    "update": "La versión {version} está lista",
-    "updateHint": "Ver las novedades e instalar",
-    "install": "Actualizar",
     "settings": "Configuración de la bandeja",
     "quit": "Salir de Argus"
   },
   "card": {
     "click": "Clic: mostrar u ocultar la ventana",
     "rightPanel": "Clic derecho: abrir el panel rápido",
-    "rightMenu": "Clic derecho: abrir el menú",
-    "update": "Versión {version}"
+    "rightMenu": "Clic derecho: abrir el menú"
   },
   "thresholds": {
     "title": "Alto y crítico",

@@ -14,8 +14,8 @@ Each directory has the following responsibilities:
 | `crates/argus-service` | Optional privileged service, fixed sensor modules, and Task Manager helper executables |
 | `crates/argus-app` | Use-case orchestration, port boundaries, sampling scheduling, settings, UI preferences, task launching, and installer helpers |
 | `crates/argus-view-logic` | Pure UI logic independent of GPUI, OS interfaces, and `argus-app` |
-| `crates/argus-update-signature` | ML-DSA-65 post-quantum signatures for updates: client verification and signing tool generation |
-| `src-gpui` | GPUI views, window lifecycle, system tray, shortcuts, platform adapters, and updates |
+| `crates/argus-update-signature` | ML-DSA-65 post-quantum signatures, generated and checked by the release signing tool |
+| `src-gpui` | GPUI views, window lifecycle, system tray, shortcuts, and platform adapters |
 | `resources` | Application metadata, icons, themes, animation parameters, and hardware metric definitions |
 | `tools` | Standalone window-capture probe and release signing tools |
 

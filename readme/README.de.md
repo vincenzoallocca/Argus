@@ -102,7 +102,6 @@ Die Zeiten sind Mediane auf einem PC im Leerlauf, vom Mausklick (beim Kaltstart 
 <td width="50%" valign="top"><b>Oberfläche und Sprachen</b><br>Mica-Hintergrund, Akzentfarbe sowie helles oder dunkles Design folgen Windows; 14 Oberflächensprachen</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Updates in der Anwendung</b><br>Stabile und Beta-Versionen, Download im Hintergrund, Änderungen in der Anwendung einsehbar</td>
 <td width="50%" valign="top"><b>Berechtigungen und Datenschutz</b><br>Alle Prozesse sind mit Standardrechten sichtbar; privilegierter Dienst und Administratorstart sind optional. Keine Nutzungstelemetrie und keine automatischen Absturzberichte (<a href="../PRIVACY.md#english">Datenschutzrichtlinie</a> auf Englisch)</td>
 </tr>
 </table>

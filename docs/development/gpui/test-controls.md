@@ -39,7 +39,6 @@
 | `motion` | 设置曲线模式 |
 | `contentZoom` | 设置窗口内容的缩放比例；仅模拟快照 |
 | `toast` | 显示一条内容为该文字的通知 |
-| `updateNotice` | `true`：按模拟数据中 `updates` 的状态显示新版本提示；仅模拟快照 |
 | `recordHotkey` | `true`：开始录制快捷键 |
 
 各控制的取值：
@@ -53,7 +52,7 @@
 - `deviceKind`：`cpu`、`memory`、`gpu`、`npu`、`disk` 或 `network`，取快照中该类的第一个设备。
 - `cpuMode`：`overall`、`logical` 为 CPU 概览的整体与多核视图，`details` 为 CPU 详情页。
 - `details`：`"auto"` 为自动，`"closed"` 或 `false` 为关闭，其他值为打开。`detailsWidth` 设置其宽度，如同拖动边缘。
-- `dialog`：种类如 `end`、`priority`、`columns`、`visibility`、`shortcuts`、`historyRange`、`onboarding`、`whatsnew`。完整列表见 `frontend/dialogs.rs` 的 `open_dialog`，`args` 为其参数。
+- `dialog`：种类如 `end`、`priority`、`columns`、`visibility`、`shortcuts`、`historyRange`。完整列表见 `frontend/dialogs.rs` 的 `open_dialog`，`args` 为其参数。
 - `reveal`：锚点名称，锚点在绘制后才有。有对话框打开时改为滚动该对话框的正文，使元素位于正文中部；正文放得下时不滚动。历史页自定义范围对话框的锚点：第一条事件 `history-event-first`、日历最右一列可选的最后一天 `history-day-right`、今天 `history-day-today` 与概览开关 `history-picker-overview`。
 - `locate`：`{ "section", "item" }`，`section` 为 `components` 时打开的是组件页。
 - `preference`：`{ "键": 值 }`，设置已保存的偏好，并将 `filter.<页面>`、`dialog.<字段>`、列宽与排序重置、进程观察及规则开关等界面操作键转发给 `FrontendAction`。

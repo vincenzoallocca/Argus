@@ -21,7 +21,7 @@ The **Kernel sensors** toggle under **Permissions** is off by default and availa
 
 ## Updates
 
-For automatic checks, update channels, download sources, and signature verification, see [Updates](settings/updates.md).
+For how to update and how data from older versions is handled, see [Updates](settings/updates.md).
 
 ## Import and Export
 

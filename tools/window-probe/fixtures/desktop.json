@@ -4927,12 +4927,6 @@
     "rules": [],
     "history": true,
     "kernelSensors": false,
-    "updateCheck": true,
-    "updateNotify": true,
-    "updateChannel": "stable",
-    "updateRoute": "auto",
-    "updateProxy": "https://gh-proxy.com/",
-    "whatsNew": true,
     "autostart": false,
     "hotkeyError": null,
     "defaultHotkey": "Ctrl+Alt+Escape"
@@ -4940,7 +4934,6 @@
   "info": {
     "version": "0.1.0",
     "elevated": false,
-    "updated": false,
     "taskManager": false
   },
   "services": [
@@ -11561,19 +11554,6 @@
     "elevated": false,
     "eligible": true,
     "error": null
-  },
-  "updates": {
-    "state": "idle",
-    "version": null,
-    "releases": null,
-    "date": null,
-    "received": 0,
-    "total": null,
-    "error": null,
-    "checkedAt": null,
-    "source": null,
-    "portable": false,
-    "checksEnded": 0
   },
   "historyChannels": [
     {

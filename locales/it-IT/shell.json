@@ -96,7 +96,7 @@
     "holdHint": "Tieni premuto Ctrl nelle pagine Processi o Prestazioni per una breve pausa",
     "interval": "Si aggiorna ogni {seconds} s",
     "version": "v{version}",
-    "versionHint": "Argus {version} · {build}\nClic per vedere le novità di questa versione; clic destro per copiare il numero di versione"
+    "versionHint": "Argus {version} · {build}\nClic per copiare il numero di versione"
   },
   "star": {
     "title": "Metti una stella ad Argus su GitHub",
@@ -107,8 +107,6 @@
     "settings": "Apri Impostazioni"
   },
   "portable": {
-    "title": "Questa è la versione portatile",
-    "body": "La versione portatile non si aggiorna da sola, non ha un collegamento nel menu Start e non compare tra le app da disinstallare. Se attivi il servizio privilegiato, l'avvio come amministratore o la sostituzione di Gestione attività, puliscili dalle Impostazioni prima di eliminare il file; per l'uso di tutti i giorni è consigliata la versione da installare (impostazioni e cronologia restano).",
     "website": "Scarica dal sito",
     "github": "Scarica da GitHub"
   },

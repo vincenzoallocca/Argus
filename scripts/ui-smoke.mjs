@@ -49,7 +49,6 @@ writeFileSync(
     language: preview ?? "zh-CN",
     theme: "dark",
     closeToTray: false,
-    updateCheck: false,
     hardwareAcceleration: !softwareRendering,
   }),
 );
@@ -885,10 +884,8 @@ try {
       ["cpu-telemetry", { cpuMode: "details" }],
       ["task-dialog", { dialog: "task" }],
       ["file-lock-dialog", { dismiss: true, dialog: "filelock" }],
-      ["welcome-dialog", { dismiss: true, dialog: "onboarding", args: { step: 0 } }],
       ["settings-hotkey", { dismiss: true, page: "settings", settingsSection: "hotkey" }],
       ["settings-rules", { settingsSection: "rules" }],
-      ["settings-update", { settingsSection: "update" }],
       ["settings-startup", { settingsSection: "startup" }],
       ["settings-permission", { settingsSection: "privilege" }],
       ["settings-motion", { settingsSection: "motion" }],

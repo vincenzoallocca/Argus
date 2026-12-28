@@ -51,7 +51,6 @@
   "tray": {
     "show": "Mostrar Argus",
     "quit": "Sair",
-    "update": "Atualizar para {version}…",
     "tooltip": "CPU {cpu}%  Memória {memory}%"
   },
   "startup": {
@@ -71,32 +70,6 @@
     "pickFailed": "Não foi possível abrir a caixa de diálogo para escolher um arquivo ou pasta.",
     "invalidInterval": "Este intervalo de atualização não é suportado",
     "autostartNotInstalled": "Esta janela foi aberta pela substituição do Gerenciador de Tarefas e nenhuma instalação do Argus foi encontrada, portanto não é possível ativar a inicialização automática aqui. Feche o Argus, execute-o diretamente e ative esta opção."
-  },
-  "updater": {
-    "devBuild": "Versões de desenvolvimento não verificam atualizações.",
-    "noPublicKey": "Esta compilação não possui chave pública de assinatura de atualizações configurada, portanto não é possível verificar atualizações.",
-    "proxyInvalid": "Endereço de proxy inválido",
-    "proxyNotHttps": "O endereço de proxy deve começar com https://",
-    "proxyQuery": "O endereço de proxy não pode conter ? ou #",
-    "addressInvalid": "Endereço de atualização inválido",
-    "signatureFailed": "A atualização falhou na verificação de assinatura e foi descartada",
-    "notFound": "Nenhuma informação de atualização encontrada",
-    "timeout": "Tempo limite de conexão esgotado",
-    "connectFailed": "Não foi possível conectar",
-    "dnsFailed": "Não foi possível resolver o endereço do servidor",
-    "httpStatus": "O servidor retornou um erro (HTTP {code})",
-    "interrupted": "A transferência foi interrompida",
-    "redirects": "Redirecionamentos em excesso",
-    "requestFailed": "Não foi possível concluir a solicitação",
-    "sourceFailed": "{source}: {error}",
-    "downloadFailed": "Não foi possível baixar a atualização: {error}",
-    "nothingReady": "Não há nenhuma atualização pronta para instalar.",
-    "installerFailed": "Não foi possível iniciar o instalador: {error}",
-    "invalidVersion": "Número de versão inválido",
-    "noDataFolder": "Não foi possível encontrar a pasta para atualizações baixadas",
-    "saveFailed": "Não foi possível salvar a atualização baixada: {error}",
-    "keptChanged": "O pacote de atualização baixado foi modificado ou removido; ele será baixado novamente.",
-    "cancelled": "A autorização de administrador foi cancelada; a atualização não foi instalada."
   },
   "core": {
     "connections": {

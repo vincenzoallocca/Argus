@@ -211,6 +211,67 @@ fn os_text(code: WIN32_ERROR) -> String {
     os_message::io_error(&std::io::Error::from_raw_os_error(code.0 as i32))
 }
 
+/// Whether this image is a portable download rather than the installation:
+/// the installed argus.exe, or a copy made from it (an administrator start's,
+/// or the Task Manager replacement's), neither of which has the uninstaller
+/// beside it. A portable download stays portable wherever it runs, even beside
+/// another installation's uninstaller, and so does the Task Manager copy of
+/// one when Argus is not installed.
+pub(crate) fn is_portable(id: &str) -> bool {
+    let Ok(exe) = std::env::current_exe() else {
+        return true;
+    };
+    let installed = installed(argus_app::config::product_name());
+    let admin_source = argus_service::admin::is_copy(&exe, id)
+        .then(|| argus_service::admin::source(id))
+        .flatten();
+    !installed_image(
+        &exe,
+        installed.as_deref(),
+        admin_source.as_deref(),
+        is_interface_copy(&exe),
+    )
+}
+
+/// `exe` is the installed image, an administrator copy of it, or a Task
+/// Manager interface copy while Argus is installed. A portable download sets
+/// the replacement up too: with no installation, the copy is the portable
+/// download's, and its installer would put a second Argus in Program Files
+/// while the portable download stays as it was.
+fn installed_image(
+    exe: &Path,
+    installed: Option<&Path>,
+    admin_source: Option<&Path>,
+    task_manager_copy: bool,
+) -> bool {
+    let same = |a: &Path, b: &Path| {
+        let full = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+        full(a)
+            .to_string_lossy()
+            .eq_ignore_ascii_case(&full(b).to_string_lossy())
+    };
+    installed.is_some_and(|installed| {
+        task_manager_copy
+            || same(exe, installed)
+            || admin_source.is_some_and(|source| same(source, installed))
+    })
+}
+
+/// Read-only package check, before single-instance routing or a window.
+/// Exit 0 means an installed image, 1 a portable one.
+pub fn run_mode() -> Option<i32> {
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    args.first()
+        .is_some_and(|a| a == "--argus-updater-check")
+        .then(|| {
+            if args.len() == 1 {
+                i32::from(is_portable(argus_app::config::identifier()))
+            } else {
+                87
+            }
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -269,6 +330,45 @@ mod tests {
         ] {
             assert_eq!(install_path(location, binary), None, "{location} {binary}");
         }
+    }
+
+    #[test]
+    fn copies_of_the_installation_update_through_the_installer() {
+        let installed = Path::new(r"C:Program FilesArgusargus.exe");
+        let portable = Path::new(r"C:Downloadsargus.exe");
+        let copy = Path::new(r"C:UsersaAppDataLocaladminargus-admin-1.exe");
+        assert!(installed_image(installed, Some(installed), None, false));
+        assert!(installed_image(
+            Path::new(r"c:program filesargusARGUS.EXE"),
+            Some(installed),
+            None,
+            false
+        ));
+        assert!(!installed_image(portable, Some(installed), None, false));
+        assert!(!installed_image(portable, None, None, false));
+        assert!(installed_image(
+            copy,
+            Some(installed),
+            Some(installed),
+            false
+        ));
+        assert!(!installed_image(
+            copy,
+            Some(installed),
+            Some(portable),
+            false
+        ));
+        let interface = Path::new(r"C:\Program Files\Argus Privileged\argus-taskmgr-ui.exe");
+        assert!(installed_image(interface, Some(installed), None, true));
+    }
+
+    /// A portable download sets the Task Manager replacement up as well. With
+    /// no installation, its copy is told to download the new version rather
+    /// than run an installer that would put another Argus in Program Files.
+    #[test]
+    fn the_task_manager_copy_of_a_portable_download_stays_portable() {
+        let interface = Path::new(r"C:\Program Files\Argus Privileged\argus-taskmgr-ui.exe");
+        assert!(!installed_image(interface, None, None, true));
     }
 
     #[test]

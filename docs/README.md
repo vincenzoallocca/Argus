@@ -30,11 +30,11 @@
   - [动画](guide/settings/animation.md)：窗口过渡、界面与曲线动画，以及硬件加速和渲染 GPU
   - [数据与历史](guide/settings/data.md)：刷新间隔、单位，以及历史记录的内容、上限与保存位置
   - [规则](guide/settings/rules.md)：程序启动时自动设置优先级或效率模式
-  - [更新](guide/settings/updates.md)：检查与安装更新、新版本的提示、Star 提醒与旧版升级
+  - [更新](guide/settings/updates.md)：更新的方法与旧版升级
 - [常见报错](guide/troubleshooting.md)：目录权限、特权服务与管理员运行的报错，以及 NVIDIA 驱动配置引起的录制与启动问题的处理方法
 - [统计口径](guide/metrics.md)：内存、GPU、磁盘计数与电源使用情况的统计方法
 - [硬件数据的来源与限制](guide/hardware-data.md)：传感器的来源、统计方法与系统兼容范围
-- [硬件适配](guide/hardware-support.md)：未适配硬件的提示、提交适配数据的方法与报告的内容
+- [硬件适配](guide/hardware-support.md)：未适配硬件的提示
   - [支持的硬件](guide/hardware-support/supported.md)：已适配的处理器、主板芯片、内存控制器、硬盘、USB 硬盘盒与显卡
 
 ## 开发指南
@@ -52,7 +52,7 @@
   - [帧跟踪与资源计数](development/performance/frame-trace.md)：结果格式、帧跟踪与诊断事件的字段
   - [界面对照场景](development/performance/scenarios.md)：`ui-smoke.mjs` 的参数与各绘制路径的对照
 - [环境变量](development/environment.md)：渲染诊断、窗口探针、测试实例与构建所用的 `ARGUS_*` 变量
-- [适配新硬件](development/hardware-support.md)：适配报告的格式，增加处理器、主板传感器芯片、内存控制器、固态硬盘与 USB 桥接芯片的步骤，以及上游布局的核对
+- [适配新硬件](development/hardware-support.md)：增加处理器、主板传感器芯片、内存控制器、固态硬盘与 USB 桥接芯片的步骤，以及上游布局的核对
 - [多语言](development/i18n.md)：文案目录、用法、检查、增加语言与术语表
 - [提交与发布](development/release.md)：持续集成、提交信息、版本号、发布步骤与更新通道
 - [官网与发行镜像](development/website.md)：站点构建、发行镜像、部署与分发清单

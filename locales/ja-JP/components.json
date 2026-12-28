@@ -476,17 +476,13 @@
     "label": "Argus クイック パネル",
     "open": "Argus を開く",
     "busiest": "使用率の高いプロセス",
-    "update": "新しいバージョン {version} の準備ができました",
-    "updateHint": "更新内容を確認してインストール",
-    "install": "更新",
     "settings": "通知領域の設定",
     "quit": "Argus を終了"
   },
   "card": {
     "click": "クリック: ウィンドウを表示/非表示",
     "rightPanel": "右クリック: クイック パネルを開く",
-    "rightMenu": "右クリック: メニューを開く",
-    "update": "新しいバージョン {version}"
+    "rightMenu": "右クリック: メニューを開く"
   },
   "thresholds": {
     "title": "警告と危険",

@@ -14,8 +14,6 @@ pub(in crate::frontend) enum Answer {
     Info,
     /// The privileged service's status.
     Privilege,
-    /// The updater's status.
-    Updates,
     /// The task manager replacement's status.
     Taskmgr,
     /// The administrator start's status.
@@ -56,20 +54,16 @@ pub(in crate::frontend) enum Answer {
     /// asked for when the samples have not told it.
     Signature(String),
     Inspector,
-    /// Frames of a power table that is not decoded, for the support report.
-    SmuSample,
     /// A disk's details, by its index.
     DiskDetails(u64),
 }
 
 /// The answers without a parameter, each with its name.
-const NAMED: [(Answer, &str); 27] = [
-    (Answer::SmuSample, "smuSample"),
+const NAMED: [(Answer, &str); 25] = [
     (Answer::Inspector, "inspector"),
     (Answer::Settings, "settings"),
     (Answer::Info, "info"),
     (Answer::Privilege, "privilege"),
-    (Answer::Updates, "updates"),
     (Answer::Taskmgr, "taskmgr"),
     (Answer::Administrator, "administrator"),
     (Answer::ProcessWatch, "processWatch"),

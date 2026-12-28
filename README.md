@@ -125,6 +125,9 @@ Everything annoying, promotional, or dead was removed from this fork:
 - **No portable download nag toast** — stripped the nagging notice from `portable.rs` (kept only `Desktop::portable()` detection).
 - **No community promo clutter** — removed `about/community.rs` (QQ/Discord/Telegram block) and dead `OpenCommunity`/`OpenChannel` commands.
 - **No sponsor banners or growth widgets** — removed ZhenAPI sponsor ads, Trendshift/Upstar badges, star-history charts, and OSS Insight cards from `README.md` and `readme/README.en.md`.
+- **No AI access** — removed the local MCP server, the command-line helper, its permissions, and its settings page.
+- **No in-app updates** — removed update checks, downloads, notifications, and the What's New dialogs. New versions come from the releases page.
+- **No hardware reports or first-run guide** — removed the report dialog and its sampling, and the ten-step guide. Hints about unsupported hardware stay.
 - **Dead code cleaned up** — removed `frontend/gpu_usage.rs`, unused `COLUMN_FILTER`/`WidthSource` re-exports, `admin::follow_layout_once`, and gated test-only `BoundedWorker::spawn_with_limits` behind `#[cfg(test)]`.
 
 ---

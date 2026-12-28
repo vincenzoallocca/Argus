@@ -19,17 +19,7 @@ fn main() {
         version: &version.full,
         build: version.build,
     });
-    // The changelog in every language and the notices, read in one dialog each.
-    for file in std::fs::read_dir("../changelog").unwrap() {
-        let path = file.unwrap().path();
-        let tag = path.file_stem().unwrap().display();
-        // A language's file, not the folder's notes for its writers.
-        if path.extension().is_some_and(|extension| extension == "md")
-            && tag.to_string() != "AGENTS"
-        {
-            packed_text::write(&format!("changelog-{tag}.z"), &packed_text::read(&path));
-        }
-    }
+    // The notices, read in a dialog.
     let notices = std::path::Path::new("../THIRD-PARTY-NOTICES.txt");
     packed_text::write("notices.z", &packed_text::read(notices));
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());

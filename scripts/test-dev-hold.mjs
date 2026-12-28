@@ -20,7 +20,7 @@ const directories = [process.env.APPDATA, process.env.LOCALAPPDATA].map((base) =
 mkdirSync(directories[0], { recursive: true });
 writeFileSync(
   resolve(directories[0], "settings.json"),
-  JSON.stringify({ language: "en-US", theme: "dark", closeToTray: false, hotkeyEnabled: false, history: false, kernelSensors: false, updateCheck: false, rules: [], onboarding: 1, seenVersion: app.version }),
+  JSON.stringify({ language: "en-US", theme: "dark", closeToTray: false, hotkeyEnabled: false, history: false, kernelSensors: false, rules: [], onboarding: 1, seenVersion: app.version }),
 );
 const marker = resolve("vendor/.dev-hold-test");
 const runs = resolve("target/native-dev/runs");

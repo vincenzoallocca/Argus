@@ -10,8 +10,7 @@
 //! On the about page the page only reserves the room (`placeholder`); a layer
 //! of its own above the desktop draws the dots (`HundredLayer`, beside the
 //! chart layer and under the dialogs), so the intro's frames and each new
-//! sample redraw that layer, not the page. The onboarding's first step draws
-//! them in place (`hundred`).
+//! sample redraw that layer, not the page.
 use super::*;
 
 /// The intro, in milliseconds from when the dots appear: the A stands,
@@ -221,31 +220,6 @@ fn frame(desktop: &Desktop, shown: Instant, cx: &App) -> Frame {
         .map(|samples| columns(samples.iter().map(|(_, load)| *load)))
         .unwrap_or_default();
     Frame::new(elapsed(shown, cx), loads, &desktop.nav.palette)
-}
-
-/// The dots drawn in place, `size` across, for the onboarding's first step:
-/// the intro plays each time the step opens (`key` keeps its start while the
-/// dots are drawn every frame); the chart then follows the step's redraws.
-pub(super) fn hundred(
-    key: &'static str,
-    size: f32,
-    desktop: &Desktop,
-    window: &mut Window,
-    cx: &mut App,
-) -> impl IntoElement + use<> {
-    let shown = *window
-        .use_keyed_state(key, cx, |_, _| Instant::now())
-        .read(cx);
-    let frame = frame(desktop, shown, cx);
-    if frame.moving() {
-        window.request_animation_frame();
-    }
-    canvas(
-        |_, _, _| {},
-        move |bounds, _, window, _| frame.paint(bounds, window),
-    )
-    .size(px(size))
-    .flex_shrink_0()
 }
 
 /// Where the about page left room for the dots, written as it lays out and

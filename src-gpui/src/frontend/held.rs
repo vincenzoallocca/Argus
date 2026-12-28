@@ -26,7 +26,6 @@ use super::answers::Answer;
 use crate::app_command::AppReply;
 use crate::explorer::Identity;
 use crate::settings::SettingsView;
-use crate::updater::UpdateStatus;
 
 /// What the interface has of an answer it asks for.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -112,7 +111,6 @@ pub(in crate::frontend) struct Held {
     /// What the application is, told once at start.
     pub(in crate::frontend) info: AppInfo,
     pub(in crate::frontend) privilege: Heard<ServiceStatus>,
-    pub(in crate::frontend) updates: Heard<UpdateStatus>,
     pub(in crate::frontend) taskmgr: Heard<argus_service::taskmgr::Status>,
     pub(in crate::frontend) administrator: Heard<argus_service::admin::Status>,
     /// The administrator mode's status as first told, at start: whether an
@@ -142,10 +140,6 @@ pub(in crate::frontend) struct Held {
     pub(in crate::frontend) inspector: Option<std::sync::Arc<argus_core::inspector::Report>>,
     /// Each disk's details, by its index.
     pub(in crate::frontend) disk_details: HashMap<u64, DiskDetails>,
-    /// Revisions distinguish even two reads of the same model in one dialog.
-    pub(in crate::frontend) disk_revision: u64,
-    /// An idle sample waits for one under load.
-    pub(in crate::frontend) smu_samples: argus_view_logic::hardware_report::Samples,
 }
 
 impl Held {
@@ -155,7 +149,6 @@ impl Held {
             settings,
             info,
             privilege: Heard::NotYet,
-            updates: Heard::NotYet,
             taskmgr: Heard::NotYet,
             administrator: Heard::NotYet,
             administrator_at_start: None,
@@ -171,8 +164,6 @@ impl Held {
             details: HashMap::new(),
             signatures: HashMap::new(),
             disk_details: HashMap::new(),
-            disk_revision: 0,
-            smu_samples: Default::default(),
         }
     }
 
@@ -182,9 +173,8 @@ impl Held {
     pub(in crate::frontend) fn says_the_same(&self, answer: &Answer, reply: &AppReply) -> bool {
         match (answer, reply) {
             (Answer::Privilege, AppReply::PrivilegedServiceStatus(told)) => {
-                self.privilege.said(Some(told)) && !self.service_recovered(told)
+                self.privilege.said(Some(told))
             }
-            (Answer::Updates, AppReply::UpdateStatus(told)) => self.updates.said(Some(told)),
             (Answer::Taskmgr, AppReply::TaskManagerStatus(told)) => self.taskmgr.said(Some(told)),
             (Answer::DesktopShell, AppReply::DesktopShell(told)) => {
                 self.desktop_shell.said(told.as_ref())
@@ -198,38 +188,13 @@ impl Held {
         }
     }
 
-    fn service_recovered(&self, told: &ServiceStatus) -> bool {
-        told.state == argus_service::ServiceState::Running
-            && !told.incompatible
-            && told.version.as_deref() == Some(self.info.version.as_str())
-            && matches!(
-                self.smu_samples.last(),
-                Some(
-                    argus_core::hardware::SmuSampleState::ServiceOutdated
-                        | argus_core::hardware::SmuSampleState::ServiceUnavailable
-                )
-            )
-    }
-
     /// Keeps `reply` as `answer`. False when the reply is not what that
     /// answer is told in, or the answer is not kept here: nothing changed.
     pub(in crate::frontend) fn keep(&mut self, answer: &Answer, reply: &AppReply) -> bool {
         match (answer, reply) {
             (Answer::Settings, AppReply::Settings(told)) => self.settings = told.clone(),
             (Answer::Privilege, AppReply::PrivilegedServiceStatus(told)) => {
-                if self.service_recovered(told)
-                    || self.privilege.get().is_some_and(|old| {
-                        old.version != told.version
-                            || old.state != told.state
-                            || old.incompatible != told.incompatible
-                    })
-                {
-                    self.smu_samples.clear();
-                }
                 self.privilege = Heard::Told(told.clone());
-            }
-            (Answer::Updates, AppReply::UpdateStatus(told)) => {
-                self.updates = Heard::Told(told.clone());
             }
             (Answer::Taskmgr, AppReply::TaskManagerStatus(told)) => {
                 self.taskmgr = Heard::Told(told.clone());
@@ -276,11 +241,7 @@ impl Held {
                 if *index != u64::from(told.index) {
                     return false;
                 }
-                self.disk_revision = self.disk_revision.wrapping_add(1);
                 self.disk_details.insert(*index, (**told).clone());
-            }
-            (Answer::SmuSample, AppReply::SmuTableSample(told)) => {
-                self.smu_samples.add((**told).clone());
             }
             _ => return false,
         }
@@ -292,7 +253,6 @@ impl Held {
     pub(in crate::frontend) fn forget(&mut self, answer: &Answer) {
         match answer {
             Answer::Privilege => self.privilege = Heard::NotYet,
-            Answer::Updates => self.updates = Heard::NotYet,
             Answer::Taskmgr => self.taskmgr = Heard::NotYet,
             Answer::Administrator => self.administrator = Heard::NotYet,
             Answer::ProcessWatch => self.process_watch = Heard::NotYet,
@@ -315,7 +275,6 @@ impl Held {
             Answer::DiskDetails(index) => {
                 self.disk_details.remove(index);
             }
-            Answer::SmuSample => self.smu_samples.clear(),
             _ => {}
         }
     }
@@ -328,7 +287,6 @@ impl Held {
         match answer {
             Answer::Settings | Answer::Info => true,
             Answer::Privilege => self.privilege.came(),
-            Answer::Updates => self.updates.came(),
             Answer::Taskmgr => self.taskmgr.came(),
             Answer::Administrator => self.administrator.came(),
             Answer::ProcessWatch => self.process_watch.came(),
@@ -348,7 +306,6 @@ impl Held {
             Answer::Signature(key) => self.signatures.contains_key(key),
             Answer::Inspector => self.inspector.is_some(),
             Answer::DiskDetails(index) => self.disk_details.contains_key(index),
-            Answer::SmuSample => self.smu_samples.last().is_some(),
             _ => false,
         }
     }
@@ -364,7 +321,6 @@ impl Held {
                 build_kind: argus_app::config::BuildKind::Stable,
                 windows: None,
                 elevated: false,
-                updated: false,
                 task_manager: false,
                 portable: false,
                 kernel_sensors_supported: false,
@@ -383,24 +339,6 @@ mod tests {
 
     fn debugger(name: Option<&str>) -> AppReply {
         AppReply::OptionalText(name.map(str::to_owned))
-    }
-
-    #[test]
-    fn a_new_service_check_unlocks_sampling_even_when_versions_were_already_equal() {
-        let mut held = Held::fresh();
-        let mut service = argus_service::ServiceStatus::default();
-        service.state = argus_service::ServiceState::Running;
-        service.version = Some(held.info.version.clone());
-        let status = AppReply::PrivilegedServiceStatus(service);
-        held.keep(&Answer::Privilege, &status);
-        held.smu_samples.add(argus_core::hardware::SmuTableSample {
-            state: argus_core::hardware::SmuSampleState::ServiceOutdated,
-            ..Default::default()
-        });
-        assert!(!held.says_the_same(&Answer::Privilege, &status));
-        held.keep(&Answer::Privilege, &status);
-        assert_eq!(held.smu_samples.last(), None);
-        assert!(held.says_the_same(&Answer::Privilege, &status));
     }
 
     #[test]

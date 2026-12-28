@@ -257,7 +257,7 @@ ARM64 系统使用 Windows 标准接口与特权服务，不提供内核传感�
 
 ## 消费级硬件兼容范围
 
-已适配的处理器、主板传感器芯片、内存控制器、硬盘与显卡见[支持的硬件](hardware-support/supported.md)，未列出的硬件可[提交适配数据](hardware-support.md#提交适配数据)。
+已适配的处理器、主板传感器芯片、内存控制器、硬盘与显卡见[支持的硬件](hardware-support/supported.md)，未列出的硬件见[硬件适配](hardware-support.md)。
 
 ## 采集与重试
 

@@ -41,7 +41,6 @@ Every control triggers a full-window redraw when finished, except controls carry
 | `toast` | Display a toast notification with that text |
 | `starPrompt` | Show the Star prompt card, bypassing the once-per-day limit |
 | `portableNotice` | Show the bottom-right portable version notice, bypassing the once-only limit |
-| `updateNotice` | `true`: show the new-version notice according to `updates` in the fixture; fixture only |
 | `recordHotkey` | `true`: start recording a keyboard shortcut |
 
 Values for each control:
@@ -55,7 +54,7 @@ Values for each control:
 - `deviceKind`: `cpu`, `memory`, `gpu`, `npu`, `disk`, or `network`, selecting the first device of that kind in the snapshot.
 - `cpuMode`: `overall` or `logical` for the CPU overview overall and logical-processor views, or `details` for the CPU details view.
 - `details`: `"auto"` for automatic, `"closed"` or `false` to close, and any other value to open. `detailsWidth` sets its width as if dragging the edge.
-- `dialog`: kinds include `end`, `priority`, `columns`, `visibility`, `shortcuts`, `historyRange`, `onboarding`, and `whatsnew`. See `open_dialog` in `frontend/dialogs.rs` for the full list; `args` supplies its arguments.
+- `dialog`: kinds include `end`, `priority`, `columns`, `visibility`, `shortcuts`, and `historyRange`. See `open_dialog` in `frontend/dialogs.rs` for the full list; `args` supplies its arguments.
 - `reveal`: anchor name; anchors exist only after painting. When a dialog is open, scrolls the dialog body so the element sits in the middle of the body, or does not scroll if the body fits. Anchors in the History custom-range dialog: `history-event-first` (first event), `history-day-right` (last selectable day in the rightmost calendar column), `history-day-today` (today), and `history-picker-overview` (overview toggle).
 - `locate`: `{ "section", "item" }`; when `section` is `components`, opens the Components page.
 - `preference`: `{ "key": value }`, setting a persisted preference and forwarding UI action keys such as `filter.<page>`, `dialog.<field>`, column width/sort resets, process watch, and rule toggles to `FrontendAction`.

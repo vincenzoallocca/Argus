@@ -1,6 +1,6 @@
 //! The settings commands waiting their turn (`admission`), and those that
-//! save a group of settings as a whole: the update settings, the background
-//! intervals and the process rules.
+//! save a group of settings as a whole: the background intervals and the
+//! process rules.
 //!
 //! A command for a group carries every setting of it. Made when the change is
 //! asked for, while another change to the group still waits, it would carry
@@ -16,7 +16,7 @@ use std::time::Duration;
 use argus_core::rules::ProcessRule;
 
 use crate::app_command::{AppCommand, RequestMeta};
-use crate::settings::{Settings, UpdateChannel, UpdateRoute};
+use crate::settings::Settings;
 
 /// Makes the command that saves a change to a group of settings, from the
 /// settings held as it is sent: none when they hold the change already.
@@ -29,8 +29,6 @@ pub(in crate::frontend) type SettingsEdit = Box<dyn FnOnce(&Settings) -> Result<
 /// added again).
 #[derive(Debug, PartialEq, Eq)]
 pub(in crate::frontend) enum Held {
-    /// The values asked for.
-    Same,
     /// A rule for the same program, by its id: shown in place of a new one.
     Rule(String),
     /// The rule for the program `name`, asked for while a settings command
@@ -143,54 +141,6 @@ pub(in crate::frontend) fn quit(in_flight: bool, waiting: usize, waited: Duratio
     }
 }
 
-/// One of the update settings, which a single command saves together.
-pub(in crate::frontend) enum UpdateChange {
-    Check(bool),
-    Channel(UpdateChannel),
-    Route(UpdateRoute),
-    Proxy(String),
-}
-
-/// Saves the update settings with `change` made to them; nothing when they
-/// are so already (the proxy typed again, say).
-pub(in crate::frontend) fn update_settings(change: UpdateChange) -> SettingsEdit {
-    Box::new(move |held: &Settings| {
-        let mut check = held.update_check;
-        let mut channel = held.update_channel;
-        let mut route = held.update_route;
-        let mut proxy = held.update_proxy.clone();
-        match change {
-            UpdateChange::Check(to) => check = to,
-            UpdateChange::Channel(to) => channel = to,
-            UpdateChange::Route(to) => route = to,
-            UpdateChange::Proxy(to) => proxy = to,
-        }
-        if (check, channel, route, proxy.as_str())
-            == (
-                held.update_check,
-                held.update_channel,
-                held.update_route,
-                held.update_proxy.as_str(),
-            )
-        {
-            return Err(Held::Same);
-        }
-        Ok(AppCommand::SetUpdateSettings {
-            check,
-            channel,
-            route,
-            proxy,
-        })
-    })
-}
-
-/// Saves the proxy typed in the box; nothing for an empty box. The proxy
-/// saved typed again saves nothing either, told as it is sent.
-pub(in crate::frontend) fn typed_proxy(typed: &str) -> Option<SettingsEdit> {
-    let proxy = typed.trim();
-    (!proxy.is_empty()).then(|| update_settings(UpdateChange::Proxy(proxy.to_owned())))
-}
-
 /// Saves the background intervals with `ms` as how often the data is sampled
 /// while the window is `away`: "minimized", or hidden in the tray.
 pub(in crate::frontend) fn background_intervals(away: &'static str, ms: u64) -> SettingsEdit {
@@ -273,26 +223,14 @@ mod tests {
     use std::time::Duration;
 
     use super::{
-        AppCommand, ProcessRule, QUIT_WAIT, Quit, RequestMeta, Settings, SettingsQueue,
-        UpdateChange, UpdateChannel, UpdateRoute, add_rule, background_intervals, quit, rules,
-        update_settings,
+        AppCommand, ProcessRule, QUIT_WAIT, Quit, RequestMeta, Settings, SettingsQueue, add_rule,
+        background_intervals, quit, rules,
     };
 
     /// What the host does with the commands made here: each saves its group
     /// as a whole.
     fn carry_out(settings: &mut Settings, command: AppCommand) {
         match command {
-            AppCommand::SetUpdateSettings {
-                check,
-                channel,
-                route,
-                proxy,
-            } => {
-                settings.update_check = check;
-                settings.update_channel = channel;
-                settings.update_route = route;
-                settings.update_proxy = proxy;
-            }
             AppCommand::SetBackgroundIntervals { minimized, tray } => {
                 settings.minimized_interval = minimized;
                 settings.tray_interval = tray;
@@ -333,18 +271,12 @@ mod tests {
         let mut held = Settings::default();
         let mut queue = SettingsQueue::default();
         for edit in [
-            update_settings(UpdateChange::Channel(UpdateChannel::Beta)),
-            update_settings(UpdateChange::Route(UpdateRoute::Direct)),
             background_intervals("minimized", 10_000),
             background_intervals("tray", 30_000),
         ] {
             assert!(queue.ask(edit, &held, true).is_none());
         }
         answered(&mut queue, &mut held);
-        assert_eq!(
-            (held.update_channel, held.update_route),
-            (UpdateChannel::Beta, UpdateRoute::Direct)
-        );
         assert_eq!(
             (held.minimized_interval, held.tray_interval),
             (10_000, 30_000)
@@ -448,63 +380,6 @@ mod tests {
         assert_eq!(found.map(|rule| rule.id.as_str()), Some("n"));
         assert!(queue.next(&held).is_none());
         assert_eq!(held.rules.len(), 1);
-    }
-
-    /// The saved proxy A, then B typed while another settings command is in
-    /// flight, and A again: A is the proxy held as it is typed, not the one
-    /// held as it is sent after B, so it is saved. With nothing in flight,
-    /// the saved proxy typed again saves nothing.
-    #[test]
-    fn the_proxy_typed_back_is_saved_after_another() {
-        let saved = "http://proxy-a.example:8080";
-        let mut held = Settings {
-            update_proxy: saved.into(),
-            ..Settings::default()
-        };
-        let mut queue = SettingsQueue::default();
-        assert!(super::typed_proxy("  ").is_none());
-        let again = super::typed_proxy(saved).unwrap();
-        assert!(matches!(
-            queue.ask(again, &held, false),
-            Some(Err(super::Held::Same))
-        ));
-        for typed in ["http://proxy-b.example:8080", saved] {
-            let edit = super::typed_proxy(typed).unwrap();
-            assert!(queue.ask(edit, &held, true).is_none());
-        }
-        assert!(answered(&mut queue, &mut held).is_empty());
-        assert_eq!(held.update_proxy, saved);
-    }
-
-    /// A change that failed changed nothing held: the one after it saves its
-    /// own change alone.
-    #[test]
-    fn a_change_after_one_that_failed_takes_none_of_it_along() {
-        let mut held = Settings::default();
-        let mut queue = SettingsQueue::default();
-        let first = queue.ask(
-            update_settings(UpdateChange::Channel(UpdateChannel::Beta)),
-            &held,
-            false,
-        );
-        assert!(matches!(
-            first,
-            Some(Ok(AppCommand::SetUpdateSettings { .. }))
-        ));
-        assert!(
-            queue
-                .ask(
-                    update_settings(UpdateChange::Route(UpdateRoute::Direct)),
-                    &held,
-                    true
-                )
-                .is_none()
-        );
-        answered(&mut queue, &mut held);
-        assert_eq!(
-            (held.update_channel, held.update_route),
-            (UpdateChannel::Stable, UpdateRoute::Direct)
-        );
     }
 
     /// Commands made when asked for and changes made as they are sent keep
@@ -617,11 +492,11 @@ mod tests {
         let held = Settings::default();
         let mut queue = SettingsQueue::default();
         assert_eq!(quit(false, queue.waiting(), Duration::ZERO), Quit::Now);
-        // Turning update checks off while another settings command is in
-        // flight: the change waits its turn.
+        // Sampling less often in the tray while another settings command is
+        // in flight: the change waits its turn.
         assert!(
             queue
-                .ask(update_settings(UpdateChange::Check(false)), &held, true)
+                .ask(background_intervals("tray", 30_000), &held, true)
                 .is_none()
         );
         assert_eq!(quit(true, queue.waiting(), Duration::ZERO), Quit::Wait);

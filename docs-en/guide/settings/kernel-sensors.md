@@ -1,12 +1,8 @@
 # Kernel sensors
 
-This page describes the **Kernel sensors** switch in the **Permissions** section on the Settings page: the welcome guide step, preparing and upgrading the PawnIO driver, troubleshooting, hints when readings are missing, and turning off or uninstalling.
+This page describes the **Kernel sensors** switch in the **Permissions** section on the Settings page: preparing and upgrading the PawnIO driver, troubleshooting, hints when readings are missing, and turning off or uninstalling.
 
-Kernel sensors are available on x64 systems only; ARM64 systems hide both this onboarding step and the setting.
-
-## Welcome guide
-
-The welcome guide offers a **Kernel sensors** step right after setting up the privileged service. Click **Set up service** to return to the previous step, or click **Next** to skip. The welcome guide and Settings page share progress and error messages, and the guide can be reopened from the [About](../README.md#about) page.
+Kernel sensors are available on x64 systems only; ARM64 systems hide the setting.
 
 ## Switch and driver setup
 

@@ -492,17 +492,13 @@
     "label": "חלונית מהירה של Argus",
     "open": "פתח את Argus",
     "busiest": "העמוסים ביותר",
-    "update": "גרסה {version} מוכנה",
-    "updateHint": "הצג מה השתנה והתקן",
-    "install": "עדכן",
     "settings": "הגדרות המגש",
     "quit": "צא מ-Argus"
   },
   "card": {
     "click": "לחיצה: הצגה או הסתרה של החלון",
     "rightPanel": "לחיצה ימנית: פתיחת החלונית המהירה",
-    "rightMenu": "לחיצה ימנית: פתיחת התפריט",
-    "update": "גרסה {version}"
+    "rightMenu": "לחיצה ימנית: פתיחת התפריט"
   },
   "thresholds": {
     "title": "גבוה וקריטי",

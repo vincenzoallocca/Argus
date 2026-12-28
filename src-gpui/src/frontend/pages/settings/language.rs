@@ -5,7 +5,7 @@ use crate::frontend::widgets::{ButtonExt, Tone};
 use crate::settings::Language;
 
 impl Desktop {
-    /// The language choice (also used by the onboarding).
+    /// The language choice.
     pub(in crate::frontend) fn language_select(
         &self,
         id: &str,

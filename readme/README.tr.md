@@ -102,7 +102,6 @@ Süreler, boşta çalışan bir bilgisayarda fare tıklamasından (soğuk başla
 <td width="50%" valign="top"><b>Görünüm ve diller</b><br>Sistem vurgu rengini ve açık veya koyu temayı izleyen Mica arka planı; 14 arayüz dili</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Uygulama içi güncellemeler</b><br>Kararlı ve Beta kanalları, arka planda indirme ve uygulama içi sürüm notları</td>
 <td width="50%" valign="top"><b>İzinler ve gizlilik</b><br>Standart kullanıcılar tüm işlemleri görebilir; ayrıcalıklı hizmet ve yönetici olarak başlatma isteğe bağlıdır. Kullanım telemetrisi veya otomatik çökme raporu içermez (<a href="../PRIVACY.md#english">gizlilik politikası</a>, İngilizce)</td>
 </tr>
 </table>

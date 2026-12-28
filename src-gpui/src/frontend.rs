@@ -39,7 +39,6 @@ mod prefs;
 mod process_icons;
 mod recorder;
 mod regions;
-mod release_notes;
 mod reorder;
 mod row_click;
 mod scrollbar;
@@ -166,10 +165,6 @@ pub(in crate::frontend) enum FrontendAction {
     HideProcessColumn(String),
     /// Switches category inside the process-columns dialog.
     ColumnsCategory(String),
-    /// Completes and closes onboarding.
-    FinishOnboarding,
-    /// Completes onboarding and jumps to privilege settings.
-    ConfigurePrivilege,
     /// Refreshes SMART/NVMe details for the given disk index.
     RefreshDiskDetails(u64),
     InspectTab(argus_core::inspector::Kind),
@@ -719,7 +714,6 @@ impl Desktop {
                 name_marks_open: false,
                 focus_rule: None,
                 about_epoch: None,
-                update_check: Default::default(),
                 settings_epoch: None,
             },
             overlay: state::OverlayModalState::default(),

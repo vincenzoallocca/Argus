@@ -50,8 +50,6 @@ pub(crate) struct Spec {
     pub frame: u8,
     /// The taskbar is light: dark glyphs on it.
     pub light: bool,
-    /// A new version is ready.
-    pub badge: bool,
 }
 
 /// The load from which the data and the figure turn amber without a limit
@@ -81,8 +79,8 @@ struct Colors {
 }
 
 /// The interface's colours for each taskbar: the glyph matches the system's
-/// own icons, the figure's bar the CPU series, the marks' data and the badge
-/// the accent, the runner's colour the memory in use.
+/// own icons, the figure's bar the CPU series, the marks' data the accent,
+/// the runner's colour the memory in use.
 fn colors(light: bool) -> Colors {
     if light {
         Colors {
@@ -269,8 +267,6 @@ struct Window {
     origin: (f32, f32),
     /// The window controls: side, top, first left edge, step.
     controls: [f32; 4],
-    /// The update badge in the title area: centre and radius.
-    badge: [f32; 3],
 }
 
 const WINDOWS: [Window; 4] = [
@@ -283,7 +279,6 @@ const WINDOWS: [Window; 4] = [
         rows: 3,
         origin: (3., 6.),
         controls: [1., 3., 3., 2.],
-        badge: [12., 3., 2.5],
     },
     Window {
         size: 20,
@@ -294,7 +289,6 @@ const WINDOWS: [Window; 4] = [
         rows: 3,
         origin: (3., 9.),
         controls: [2., 4., 3., 3.],
-        badge: [15., 5., 3.],
     },
     Window {
         size: 24,
@@ -305,7 +299,6 @@ const WINDOWS: [Window; 4] = [
         rows: 4,
         origin: (5., 8.),
         controls: [2., 4., 5., 3.],
-        badge: [18., 6., 3.5],
     },
     Window {
         size: 32,
@@ -316,7 +309,6 @@ const WINDOWS: [Window; 4] = [
         rows: 5,
         origin: (5., 9.),
         controls: [2., 5., 5., 3.],
-        badge: [24., 8., 4.5],
     },
 ];
 
@@ -375,12 +367,6 @@ fn window(canvas: &mut Canvas, spec: &Spec, colors: &Colors) {
         for rect in newest {
             canvas.fill(color, 1., |x, y, _| rounded(x, y, rect, corner));
         }
-    }
-    if spec.badge {
-        let [cx, cy, r] = w.badge;
-        let (cx, cy, r) = (place.at(cx), place.at(cy), r * place.scale);
-        canvas.erase(|x, y| disc(x, y, cx, cy, r + 1.5));
-        canvas.fill(colors.accent, 1., |x, y, _| disc(x, y, cx, cy, r));
     }
 }
 
@@ -459,10 +445,6 @@ fn hundred(canvas: &mut Canvas, spec: &Spec, colors: &Colors) {
     let corner = h.dot * place.scale / 4.;
     for row in 0..h.side {
         for column in 0..h.side {
-            // The badge takes the top right dot's place.
-            if spec.badge && row == 0 && column == h.side - 1 {
-                continue;
-            }
             let rect = place.rect(
                 h.origin + column as f32 * h.pitch,
                 h.origin + row as f32 * h.pitch,
@@ -477,12 +459,6 @@ fn hundred(canvas: &mut Canvas, spec: &Spec, colors: &Colors) {
             };
             canvas.fill(paint, alpha, |x, y, _| rounded(x, y, rect, corner));
         }
-    }
-    if spec.badge {
-        let centre = h.origin + (h.side - 1) as f32 * h.pitch + h.dot / 2.;
-        let (cx, cy) = (place.at(centre), place.at(h.origin + h.dot / 2.));
-        let r = (h.dot * 0.9 + 0.6) * place.scale;
-        canvas.fill(colors.accent, 1., |x, y, _| disc(x, y, cx, cy, r));
     }
 }
 
@@ -571,8 +547,7 @@ fn runner_coverage(frame: &[u8], size: u32, x: f32, y: f32) -> f32 {
     if area > 0. { sum / area } else { 0. }
 }
 
-/// The runner: the cat in the memory colour, at frame `spec.frame`; the
-/// badge sits where the figure's does.
+/// The runner: the cat in the memory colour, at frame `spec.frame`.
 fn runner(canvas: &mut Canvas, spec: &Spec, colors: &Colors) {
     let Some(runner) = frames() else {
         // Without the frames the mark stands in, as it does without text.
@@ -583,12 +558,6 @@ fn runner(canvas: &mut Canvas, spec: &Spec, colors: &Colors) {
     canvas.fill(memory_tint(spec.memory, colors), 1., |x, y, _| {
         runner_coverage(frame, size, x, y)
     });
-    if spec.badge {
-        let scale = size as f32 / 16.;
-        let (cx, cy) = (13.2 * scale, 3. * scale);
-        canvas.erase(|x, y| disc(x, y, cx, cy, 3.7 * scale));
-        canvas.fill(colors.accent, 1., |x, y, _| disc(x, y, cx, cy, 2.5 * scale));
-    }
 }
 
 /// Exact quantized visual identity of a rendered live icon at `size` pixels.
@@ -599,27 +568,23 @@ pub(crate) enum VisualKey {
     Load {
         size: u32,
         light: bool,
-        badge: bool,
         columns: [u8; RECENT],
         newest_level: u8,
     },
     Share {
         size: u32,
         light: bool,
-        badge: bool,
         lit: Option<(u8, u8)>,
     },
     Number {
         size: u32,
         light: bool,
-        badge: bool,
         load: u8,
         level: u8,
     },
     Runner {
         size: u32,
         light: bool,
-        badge: bool,
         tier: u8,
         frame: u8,
     },
@@ -640,14 +605,12 @@ pub(crate) fn visual_key(spec: Spec, size: u32) -> VisualKey {
             VisualKey::Share {
                 size,
                 light: spec.light,
-                badge: spec.badge,
                 lit,
             }
         }
         (Look::Runner, _) => VisualKey::Runner {
             size,
             light: spec.light,
-            badge: spec.badge,
             tier: memory_tier(spec.memory),
             frame: (usize::from(spec.frame) % FRAMES) as u8,
         },
@@ -663,7 +626,6 @@ pub(crate) fn visual_key(spec: Spec, size: u32) -> VisualKey {
             VisualKey::Load {
                 size,
                 light: spec.light,
-                badge: spec.badge,
                 columns,
                 newest_level: if spec.recent[RECENT - 1].is_some() {
                     spec.level
@@ -675,7 +637,6 @@ pub(crate) fn visual_key(spec: Spec, size: u32) -> VisualKey {
         (Look::Number, Some(load)) => VisualKey::Number {
             size,
             light: spec.light,
-            badge: spec.badge,
             load: load.min(100),
             level: spec.level,
         },
@@ -699,10 +660,9 @@ pub(crate) fn render(spec: Spec, size: u32, text: &Text) -> Vec<u8> {
         (Look::Number, Some(load)) => {
             let load = load.min(100);
             let digits = load.to_string();
-            let room = if spec.badge { 11.6 } else { 16. };
             let font = (if digits.len() > 2 { 8. } else { 10.5 }) * scale;
             let rect = bar_rect(size, 1.5);
-            let area = [0., 0., room * scale, rect[1] - 0.5 * scale];
+            let area = [0., 0., 16. * scale, rect[1] - 0.5 * scale];
             if let Some(coverage) = text(&digits, area, font)
                 && coverage.len() == (size * size) as usize
             {
@@ -714,11 +674,6 @@ pub(crate) fn render(spec: Spec, size: u32, text: &Text) -> Vec<u8> {
                 canvas.fill(tint, 1., |_, _, index| f32::from(coverage[index]) / 255.);
             }
             bar(&mut canvas, rect, Some(load), spec.level, &colors);
-            if spec.badge {
-                let (cx, cy) = (13.2 * scale, 3. * scale);
-                canvas.erase(|x, y| disc(x, y, cx, cy, 3.7 * scale));
-                canvas.fill(colors.accent, 1., |x, y, _| disc(x, y, cx, cy, 2.5 * scale));
-            }
         }
     }
     canvas.rgba()
@@ -751,7 +706,6 @@ mod tests {
             memory: None,
             frame: 0,
             light,
-            badge: false,
         }
     }
 
@@ -854,33 +808,6 @@ mod tests {
             );
             assert_eq!(p, [ink[0], ink[1], ink[2], 255], "light={light}");
         }
-    }
-
-    #[test]
-    fn the_badge_sits_in_the_title_area() {
-        let size = 32;
-        let with = |badge| {
-            render(
-                Spec {
-                    badge,
-                    ..spec(Look::Load, Some(30), true)
-                },
-                size,
-                &none,
-            )
-        };
-        let badged = with(true);
-        let [cx, cy, r] = WINDOWS[3].badge;
-        // The dot in the accent, a clear ring around it.
-        let dot = pixel(&badged, size, cx as u32, cy as u32);
-        assert_eq!(dot, [0x00, 0x67, 0xc0, 255]);
-        let ring = pixel(&badged, size, (cx - r - 1.) as u32, cy as u32);
-        assert!(ring[3] < 40, "{ring:?}");
-        // Without the badge the tile is there.
-        assert_eq!(
-            pixel(&with(false), size, (cx - r - 1.) as u32, cy as u32)[3],
-            255
-        );
     }
 
     #[test]
@@ -1000,24 +927,6 @@ mod tests {
         // Before the first sample the icon is still the cat, in the ink.
         let before = dominant(&render(spec(Look::Runner, None, false), size, &none)).0;
         assert_eq!(before, rgb(0xffffff));
-    }
-
-    #[test]
-    fn the_runner_keeps_the_update_badge() {
-        let size = 32;
-        let plain = render(spec(Look::Runner, Some(30), true), size, &none);
-        let badged = render(
-            Spec {
-                badge: true,
-                ..spec(Look::Runner, Some(30), true)
-            },
-            size,
-            &none,
-        );
-        assert_ne!(plain, badged);
-        // The badge sits in the accent where the figure's does.
-        assert_eq!(pixel(&badged, size, 26, 6), [0x00, 0x67, 0xc0, 255]);
-        assert_ne!(pixel(&plain, size, 26, 6), [0x00, 0x67, 0xc0, 255]);
     }
 
     #[test]

@@ -7,7 +7,6 @@
     "motion": "動畫",
     "data": "資料與歷程",
     "rules": "規則",
-    "update": "更新",
     "transfer": "匯入與匯出"
   },
   "toggle": {
@@ -225,6 +224,12 @@
       "body": "授權記錄已遺失，無法確認原授權帳戶。修復將重新安裝服務檔案並授權給目前 Windows 帳戶（此帳戶下的其他程式均可呼叫，請僅於個人帳戶上操作），已啟用的工作管理員取代將先還原為 Windows 工作管理員。修復需要系統管理員授權。",
       "confirm": "修復並啟用",
       "action": "修復服務"
+    },
+    "serviceUpdate": {
+      "title": "更新特殊權限服務？",
+      "body": "特殊權限服務的版本為 {serviceVersion}，與 Argus {version} 不一致，部分功能可能無法使用。更新需要系統管理員授權。",
+      "bodyOlder": "特殊權限服務版本較舊，與 Argus {version} 不相容。更新前需要服務權限的操作與資料將暫時無法使用。更新需要系統管理員授權。",
+      "confirm": "更新服務"
     }
   },
   "taskManager": {
@@ -461,84 +466,11 @@
       "sentence": "{parts}。"
     }
   },
-  "update": {
-    "error": "無法儲存更新設定：{error}",
-    "status": {
-      "loading": "正在讀取更新狀態…",
-      "disabled": "不檢查更新",
-      "idle": "尚未檢查更新",
-      "checking": "正在檢查更新…",
-      "upToDate": "已是最新版本",
-      "available": "發現新版本 {version}",
-      "downloading": "正在下載 {version}",
-      "downloadingPercent": "正在下載 {version} · {percent}%",
-      "ready": "Argus {version} 已準備就緒",
-      "installing": "正在啟動 {version} 的安裝程式…",
-      "error": "更新失敗"
-    },
-    "current": "目前版本 {version} · {build}",
-    "detail": {
-      "ready": "安裝需要系統管理員授權；安裝期間 Argus 將結束，完成後自動重新啟動。",
-      "downloaded": "已下載 {received}，來自 {source}。",
-      "downloadedOf": "已下載 {received} / {total}，來自 {source}。",
-      "checked": "上次檢查：{time}。",
-      "checkedFrom": "上次檢查：{time}，來自 {source}。",
-      "source": "更新來自 GitHub Releases 或 Argus 官方鏡像，安裝前驗證安裝套件簽章。"
-    },
-    "restart": "重新啟動並更新",
-    "download": "前往下載",
-    "check": "檢查更新",
-    "auto": {
-      "title": "自動檢查更新",
-      "desc": "每天檢查一次，新版本在背景下載，安裝前需手動確認。"
-    },
-    "whatsNew": {
-      "title": "更新後顯示更新內容",
-      "desc": "關閉後僅在右下角提示已更新。",
-      "view": "檢視本版本更新"
-    },
-    "channel": {
-      "label": "更新通道",
-      "desc": "測試版提前提供新功能，穩定性可能不及穩定版。由測試版切換至穩定版後，需等到穩定版的版本號高於目前版本時才會更新。",
-      "stable": "穩定版",
-      "beta": "測試版"
-    },
-    "route": {
-      "label": "下載線路",
-      "desc": "加速 Proxy 由第三方提供，可得知本機的 IP 位址及所下載的檔案；安裝套件須通過簽章與版本號驗證。",
-      "auto": "自動（GitHub、官方鏡像、加速 Proxy）",
-      "direct": "僅連線 GitHub",
-      "proxy": "僅使用加速 Proxy"
-    },
-    "proxy": {
-      "label": "加速 Proxy",
-      "fallback": "GitHub 和官方鏡像均連線失敗時，依序嘗試此 Proxy 和其他內建 Proxy。",
-      "only": "所有更新請求均經由此 Proxy。",
-      "custom": "自訂…"
-    },
-    "custom": {
-      "title": "自訂 Proxy",
-      "desc": "新增在 GitHub 位址之前的前置詞，須使用 https，例如 https://example.com/。",
-      "label": "自訂 Proxy 位址",
-      "save": "儲存"
-    },
-    "star": {
-      "title": "Star 提醒",
-      "desc": "每天在視窗右下角提醒一次，邀請在 GitHub 上為 Argus 點亮 Star。"
-    },
-    "notify": {
-      "title": "有新版本時傳送通知",
-      "desc": "視窗隱藏在系統匣或未處於前景時，透過 Windows 通知提示新版本，按一下通知可檢視更新內容。關閉後僅在視窗中提示。",
-      "manual": "自動檢查更新已關閉，只在按一下「檢查更新」後提示新版本。",
-      "trayHidden": "系統匣圖示已隱藏，新版本改為開啟視窗後提示。"
-    }
-  },
   "about": {
     "tagline": "快速、現代、資訊豐富的 Windows 工作管理員。",
     "admin": "正在以系統管理員身分執行。",
     "service": "正在以標準權限執行；特殊權限服務已連線，可代為執行需要系統管理員權限的操作。",
     "standard": "正在以標準權限執行，部分系統處理程序的資訊與操作受限。",
-    "whatsNew": "更新內容",
     "quit": "結束 Argus",
     "support": "專案與支援",
     "links": {
@@ -554,11 +486,6 @@
         "discussions": "討論區",
         "releases": "發行版本"
       }
-    },
-    "onboarding": {
-      "title": "首次啟動導覽",
-      "desc": "重新檢視常用設定與使用秘訣。",
-      "open": "開啟導覽"
     },
     "community": {
       "title": "交流與意見反應",
@@ -652,7 +579,6 @@
     "currentAdmin": "目前處理程序：系統管理員權限",
     "currentStandard": "目前處理程序：一般權限",
     "restart": "切換後將重新啟動 Argus，並保留設定與歷程記錄。",
-    "afterOnboarding": "授權後可繼續完成導覽，結束導覽時重新啟動並套用權限。",
     "portableConfirm": {
       "title": "在免安裝版中開啟管理員執行？",
       "body": "開啟後會在工作排程器註冊持久化工作，並在 Program Files 下的 Argus Privileged 保留受保護複本。免安裝版沒有系統解除安裝入口，移動或刪除程式檔案前務必先關閉此開關或使用「清理系統元件」。日常使用建議改用安裝版。",
@@ -800,11 +726,6 @@
   "hardwareSupport": {
     "title": "硬體支援",
     "none": "未發現尚未支援的硬體。",
-    "found": "尚未支援：{items}",
-    "idle": "核心感測器連線後，才能識別尚未支援的處理器、主機板與記憶體。",
-    "disks": "磁碟在開啟其詳細資料頁後識別。",
-    "view": "檢視",
-    "submit": "提交支援資料",
     "table": "此處理器的擴充感測器尚未支援（{version}），缺少功耗上限、供電與記憶體頻率等讀數，其他讀數不受影響。",
     "tableModel": "擴充感測器（{version}）僅在其他型號的處理器上核對過，此型號尚未支援。缺少功耗上限、供電與記憶體頻率等讀數，其他讀數不受影響。",
     "vendor": "暫不支援此廠商的處理器，溫度與電壓等讀數無法使用。",
@@ -814,21 +735,6 @@
     "boardChip": "主機板的感測器晶片尚未支援（{id}），缺少主機板風扇轉速，其他讀數不受影響。",
     "memory": "此平台的記憶體控制器尚未支援（{kind}），缺少記憶體時序，其他讀數不受影響。",
     "disk": "此固態硬碟的型號尚未支援（{model}），缺少剩餘壽命與累計讀寫等統計，SMART 屬性仍可檢視。",
-    "usbBridge": "此 USB 磁碟的橋接晶片尚未支援（{id}），無法讀取硬碟的健康資訊。",
-    "intro": "以下是報告的全部內容，不含序號、帳戶名稱與路徑。Argus 不會自動上傳，請複製報告並貼到 GitHub 表單。",
-    "load": "在高負載時重新取樣一次，報告會同時保留閒置與負載兩組資料，更便於核對。",
-    "sampling": "正在取樣…",
-    "resample": "重新取樣",
-    "copy": "複製報告",
-    "open": "前往 GitHub 提交",
-    "report": "硬體支援報告",
-    "updateService": "特殊權限服務與 Argus 的版本不一致，請先在「設定 → 權限」中更新服務。",
-    "updateArgus": "有可用的新版本，可能已支援此硬體，請先更新 Argus。",
-    "sampleMissing": "報告未包含感測器的原始資料，仍可提交。",
-    "sampleBusy": "兩次取樣需間隔 10 秒，請稍後再試。",
-    "clear": "清除取樣",
-    "kept": "報告含 {groups} 組原始資料，畫面格數為 {frames}。",
-    "retryFailed": "本次取樣失敗，已保留先前的原始資料。",
-    "recopy": "報告已更新，請核對後重新複製。"
+    "usbBridge": "此 USB 磁碟的橋接晶片尚未支援（{id}），無法讀取硬碟的健康資訊。"
   }
 }

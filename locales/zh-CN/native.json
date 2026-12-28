@@ -47,7 +47,6 @@
   "tray": {
     "show": "显示 Argus",
     "quit": "退出",
-    "update": "更新到 {version}…",
     "tooltip": "CPU {cpu}%  内存 {memory}%"
   },
   "startup": {
@@ -67,32 +66,6 @@
     "pickFailed": "无法打开选择文件或文件夹的对话框。",
     "invalidInterval": "不支持此刷新间隔",
     "autostartNotInstalled": "此窗口由任务管理器替换打开，未找到已安装的 Argus，无法在此开启开机启动。请退出 Argus，直接运行 Argus 后再开启。"
-  },
-  "updater": {
-    "devBuild": "开发版不检查更新。",
-    "noPublicKey": "此版本没有配置更新签名公钥，无法验证更新。",
-    "proxyInvalid": "代理地址无效",
-    "proxyNotHttps": "代理地址必须以 https:// 开头",
-    "proxyQuery": "代理地址不能包含 ? 或 #",
-    "addressInvalid": "更新地址无效",
-    "signatureFailed": "更新包签名校验失败，已丢弃",
-    "notFound": "未找到更新信息",
-    "timeout": "连接超时",
-    "connectFailed": "无法连接",
-    "dnsFailed": "无法解析服务器地址",
-    "httpStatus": "服务器返回错误（HTTP {code}）",
-    "interrupted": "传输中断",
-    "redirects": "重定向次数过多",
-    "requestFailed": "请求未能完成",
-    "sourceFailed": "{source}：{error}",
-    "downloadFailed": "下载失败：{error}",
-    "nothingReady": "没有可安装的更新。",
-    "installerFailed": "无法启动安装程序：{error}",
-    "invalidVersion": "版本号无效",
-    "noDataFolder": "找不到保存更新的文件夹",
-    "saveFailed": "无法保存下载的更新：{error}",
-    "keptChanged": "已下载的更新包已被修改或删除，将重新下载。",
-    "cancelled": "已取消管理员授权，未安装更新。"
   },
   "core": {
     "connections": {

@@ -53,7 +53,7 @@ use crate::tasks::TaskError;
 static OUTDATED_LOGGED: AtomicBool = AtomicBool::new(false);
 static SENSOR_CHANGE: AtomicBool = AtomicBool::new(false);
 
-/// Application-layer failure independent of UI-only errors (such as hotkeys or updater transport).
+/// Application-layer failure independent of UI-only errors (such as hotkeys).
 #[derive(Debug, Clone)]
 pub enum AppActionError {
     Action(ActionError),
@@ -119,8 +119,6 @@ pub struct AppInfo {
     pub build_kind: BuildKind,
     pub windows: Option<String>,
     pub elevated: bool,
-    /// Relaunched by the installer of an update.
-    pub updated: bool,
     /// Started by the task manager replacement: the system may be struggling,
     /// so the UI holds back what is not urgent.
     pub task_manager: bool,
@@ -831,27 +829,6 @@ pub fn set_theme(store: &SettingsStore, shell: &dyn ShellPort, theme: Theme) -> 
     unsaved
 }
 
-pub fn complete_onboarding(store: &SettingsStore, version: u32) -> Result<(), String> {
-    store
-        .update(|s| s.onboarding = s.onboarding.max(version))
-        .map_err(|e| os_message::io_error(&e))?;
-    Ok(())
-}
-
-pub fn set_whats_new(store: &SettingsStore, enabled: bool) -> Result<(), String> {
-    store
-        .update(|s| s.whats_new = enabled)
-        .map_err(|e| os_message::io_error(&e))?;
-    Ok(())
-}
-
-pub fn set_update_notify(store: &SettingsStore, enabled: bool) -> Result<(), String> {
-    store
-        .update(|s| s.update_notify = enabled)
-        .map_err(|e| os_message::io_error(&e))?;
-    Ok(())
-}
-
 pub fn set_hardware_acceleration(
     store: &SettingsStore,
     graphics: &dyn GraphicsPort,
@@ -1422,36 +1399,6 @@ pub fn project_page(
         "discord" => manifest()["community"]["discord"].as_str()?.to_owned(),
         _ => return None,
     })
-}
-
-/// The hardware support form with its title and hardware code filled in. The
-/// report is pasted by the user and never part of the address.
-pub fn hardware_issue_page(repository: &str, title: &str, code: &str) -> String {
-    let encode = |value: &str| {
-        value
-            .bytes()
-            .map(|b| match b {
-                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
-                    char::from(b).to_string()
-                }
-                _ => format!("%{b:02X}"),
-            })
-            .collect::<String>()
-    };
-    format!(
-        "{repository}/issues/new?template=hardware_support.yml&title={}&code={}",
-        encode(title),
-        encode(code)
-    )
-}
-
-pub fn open_hardware_issue(
-    shell: &dyn ShellPort,
-    repository: &str,
-    title: &str,
-    code: &str,
-) -> Result<(), String> {
-    shell.open_url(&hardware_issue_page(repository, title, code))
 }
 
 pub fn open_sensor_driver_page(shell: &dyn ShellPort) -> Result<(), String> {
@@ -2048,21 +1995,6 @@ mod tests {
         assert_eq!(
             website_page("https://vincenzoallocca.dev", Locale::EnUs, "/"),
             "https://vincenzoallocca.dev/en/"
-        );
-    }
-
-    #[test]
-    fn a_hardware_issue_starts_with_its_title_and_code_only() {
-        let url = hardware_issue_page(
-            "https://github.com/example/argus",
-            "[适配] CPU & more · amd-smu:004C0007",
-            "amd-smu:004C0007#x&labels=y",
-        );
-        assert_eq!(
-            url,
-            "https://github.com/example/argus/issues/new?template=hardware_support.yml\
-             &title=%5B%E9%80%82%E9%85%8D%5D%20CPU%20%26%20more%20%C2%B7%20amd-smu%3A004C0007\
-             &code=amd-smu%3A004C0007%23x%26labels%3Dy"
         );
     }
 

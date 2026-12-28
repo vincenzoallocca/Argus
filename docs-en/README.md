@@ -30,7 +30,7 @@ For the project overview and download links, see the [English README](../readme/
   - [Animations](guide/settings/animation.md): window transitions, interface and chart animations, hardware acceleration, and rendering GPU
   - [Data and history](guide/settings/data.md): refresh rate, units, and history contents, limits, and storage location
   - [Rules](guide/settings/rules.md): automatically applying priority or efficiency mode when programs start
-  - [Updates](guide/settings/updates.md): checking and installing updates, release notifications, star reminder, and upgrading from older versions
+  - [Updates](guide/settings/updates.md): how to update and upgrading from older versions
 - [Common errors](guide/troubleshooting.md): errors and fixes for folder permissions, the privileged service, and running as administrator, plus recording and startup problems caused by NVIDIA driver profiles
 - [Metric definitions](guide/metrics.md): how memory, GPU, disk counters, and power usage are measured
 - [Hardware data sources and limits](guide/hardware-data.md): sensor sources, OS compatibility, and hardware coverage

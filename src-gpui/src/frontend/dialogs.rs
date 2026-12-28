@@ -11,7 +11,6 @@ mod process_actions;
 mod run_task;
 mod scrim;
 mod service_actions;
-mod support_report;
 mod toasts;
 
 pub(super) use frame::{Ask, DialogFrame, Modal, ModalKind};
@@ -140,11 +139,6 @@ impl Desktop {
     ) {
         self.close_menu(window, cx);
         self.close_select();
-        if self.held.settings.unread && matches!(kind, "onboarding" | "whatsnew") {
-            self.notify_toast(ToastKind::Info, label("app.settingsUnread"));
-            cx.notify();
-            return;
-        }
         if kind == "columns" {
             args = json!({"draft":columns::Preferences::load(&self.prefs),"category":"all","query":""});
             // The order list is laid out anew: nothing glides in from last time.
@@ -186,11 +180,6 @@ impl Desktop {
             }
             "rule" => {
                 self.set_settings_section("rules", window, cx);
-                return;
-            }
-            "proxy" => {
-                self.overlay.proxy_draft = Some(text(&args, "updateProxy").to_owned());
-                self.set_settings_section("update", window, cx);
                 return;
             }
             "sensors" => {
@@ -371,7 +360,6 @@ impl Desktop {
             "visibility" => (label("processes.visibility.edit"), String::new(), None),
             "featured" => (label("processes.featured.title"), String::new(), None),
             "note" => (label("common.marks.note"), name.clone(), None),
-            "update" => (String::new(), String::new(), None),
             "license" => (
                 "GNU Affero General Public License".into(),
                 include_str!("../../../LICENSE").into(),
@@ -413,24 +401,6 @@ impl Desktop {
                 String::new(),
                 None,
             ),
-            "hardwareSupport" => (
-                label("settings.hardwareSupport.report"),
-                String::new(),
-                None,
-            ),
-            "onboarding" => (
-                label("settings.about.onboarding.title"),
-                String::new(),
-                None,
-            ),
-            "whatsnew" => (
-                tr!(
-                    "updates.dialog.installed",
-                    version = env!("CARGO_PKG_VERSION")
-                ),
-                String::new(),
-                None,
-            ),
             _ => return,
         };
         let Some(modal_kind) = ModalKind::parse(kind) else {
@@ -438,24 +408,6 @@ impl Desktop {
         };
         let stacking = modal_kind.stacks();
         if !stacking {
-            let onboarding = self
-                .overlay
-                .modal
-                .iter()
-                .chain(&self.overlay.below)
-                .any(|m| m.kind == ModalKind::Onboarding);
-            if onboarding && modal_kind != ModalKind::Onboarding {
-                // Never on top of the onboarding, nor in its place: after it.
-                if !self
-                    .overlay
-                    .queued
-                    .iter()
-                    .any(|(queued, _)| *queued == modal_kind)
-                {
-                    self.overlay.queued.push((modal_kind, args));
-                }
-                return;
-            }
             self.close_all_modals(window, cx);
             self.overlay.forms.clear();
             match modal_kind {
@@ -533,29 +485,6 @@ impl Desktop {
         if at_once {
             self.confirm_dialog(window, cx);
             return;
-        }
-        if kind == "onboarding" {
-            self.request(
-                crate::app_command::AppCommand::PrivilegedServiceStatus,
-                Some(Answer::Privilege),
-                crate::app_command::RequestMeta::default(),
-                window,
-                cx,
-            );
-            self.request(
-                crate::app_command::AppCommand::TaskManagerStatus,
-                Some(Answer::Taskmgr),
-                crate::app_command::RequestMeta::default(),
-                window,
-                cx,
-            );
-            self.request(
-                crate::app_command::AppCommand::AdministratorStatus,
-                Some(Answer::Administrator),
-                crate::app_command::RequestMeta::default(),
-                window,
-                cx,
-            );
         }
         if kind == "filelock" && !paths.is_empty() {
             self.search_lockers(paths, window, cx);
@@ -720,17 +649,12 @@ impl Desktop {
             ModalKind::Columns if !in_input => self.apply_process_columns(window, cx),
             ModalKind::Columns => {}
             ModalKind::Note => self.confirm_dialog(window, cx),
-            ModalKind::Onboarding => self.onboarding_next(window, cx),
-            ModalKind::License
-            | ModalKind::Notices
-            | ModalKind::Shortcuts
-            | ModalKind::WhatsNew => self.close_overlay(window, cx),
+            ModalKind::License | ModalKind::Notices | ModalKind::Shortcuts => {
+                self.close_overlay(window, cx)
+            }
             ModalKind::HistoryRange => self.history_picker_apply(window, cx),
             ModalKind::Fonts => self.apply_font_pick(window, cx),
-            ModalKind::FileLock
-            | ModalKind::Update
-            | ModalKind::Inspector
-            | ModalKind::HardwareSupport => {}
+            ModalKind::FileLock | ModalKind::Inspector => {}
             _ => self.act(FrontendAction::Confirm, window, cx),
         }
     }
@@ -875,10 +799,6 @@ impl Desktop {
                 window,
                 cx,
             ),
-            ModalKind::Update => {
-                self.update_primary(window, cx);
-                return;
-            }
             ModalKind::Note => self.set_mark(
                 text(args, "key"),
                 "note",
@@ -1020,48 +940,33 @@ impl Desktop {
             )
     }
 
-    /// A determinate (`value`) or sweeping progress bar.
-    pub(in crate::frontend) fn progress_bar(&self, value: Option<f32>, _cx: &App) -> AnyElement {
+    /// A sweeping progress bar.
+    pub(in crate::frontend) fn progress_bar(&self) -> AnyElement {
         let p = self.nav.palette;
-        let track = div()
+        div()
             .relative()
             .w_full()
             .h(px(3.))
             .rounded(px(2.))
             .overflow_hidden()
-            .bg(p.accent.opacity(0.16));
-        match value {
-            Some(value) => track
-                .child(
-                    div()
-                        .absolute()
-                        .left_0()
-                        .top_0()
-                        .bottom_0()
-                        .w(relative(value.clamp(0., 1.)))
-                        .rounded(px(2.))
-                        .bg(p.accent),
-                )
-                .into_any_element(),
-            None => track
-                .child(
-                    div()
-                        .absolute()
-                        .top_0()
-                        .bottom_0()
-                        .w(relative(0.4))
-                        .rounded(px(2.))
-                        .bg(p.accent)
-                        .with_animation(
-                            "progress-sweep",
-                            Animation::new(Duration::from_millis(1400))
-                                .repeat()
-                                .with_easing(theme::ease_move),
-                            |bar, delta| bar.left(relative(-0.4 + 1.4 * delta)),
-                        ),
-                )
-                .into_any_element(),
-        }
+            .bg(p.accent.opacity(0.16))
+            .child(
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .w(relative(0.4))
+                    .rounded(px(2.))
+                    .bg(p.accent)
+                    .with_animation(
+                        "progress-sweep",
+                        Animation::new(Duration::from_millis(1400))
+                            .repeat()
+                            .with_easing(theme::ease_move),
+                        |bar, delta| bar.left(relative(-0.4 + 1.4 * delta)),
+                    ),
+            )
+            .into_any_element()
     }
 
     /// A process's own icon, or the generic app glyph.

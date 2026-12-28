@@ -96,7 +96,7 @@
     "holdHint": "Segure Ctrl na página Processos ou Desempenho para pausar brevemente",
     "interval": "Atualiza a cada {seconds} s",
     "version": "v{version}",
-    "versionHint": "Argus {version} · {build}\nClique para ver as novidades desta versão; clique com o botão direito para copiar o número da versão"
+    "versionHint": "Argus {version} · {build}\nClique para copiar o número da versão"
   },
   "star": {
     "title": "Dê uma estrela ao Argus no GitHub",
@@ -107,8 +107,6 @@
     "settings": "Abrir Configurações"
   },
   "portable": {
-    "title": "Esta é a versão portátil",
-    "body": "A versão portátil não tem atualizações no app, atalho no menu Iniciar nem entrada de desinstalação no Windows. Se você ativar o serviço privilegiado, o início como administrador ou a substituição do Gerenciador de Tarefas, limpe-os nas configurações antes de excluir o executável; a versão instalada é recomendada para uso diário (configurações e histórico são mantidos).",
     "website": "Baixar pelo site",
     "github": "Baixar pelo GitHub"
   },

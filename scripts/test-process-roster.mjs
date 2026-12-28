@@ -23,7 +23,7 @@ writeFileSync(join(config, "settings.json"), JSON.stringify({
   language: "zh-CN", theme: "dark", onboarding: 1,
   seenVersion: JSON.parse(readFileSync("resources/app.json")).version,
   history: false, hotkeyEnabled: false, kernelSensors: false,
-  updateCheck: false, closeToTray: false,
+  closeToTray: false,
 }));
 const probe = windowProbe().path;
 const child = spawn(probe, ["run", executable, "--hidden", "--test", "--identifier", identifier, "--stop-after", "90"], {

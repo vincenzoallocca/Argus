@@ -197,7 +197,7 @@ impl Desktop {
         if searching {
             result = result
                 .child(div().text_color(p.muted).child(label("fileLock.checking")))
-                .child(div().mt(px(10.)).child(self.progress_bar(None, cx)));
+                .child(div().mt(px(10.)).child(self.progress_bar()));
         } else if let Some(error) = modal.error.clone() {
             result = result.child(
                 div()

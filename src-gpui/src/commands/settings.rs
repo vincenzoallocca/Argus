@@ -32,7 +32,6 @@ fn settings_view_with(app: &Host, refresh_gpus: bool) -> SettingsView {
     if store.unread() {
         settings.history = false;
         settings.hotkey_enabled = false;
-        settings.update_check = false;
     }
     SettingsView {
         settings,
@@ -82,8 +81,6 @@ pub fn set_language(app: &Host, language: Language) -> (SettingsView, Unsaved) {
         app_commands::set_language(app.settings(), &HostShellPort(Some(app)), language, |loc| {
             crate::catalog::set_locale(loc);
         });
-    // The offered release's notes, in the new language where it has them.
-    crate::updater::language_changed(app);
     (settings_view(app), unsaved)
 }
 
@@ -107,7 +104,7 @@ pub fn save_change(app: &Host, unsaved: &Unsaved, command: &'static str) {
     }
 }
 
-/// The administrator start's state, for settings and onboarding.
+/// The administrator start's state, for settings.
 pub fn administrator_status(app: &Host) -> argus_service::admin::Status {
     crate::admin::status(app)
 }
@@ -116,33 +113,9 @@ pub fn administrator_status(app: &Host) -> argus_service::admin::Status {
 pub fn set_administrator_mode(
     app: &Host,
     enabled: bool,
-    defer: bool,
     repair: Option<bool>,
 ) -> Result<argus_service::admin::Status, Guided> {
-    crate::admin::set_mode(app, enabled, defer, repair)
-}
-
-/// Applies a deferred administrator start change.
-pub fn apply_administrator_mode(app: &Host) -> Result<(), Guided> {
-    crate::admin::apply_mode(app)
-}
-
-/// Records that the onboarding of `version` was completed or skipped.
-pub fn complete_onboarding(app: &Host, version: u32) -> Result<SettingsView, String> {
-    app_commands::complete_onboarding(app.settings(), version)?;
-    Ok(settings_view(app))
-}
-
-/// Whether the first start of a new version shows what it changed.
-pub fn set_whats_new(app: &Host, enabled: bool) -> Result<SettingsView, String> {
-    app_commands::set_whats_new(app.settings(), enabled)?;
-    Ok(settings_view(app))
-}
-
-/// Whether a Windows notification says that an update waits.
-pub fn set_update_notify(app: &Host, enabled: bool) -> Result<SettingsView, String> {
-    app_commands::set_update_notify(app.settings(), enabled)?;
-    Ok(settings_view(app))
+    crate::admin::set_mode(app, enabled, repair)
 }
 
 /// Draws the interface with the graphics card or, turned off, with the
@@ -160,8 +133,8 @@ pub fn set_graphics_adapter(app: &Host, adapter: GraphicsAdapter) -> Result<Sett
     Ok(settings_view_with(app, true))
 }
 
-/// Records that the first start of this version has been dealt with, so what
-/// it changed does not show again.
+/// Records that the first start of this version has been dealt with, so the
+/// service's update is not offered again.
 pub fn note_version_seen(app: &Host) -> Result<SettingsView, String> {
     app_commands::note_version_seen(app.settings(), env!("CARGO_PKG_VERSION"))?;
     Ok(settings_view(app))

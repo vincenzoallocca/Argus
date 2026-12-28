@@ -120,7 +120,6 @@ impl Desktop {
                 self.notify_toast(ToastKind::Success, tr!("startup.delete.done", name = name));
                 self.poll_page(window, cx);
             }
-            PendingCommand::Unit("complete_onboarding") => self.onboarding_saved(window, cx),
             PendingCommand::Unit("portable_cleanup") => {
                 if let AppReply::PortableCleanup(report) = reply {
                     self.portable_cleanup_finished(report.clone(), window, cx);

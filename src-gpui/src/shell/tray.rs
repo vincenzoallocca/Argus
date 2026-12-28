@@ -6,7 +6,6 @@ use std::time::{Duration, Instant};
 #[derive(Clone, Default)]
 pub(super) struct Update {
     pub title: String,
-    pub badge: bool,
     pub generation: u64,
     pub closed: bool,
     /// The icon is taken off the tray (`tray_visible` off) while Argus runs on.
@@ -29,18 +28,6 @@ pub(super) struct Update {
     pub light: bool,
     /// The system tooltip shows on hover; off, the hover card does.
     pub tip: bool,
-    /// The latest notification from the icon; the icon shows each one once.
-    pub notification: Option<Notification>,
-}
-
-/// A Windows notification from the tray icon (`NIF_INFO`).
-#[derive(Clone, Debug, Default, PartialEq)]
-pub(super) struct Notification {
-    /// Counts up from 1: a notification the icon has shown is not shown again
-    /// when the state is written for something else.
-    pub number: u64,
-    pub title: String,
-    pub text: String,
 }
 
 struct State {
@@ -259,33 +246,6 @@ impl Worker {
         });
     }
 
-    /// Shows a Windows notification from the icon, once. A hidden icon
-    /// shows none, nor keeps it for when it shows again.
-    pub fn notify(&self, title: &str, text: &str) {
-        self.update(|state, _, _| {
-            if state.hidden {
-                return false;
-            }
-            let number = state.notification.as_ref().map_or(0, |n| n.number) + 1;
-            state.notification = Some(Notification {
-                number,
-                title: title.to_owned(),
-                text: text.to_owned(),
-            });
-            true
-        });
-    }
-
-    pub fn badge(&self, badge: bool) {
-        self.update(|state, _, _| {
-            if state.badge == badge {
-                return false;
-            }
-            state.badge = badge;
-            true
-        });
-    }
-
     pub fn recreate(&self) {
         self.update(|state, _, _| {
             state.generation = state.generation.wrapping_add(1);
@@ -412,9 +372,6 @@ mod tests {
         }
         worker.style(true, TrayIcon::Number, true);
         worker.taskbar(true);
-        worker.badge(true);
-        worker.notify("first", "text");
-        worker.notify("second", "text");
         worker.recreate();
         assert!(started.elapsed() < Duration::from_millis(200));
         release.send(()).unwrap();
@@ -424,18 +381,12 @@ mod tests {
         );
         let last = results.recv_timeout(Duration::from_secs(2)).unwrap();
         assert_eq!(last.title, "19999");
-        assert!(last.badge && last.generation == 1);
+        assert_eq!(last.generation, 1);
         assert_eq!(last.load, Some(100));
         assert_eq!(last.memory, Some(100));
         // Readings sent while the shell was busy still reach the columns.
         assert_eq!(last.recent, [95, 96, 97, 98, 99, 100].map(Some));
         assert!(last.look == TrayIcon::Number && last.tip && last.light);
-        // Only the latest notification is left to show.
-        let notification = last.notification.expect("a notification");
-        assert_eq!(
-            (notification.number, notification.title.as_str()),
-            (2, "second")
-        );
         worker.shutdown(Duration::from_secs(1));
         assert!(results.recv_timeout(Duration::from_secs(2)).unwrap().closed);
     }
@@ -589,7 +540,7 @@ mod tests {
     }
 
     #[test]
-    fn a_hidden_icon_stays_still_drops_notifications_and_shows_the_latest_reading_again() {
+    fn a_hidden_icon_stays_still_and_shows_the_latest_reading_again() {
         let (seen, writes) = mpsc::channel();
         let worker = Worker::spawn(
             Update {
@@ -609,11 +560,10 @@ mod tests {
         // The first write takes the icon off; the runner does not step.
         assert!(writes.recv_timeout(Duration::from_secs(2)).unwrap().hidden);
         assert!(writes.recv_timeout(Duration::from_millis(150)).is_err());
-        // Readings and notifications wake nothing while it is hidden.
+        // Readings wake nothing while it is hidden.
         worker.reading("Argus\nCPU 7%", 7, 0, 30);
-        worker.notify("update", "text");
         assert!(writes.recv_timeout(Duration::from_millis(120)).is_err());
-        // Shown again: the latest reading, no notification from before.
+        // Shown again: the latest reading.
         worker.style(true, TrayIcon::Number, false);
         let shown = writes.recv_timeout(Duration::from_secs(2)).unwrap();
         assert!(!shown.hidden);
@@ -621,7 +571,6 @@ mod tests {
             (shown.title.as_str(), shown.load),
             ("Argus\nCPU 7%", Some(7))
         );
-        assert!(shown.notification.is_none());
         worker.shutdown(Duration::from_secs(1));
     }
 

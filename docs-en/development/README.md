@@ -67,7 +67,7 @@ When a module introduces a cycle, the check fails and prints the offending refer
 
 - Move shared types into a module both sides already depend on, keeping re-exports at the original path (for example, `error.rs` in `argus-core`).
 - When a lower layer needs to notify an upper layer, pass a callback from the upper layer at installation time (such as `window_motion::install`); place multi-module flows at the crate root (such as `exit_now` in the host).
-- Keep the top-level state owner referencing only state types that do not depend back on it: the host's `Host` references `hotkey.rs` and `update_state.rs`, while system integrations that need `Host` live in `shell/hotkey.rs` and `updater.rs`.
+- Keep the top-level state owner referencing only state types that do not depend back on it: the host's `Host` references `hotkey.rs`, while system integrations that need `Host` live in `shell/hotkey.rs`.
 
 The script scans source text for `crate::` and `super::` paths, excluding test-only code. Names used directly after `use super::*` are not counted, so the report is a lower bound on actual dependencies.
 

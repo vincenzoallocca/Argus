@@ -1,7 +1,6 @@
 //! User settings that the native side needs before the UI loads (language,
 //! theme, hotkey, close behavior, autostart, process rules, history recording,
-//! updates and what a new version shows first, onboarding), persisted as JSON
-//! in the app config dir.
+//! and the version last started), persisted as JSON in the app config dir.
 //!
 //! A save writes only what differs from the defaults (`saved`): a setting
 //! never changed follows the default of whichever version reads it, so a
@@ -30,8 +29,8 @@ use store::saved;
 pub use store::{HistoryLeftBehind, SettingsStore, SettingsView, Unsaved};
 
 pub const DEFAULT_HOTKEY: &str = "Ctrl+Alt+Escape";
-/// The cadences on offer while minimized or in the tray, ms (Settings and the
-/// onboarding offer the same list).
+/// The cadences on offer while minimized or in the tray, ms (Settings offers
+/// the same list).
 pub const BACKGROUND_INTERVALS: [u64; 6] = [500, 1000, 2000, 5000, 10_000, 30_000];
 pub const DEFAULT_BACKGROUND_INTERVAL: u64 = 5000;
 
@@ -194,28 +193,6 @@ pub use argus_core::monitors::{
     taskbar_name, taskbar_names, taskbar_swapped,
 };
 
-/// Which releases count as updates.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum UpdateChannel {
-    #[default]
-    Stable,
-    /// Prereleases as well as stable releases.
-    Beta,
-}
-
-/// How update requests reach GitHub.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum UpdateRoute {
-    /// GitHub first, then the proxies.
-    #[default]
-    Auto,
-    Direct,
-    /// Only the chosen proxy.
-    Proxy,
-}
-
 /// Groups of settings in it (the monitors, what history records) are saved
 /// without their defaults too: their structs read a missing field as its
 /// default (`#[serde(default)]`).
@@ -224,18 +201,17 @@ pub enum UpdateRoute {
 pub struct Settings {
     pub language: Language,
     pub theme: Theme,
-    /// The onboarding version last completed or skipped; 0 before the first.
-    /// The UI owns the numbering (`onboardingVersion` in resources/desktop.json).
+    /// Written by earlier versions with a first-run guide; kept so that one of
+    /// them reading this file again does not show it anew.
     pub onboarding: u32,
-    /// The version whose first start has been dealt with: its changes shown
-    /// or announced, or nothing to show (a fresh install). Empty until a
-    /// version that records it has run.
+    /// The version whose first start has been dealt with (the privileged
+    /// service's update offered). Empty until a version that records it has run.
     pub seen_version: String,
     /// Closing the window keeps Argus running in the tray.
     pub close_to_tray: bool,
     /// Whether the tray icon shows. Off, Argus still runs in the
-    /// background; its hover card, quick panel, menu and Windows
-    /// notifications go with the icon.
+    /// background; its hover card, quick panel and menu go with the
+    /// icon.
     pub tray_visible: bool,
     /// What the tray icon shows.
     pub tray_icon: TrayIcon,
@@ -282,18 +258,6 @@ pub struct Settings {
     pub kernel_sensors: bool,
     /// A reminder only. Never authorizes setup, replacement or sampling.
     pub sensor_setup_pending: bool,
-    /// Check for updates in the background.
-    pub update_check: bool,
-    /// Say in a Windows notification that an update waits while the window
-    /// is not the one in use; off, only the window says it once shown.
-    pub update_notify: bool,
-    pub update_channel: UpdateChannel,
-    pub update_route: UpdateRoute,
-    /// GitHub proxy prefix, e.g. `https://gh-proxy.com/`.
-    pub update_proxy: String,
-    /// Show what a new version changed on its first start; off, a notice
-    /// says it was updated instead.
-    pub whats_new: bool,
     /// Draw the interface with the graphics card; off, the system's software
     /// rasterizer draws it on the processor.
     pub hardware_acceleration: bool,
@@ -331,14 +295,6 @@ impl Default for Settings {
             history_processes: Recording::default().processes,
             kernel_sensors: false,
             sensor_setup_pending: false,
-            // Off in this fork: its releases carry no signed update manifest, so a
-            // check can only fail, after asking every proxy too.
-            update_check: false,
-            update_notify: true,
-            update_channel: UpdateChannel::default(),
-            update_route: UpdateRoute::default(),
-            update_proxy: crate::config::PROXY_PRESETS[0].into(),
-            whats_new: true,
             hardware_acceleration: true,
             graphics_adapter: GraphicsAdapter::default(),
         }
@@ -606,7 +562,7 @@ mod tests {
         }
         assert_eq!(store.get().onboarding, 8);
         // What was only changed in memory reaches the file with the next save.
-        store.update(|settings| settings.whats_new = false).unwrap();
+        store.update(|settings| settings.tray_card = false).unwrap();
         assert_eq!(SettingsStore::load(path).get().onboarding, 8);
         std::fs::remove_dir_all(directory).unwrap();
     }
@@ -1058,24 +1014,12 @@ mod tests {
     }
 
     #[test]
-    fn what_changed_shows_by_default_and_old_settings_have_seen_no_version() {
+    fn old_settings_have_seen_no_version() {
         let old: Settings =
             serde_json::from_str(r#"{"closeToTray": true, "onboarding": 1}"#).unwrap();
-        assert!(old.whats_new);
         assert_eq!(old.seen_version, "");
-        let saved: Settings =
-            serde_json::from_str(r#"{"whatsNew": false, "seenVersion": "0.2.0"}"#).unwrap();
-        assert!(!saved.whats_new);
+        let saved: Settings = serde_json::from_str(r#"{"seenVersion": "0.2.0"}"#).unwrap();
         assert_eq!(saved.seen_version, "0.2.0");
-    }
-
-    #[test]
-    fn update_notifications_are_on_until_turned_off() {
-        // Settings saved before the choice existed.
-        let old: Settings = serde_json::from_str(r#"{"updateCheck": true}"#).unwrap();
-        assert!(old.update_notify);
-        let saved: Settings = serde_json::from_str(r#"{"updateNotify": false}"#).unwrap();
-        assert!(!saved.update_notify);
     }
 
     #[test]
@@ -1461,7 +1405,7 @@ mod tests {
                 "trayInterval": 30000, "hotkey": "Ctrl+Alt+Escape", "hotkeyEnabled": true,
                 "rules": [], "history": true, "kernelSensors": false, "updateCheck": false,
                 "updateChannel": "stable", "updateRoute": "auto",
-                "updateProxy": crate::config::PROXY_PRESETS[0], "whatsNew": true,
+                "updateProxy": "https://proxy.example/", "whatsNew": true,
             }))
             .unwrap(),
         )

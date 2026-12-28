@@ -171,18 +171,6 @@ impl Desktop {
                     self.succeed_hotkey(true, String::new(), window, cx);
                 }
             }
-            "install_update" => {
-                self.overlay.busy.remove("install");
-            }
-            "set_update_settings" => {
-                if let AppReply::Settings(view) = reply {
-                    let proxy = view.settings.update_proxy.as_str();
-                    if crate::updater::PROXY_PRESETS.contains(&proxy) {
-                        self.overlay.proxy_draft = None;
-                        self.overlay.inputs.remove("proxyDraft");
-                    }
-                }
-            }
             "export_config" => {
                 self.overlay.busy.remove("configTransfer");
                 self.notify_toast(ToastKind::Success, label("settings.transfer.exported"));
@@ -330,10 +318,6 @@ impl Desktop {
                     cx,
                 );
             }
-            "complete_onboarding" | "apply_administrator_mode" => {
-                self.overlay.busy.remove("onboarding");
-                self.notify_toast(ToastKind::Error, wrapped("onboarding.saveFailed"));
-            }
             "clear_history" => {
                 self.overlay.busy.remove("clearHistory");
                 self.notify_toast(
@@ -374,16 +358,6 @@ impl Desktop {
                     self.finish_hotkey(true, true, window, cx);
                 }
             }
-            "install_update" => {
-                self.overlay.busy.remove("install");
-                if matches!(error, HostActionError::Install(err) if err.cancelled) {
-                    self.notify_toast_for(ToastKind::Info, message.to_owned(), 4000);
-                } else {
-                    self.overlay
-                        .errors
-                        .insert("install".into(), message.to_owned().into());
-                }
-            }
             // Both take effect before they are saved (`OnMain::Saving`): a
             // failure here is the save alone, the switch stands.
             "set_language" => {
@@ -418,9 +392,6 @@ impl Desktop {
             }
             "history_open_dir" => self.notify_toast(ToastKind::Error, message.to_owned()),
             "set_rules" => self.notify_toast(ToastKind::Error, wrapped("settings.rules.error")),
-            "set_update_settings" | "set_whats_new" | "set_update_notify" => {
-                self.notify_toast(ToastKind::Error, wrapped("settings.update.error"))
-            }
             "set_hardware_acceleration" => self.notify_toast(
                 ToastKind::Error,
                 wrapped("settings.motion.acceleration.error"),

@@ -7,7 +7,6 @@
     "motion": "Animazioni",
     "data": "Dati e cronologia",
     "rules": "Regole",
-    "update": "Aggiornamenti",
     "transfer": "Importa ed esporta"
   },
   "toggle": {
@@ -247,6 +246,12 @@
       "body": "Mancano i dati di autorizzazione, quindi non è possibile verificare l'account autorizzato in precedenza. La riparazione reinstalla i file del servizio e autorizza l'account di Windows attuale (anche gli altri programmi di questo account potranno usarlo: procedi solo su un account personale). Se Argus ha sostituito Gestione attività, prima viene ripristinata quella di Windows. Serve l'autorizzazione di amministratore.",
       "confirm": "Ripara e attiva",
       "action": "Ripara servizio"
+    },
+    "serviceUpdate": {
+      "title": "Aggiornare il servizio privilegiato?",
+      "body": "Il servizio privilegiato ha la versione {serviceVersion}, diversa da Argus {version}. Alcune funzioni potrebbero non andare. Per aggiornarlo serve l'autorizzazione di amministratore.",
+      "bodyOlder": "Il servizio privilegiato è più vecchio e non compatibile con Argus {version}. Finché non lo aggiorni, le azioni e i dati che lo usano non sono disponibili. Serve l'autorizzazione di amministratore.",
+      "confirm": "Aggiorna servizio"
     }
   },
   "taskManager": {
@@ -511,84 +516,11 @@
       "sentence": "{parts}."
     }
   },
-  "update": {
-    "error": "Impossibile salvare le impostazioni degli aggiornamenti: {error}",
-    "status": {
-      "loading": "Lettura dello stato degli aggiornamenti…",
-      "disabled": "Gli aggiornamenti non vengono cercati",
-      "idle": "Aggiornamenti non ancora cercati",
-      "checking": "Ricerca di aggiornamenti…",
-      "upToDate": "Argus è aggiornato",
-      "available": "Nuova versione disponibile: {version}",
-      "downloading": "Download della {version}",
-      "downloadingPercent": "Download della {version} · {percent}%",
-      "ready": "Argus {version} è pronto",
-      "installing": "Avvio dell'installazione della {version}…",
-      "error": "Aggiornamento non riuscito"
-    },
-    "current": "Versione attuale {version} · {build}",
-    "detail": {
-      "ready": "Serve l'autorizzazione di amministratore. Argus si chiude durante l'installazione e si riapre alla fine.",
-      "downloaded": "Scaricati {received} da {source}.",
-      "downloadedOf": "Scaricati {received} di {total} da {source}.",
-      "checked": "Ultimo controllo: {time}.",
-      "checkedFrom": "Ultimo controllo: {time}, da {source}.",
-      "source": "Gli aggiornamenti vengono da GitHub Releases o dal mirror ufficiale di Argus. Prima di installare, Argus verifica la firma del programma di installazione."
-    },
-    "restart": "Riavvia e aggiorna",
-    "download": "Scarica",
-    "check": "Cerca aggiornamenti",
-    "auto": {
-      "title": "Cerca aggiornamenti in automatico",
-      "desc": "Controlla una volta al giorno. Le nuove versioni si scaricano in background e si installano solo dopo la tua conferma."
-    },
-    "whatsNew": {
-      "title": "Mostra le novità dopo un aggiornamento",
-      "desc": "Se disattivato, un avviso in basso a destra dice solo che Argus è stato aggiornato.",
-      "view": "Vedi le novità di questa versione"
-    },
-    "channel": {
-      "label": "Canale di aggiornamento",
-      "desc": "Beta riceve prima le novità, ma può essere meno stabile di Stabile. Passando da Beta a Stabile, Argus si aggiorna solo quando esce una versione stabile più recente di quella attuale.",
-      "stable": "Stabile",
-      "beta": "Beta"
-    },
-    "route": {
-      "label": "Origine dei download",
-      "desc": "I proxy GitHub sono gestiti da terzi e possono vedere l'indirizzo IP di questo PC e i file che scarica. I programmi di installazione devono comunque superare i controlli di firma e versione.",
-      "auto": "Automatica (GitHub, mirror ufficiale, poi proxy)",
-      "direct": "Solo GitHub",
-      "proxy": "Solo proxy GitHub"
-    },
-    "proxy": {
-      "label": "Proxy GitHub",
-      "fallback": "Se GitHub e il mirror ufficiale non sono raggiungibili, Argus prova questo proxy e poi gli altri integrati.",
-      "only": "Tutte le richieste di aggiornamento passano da questo proxy.",
-      "custom": "Personalizzato…"
-    },
-    "custom": {
-      "title": "Proxy personalizzato",
-      "desc": "Un prefisso aggiunto davanti agli indirizzi GitHub. Deve usare https, ad esempio https://example.com/.",
-      "label": "Indirizzo del proxy personalizzato",
-      "save": "Salva"
-    },
-    "star": {
-      "title": "Promemoria della stella",
-      "desc": "Una volta al giorno mostra in basso a destra una scheda che invita a mettere una stella su GitHub."
-    },
-    "notify": {
-      "title": "Avvisami quando c'è un aggiornamento",
-      "desc": "Quando la finestra è nell'area di notifica o non è in primo piano, una notifica di Windows segnala le nuove versioni. Fai clic per vedere le novità. Se disattivato, l'avviso compare solo nella finestra.",
-      "manual": "La ricerca automatica è disattivata: le nuove versioni vengono segnalate solo dopo un clic su Cerca aggiornamenti.",
-      "trayHidden": "L'icona nell'area di notifica è nascosta: le nuove versioni vengono segnalate quando apri la finestra."
-    }
-  },
   "about": {
     "tagline": "Una gestione attività per Windows veloce, moderna e ricca di informazioni.",
     "admin": "In esecuzione come amministratore.",
     "service": "In esecuzione come utente standard. Il servizio privilegiato è collegato ed esegue le azioni che richiedono i diritti di amministratore.",
     "standard": "In esecuzione come utente standard. Informazioni e azioni su alcuni processi di sistema sono limitate.",
-    "whatsNew": "Novità",
     "quit": "Esci da Argus",
     "support": "Progetto e assistenza",
     "links": {
@@ -604,11 +536,6 @@
         "discussions": "Discussioni",
         "releases": "Versioni"
       }
-    },
-    "onboarding": {
-      "title": "Guida iniziale",
-      "desc": "Rivedi le impostazioni principali e i suggerimenti.",
-      "open": "Apri la guida"
     },
     "community": {
       "title": "Commenti e comunità",
@@ -702,7 +629,6 @@
     "currentAdmin": "Processo attuale: amministratore",
     "currentStandard": "Processo attuale: autorizzazioni standard",
     "restart": "Quando cambi, Argus si riavvia mantenendo impostazioni e cronologia.",
-    "afterOnboarding": "Dopo l'autorizzazione continua la configurazione. Alla fine Argus si riavvia con le autorizzazioni scelte.",
     "portableConfirm": {
       "title": "Attivare l'esecuzione come amministratore nella versione portatile?",
       "body": "Registra un'attività permanente nell'Utilità di pianificazione e tiene una copia protetta in Program Files\\Argus Privileged. La versione portatile non compare tra le app da disinstallare di Windows: prima di spostare o eliminare questo file disattiva l'opzione o usa “Pulisci componenti di sistema”. Per l'uso di tutti i giorni è consigliata la versione da installare.",
@@ -832,11 +758,6 @@
   "hardwareSupport": {
     "title": "Hardware supportato",
     "none": "Nessun hardware non supportato.",
-    "found": "Non ancora supportato: {items}",
-    "idle": "Processori, schede madri e memorie non supportati si riconoscono quando i sensori kernel sono collegati.",
-    "disks": "I dischi vengono controllati quando apri la loro pagina dei dettagli.",
-    "view": "Mostra",
-    "submit": "Invia i dati dell'hardware",
     "table": "I sensori estesi di questo processore non sono ancora supportati ({version}). Mancano limiti di potenza, linee di alimentazione e frequenze della memoria; gli altri valori non cambiano.",
     "tableModel": "I sensori estesi ({version}) sono stati verificati solo su altri modelli di processore; questo modello non è ancora supportato. Mancano limiti di potenza, linee di alimentazione e frequenze della memoria; gli altri valori non cambiano.",
     "vendor": "I processori di questo produttore non sono ancora supportati. Valori come temperatura e tensione non sono disponibili.",
@@ -846,21 +767,6 @@
     "boardChip": "Il chip dei sensori di questa scheda madre non è ancora supportato ({id}). Mancano le ventole della scheda madre; gli altri valori non cambiano.",
     "memory": "Il controller di memoria di questa piattaforma non è ancora supportato ({kind}). Mancano i timing della memoria; gli altri valori non cambiano.",
     "disk": "Questo modello di SSD non è ancora supportato ({model}). Mancano dati come vita rimanente e totali letti e scritti; gli attributi SMART si vedono comunque.",
-    "usbBridge": "Il chip bridge di questo disco USB non è ancora supportato ({id}). Le informazioni sulla salute del disco non sono leggibili.",
-    "intro": "Questo è il rapporto completo. Non contiene numeri di serie, nomi di account o percorsi. Argus non invia nulla: copia il rapporto e incollalo nel modulo su GitHub.",
-    "load": "Ripeti la lettura sotto carico: il rapporto conserva entrambe, e i valori a riposo e sotto carico si confrontano meglio.",
-    "sampling": "Lettura…",
-    "resample": "Leggi di nuovo",
-    "copy": "Copia rapporto",
-    "open": "Apri il modulo GitHub",
-    "report": "Rapporto sull'hardware",
-    "updateService": "Il servizio privilegiato non ha la stessa versione di Argus. Aggiorna prima il servizio in Impostazioni → Autorizzazioni.",
-    "updateArgus": "È disponibile una versione più recente che forse supporta già questo hardware. Aggiorna prima Argus.",
-    "sampleMissing": "Il rapporto non contiene dati grezzi dei sensori. Puoi inviarlo comunque.",
-    "sampleBusy": "Attendi 10 secondi tra una lettura e l'altra, poi riprova.",
-    "clear": "Cancella letture",
-    "kept": "Letture grezze in questo rapporto: {groups}. Fotogrammi per lettura: {frames}.",
-    "retryFailed": "Lettura non riuscita. Il rapporto contiene ancora i dati grezzi precedenti.",
-    "recopy": "Il rapporto è cambiato. Controllalo e copialo di nuovo."
+    "usbBridge": "Il chip bridge di questo disco USB non è ancora supportato ({id}). Le informazioni sulla salute del disco non sono leggibili."
   }
 }

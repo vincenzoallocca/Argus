@@ -48,7 +48,6 @@ writeFileSync(
     history: false,
     hotkeyEnabled: false,
     kernelSensors: false,
-    updateCheck: false,
     closeToTray: false,
   }),
 );

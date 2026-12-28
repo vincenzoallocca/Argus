@@ -4,7 +4,7 @@ This guide walks through downloading, installing, and launching Argus for the fi
 
 ## 1. Download and install
 
-The installed version supports in-app updates and is recommended for most users. Follow these steps to install:
+The installed version is recommended for most users. Follow these steps to install:
 
 1. Open the [official download page](https://argustask.com/download/) and download the installer matching your PC's architecture: `Argus_<version>_x64-setup.exe` for x64 PCs or `Argus_<version>_arm64-setup.exe` for ARM64 PCs.
 2. Run the installer and approve the Windows administrator prompt.
@@ -13,20 +13,16 @@ The installed version supports in-app updates and is recommended for most users.
 
 Argus can also be used without installing: the portable version is a single executable. See [Choosing a version](install.md#choosing-a-version) for differences between the two editions.
 
-## 2. Complete the welcome guide
+## 2. Adjust the essentials
 
-On first launch, Argus opens the welcome guide to configure the essentials:
+On first launch, Argus opens the main window directly. Common options are in **Settings** and on the **Components** page, and changes are saved immediately:
 
 1. Display language and theme.
 2. Navigation position, interface animations, chart animations, and refresh rate.
 3. Starting when signing in to Windows, keeping Argus running in the background when closed, and the shortcut to show or hide the window.
 4. Tray icon style, plus whether to enable the taskbar monitor and desktop monitor.
-5. Automatic update checks, release notifications, update channel, and download source.
-6. Optional running as administrator, privileged service, and kernel sensors.
-7. Whether to replace Windows Task Manager with Argus.
-8. Tips for common actions.
-
-Changes on each step are saved immediately. Click **Skip** or press Esc on any step to finish the guide; it can be reopened anytime from the **About** page.
+5. Optional running as administrator, privileged service, and kernel sensors.
+6. Whether to replace Windows Task Manager with Argus.
 
 > [!TIP]
 > If you are not sure whether you need the privileged service, kernel sensors, or Task Manager replacement, skip those steps for now and turn them on later in **Settings**.
@@ -76,7 +72,7 @@ While running, Argus records a frame of readings every 5 seconds and keeps 30 da
 
 ## 7. Keep running in the background
 
-By default, closing the window leaves Argus in the notification area (system tray) so sampling, history recording, and rules keep working. The tray icon defaults to the app icon; changing it to **Trend**, **Share**, **Number**, or **Runner** in the welcome guide or on the **Components** page displays live CPU usage in the tray. Press Ctrl+Alt+Esc anytime to show or hide the window.
+By default, closing the window leaves Argus in the notification area (system tray) so sampling, history recording, and rules keep working. The tray icon defaults to the app icon; changing it to **Trend**, **Share**, **Number**, or **Runner** on the **Components** page displays live CPU usage in the tray. Press Ctrl+Alt+Esc anytime to show or hide the window.
 
 ## Frequently asked questions
 

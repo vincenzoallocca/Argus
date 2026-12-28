@@ -36,7 +36,6 @@ for (const hidden of [false, true]) {
       hotkeyEnabled: false,
       history: false,
       kernelSensors: false,
-      updateCheck: false,
       rules: [],
       onboarding: 1,
       seenVersion: app.version,

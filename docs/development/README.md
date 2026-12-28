@@ -67,7 +67,7 @@ rustup override set stable-x86_64-pc-windows-msvc
 
 - 两个模块共用的类型移到二者都依赖的模块，原路径保留重导出，如 `argus-core` 的 `error.rs`。
 - 下层模块需要通知上层时，由上层在安装时传入回调（如 `window_motion::install`）；跨多个模块的流程放在 crate 根，如宿主的 `exit_now`。
-- 持有全部状态的对象只引用不依赖它的状态类型：宿主的 `Host` 引用 `hotkey.rs` 与 `update_state.rs`，用到 `Host` 的系统接入放在 `shell/hotkey.rs` 与 `updater.rs`。
+- 持有全部状态的对象只引用不依赖它的状态类型：宿主的 `Host` 引用 `hotkey.rs`，用到 `Host` 的系统接入放在 `shell/hotkey.rs`。
 
 脚本从源码文本中读取 `crate::` 与 `super::` 路径，不含仅在测试中编译的代码。经 `use super::*` 引入后直接使用的名称不计入，结果是实际依赖的下限。
 

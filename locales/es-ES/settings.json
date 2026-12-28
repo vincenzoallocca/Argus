@@ -7,7 +7,6 @@
     "motion": "Animaciones",
     "data": "Datos e historial",
     "rules": "Reglas",
-    "update": "Actualizaciones",
     "transfer": "Importación y exportación"
   },
   "toggle": {
@@ -247,6 +246,12 @@
       "body": "Falta el registro de autorización y no se puede verificar la cuenta autorizada originalmente. La reparación reinstala los archivos del servicio y lo autoriza para la cuenta actual de Windows (otros programas de esta cuenta también podrán invocarlo; continúe solo en una cuenta personal). Si el Administrador de tareas estaba sustituido, se restaurará primero. Requiere autorización de administrador.",
       "confirm": "Reparar y habilitar",
       "action": "Reparar servicio"
+    },
+    "serviceUpdate": {
+      "title": "¿Actualizar el servicio privilegiado?",
+      "body": "El servicio privilegiado es la versión {serviceVersion}, que no coincide con Argus {version}. Es posible que algunas funciones no funcionen. La actualización requiere permiso de administrador.",
+      "bodyOlder": "El servicio privilegiado es más antiguo y no es compatible con Argus {version}. Las acciones y datos que dependen del servicio no estarán disponibles hasta actualizarlo. Requiere autorización de administrador.",
+      "confirm": "Actualizar servicio"
     }
   },
   "taskManager": {
@@ -511,84 +516,11 @@
       "sentence": "{parts}."
     }
   },
-  "update": {
-    "error": "No se pudo guardar la configuración de actualización: {error}",
-    "status": {
-      "loading": "Leyendo el estado de actualización…",
-      "disabled": "No se buscan actualizaciones",
-      "idle": "Aún no se han buscado actualizaciones",
-      "checking": "Buscando actualizaciones…",
-      "upToDate": "Argus está actualizado",
-      "available": "Nueva versión disponible: {version}",
-      "downloading": "Descargando {version}",
-      "downloadingPercent": "Descargando {version} · {percent} %",
-      "ready": "Argus {version} está listo",
-      "installing": "Iniciando el instalador de {version}…",
-      "error": "Error en la actualización"
-    },
-    "current": "Versión actual {version} · {build}",
-    "detail": {
-      "ready": "La instalación requiere permiso de administrador. Argus se cierra durante la instalación y se reinicia cuando termina.",
-      "downloaded": "Descargado {received} de {source}.",
-      "downloadedOf": "Se han descargado {received} de {total} desde {source}.",
-      "checked": "Última comprobación: {time}.",
-      "checkedFrom": "Última comprobación: {time}, de {source}.",
-      "source": "Las actualizaciones proceden de GitHub Releases o del servidor espejo oficial de Argus. Se verifica la firma del instalador antes de instalar."
-    },
-    "restart": "Reiniciar y actualizar",
-    "download": "Descargar",
-    "check": "Buscar actualizaciones",
-    "auto": {
-      "title": "Buscar actualizaciones automáticamente",
-      "desc": "Comprueba una vez al día. Las nuevas versiones se descargan en segundo plano y se instalan solo después de la confirmación."
-    },
-    "whatsNew": {
-      "title": "Mostrar novedades después de actualizar",
-      "desc": "Al desactivarlo, solo aparece un aviso de actualización en la esquina inferior derecha.",
-      "view": "Ver cambios de esta versión"
-    },
-    "channel": {
-      "label": "Canal de actualizaciones",
-      "desc": "Beta obtiene nuevas funciones antes, pero puede ser menos estable que Estable. Después de cambiar de Beta a Estable, Argus se actualiza solo una vez que una versión estable es más nueva que la actual.",
-      "stable": "Estable",
-      "beta": "Beta"
-    },
-    "route": {
-      "label": "Origen de descarga",
-      "desc": "Los proxies de GitHub son operados por terceros y pueden conocer la dirección IP de este equipo y los archivos que descarga. Los instaladores deben superar la comprobación de firma y de versión.",
-      "auto": "Automático (GitHub, espejo oficial, luego proxies)",
-      "direct": "GitHub solamente",
-      "proxy": "Solo mediante proxy de GitHub"
-    },
-    "proxy": {
-      "label": "Proxy de GitHub",
-      "fallback": "Si fallan GitHub y el servidor espejo oficial, Argus prueba este proxy y después los demás proxies integrados.",
-      "only": "Todas las solicitudes de actualización pasan por este proxy.",
-      "custom": "Personalizado…"
-    },
-    "custom": {
-      "title": "Proxy personalizado",
-      "desc": "Prefijo que se añade a las direcciones de GitHub. Debe usar https, por ejemplo, https://example.com/.",
-      "label": "Dirección del proxy personalizado",
-      "save": "Guardar"
-    },
-    "star": {
-      "title": "Recordatorio de estrella",
-      "desc": "Muestra una vez al día una tarjeta en la esquina inferior derecha de la ventana que invita a dar una estrella en GitHub."
-    },
-    "notify": {
-      "title": "Notificar las nuevas versiones",
-      "desc": "Mientras la ventana está oculta en la bandeja o no está en primer plano, una notificación de Windows avisa de las nuevas versiones. Haga clic en ella para ver las novedades. Si se desactiva, solo la ventana muestra el aviso.",
-      "manual": "La búsqueda automática de actualizaciones está desactivada: las nuevas versiones solo se anuncian tras hacer clic en «Buscar actualizaciones».",
-      "trayHidden": "El icono de la bandeja está oculto: las nuevas versiones se anuncian en la ventana al abrirla."
-    }
-  },
   "about": {
     "tagline": "Un administrador de tareas para Windows rápido, moderno y con información detallada.",
     "admin": "Ejecutándose como administrador.",
     "service": "Ejecutándose como usuario estándar. El servicio privilegiado está conectado y realiza acciones que necesitan derechos de administrador.",
     "standard": "Ejecutándose como usuario estándar. La información y las acciones para algunos procesos del sistema son limitadas.",
-    "whatsNew": "Novedades",
     "quit": "Salir de Argus",
     "support": "Proyecto y soporte",
     "links": {
@@ -604,11 +536,6 @@
         "discussions": "Discusiones",
         "releases": "Versiones"
       }
-    },
-    "onboarding": {
-      "title": "Guía de bienvenida",
-      "desc": "Revise nuevamente las configuraciones y consejos esenciales.",
-      "open": "Abrir guía"
     },
     "community": {
       "title": "Comentarios y comunidad",
@@ -702,7 +629,6 @@
     "currentAdmin": "Proceso actual: administrador",
     "currentStandard": "Proceso actual: permisos estándar",
     "restart": "Argus se reinicia después de cambiar, manteniendo la configuración y el historial.",
-    "afterOnboarding": "Tras autorizar, puede continuar con la guía. Al finalizarla, Argus se reinicia para aplicar los permisos seleccionados.",
     "portableConfirm": {
       "title": "¿Activar la ejecución como administrador en la versión portátil?",
       "body": "Esto registra una tarea persistente en el Programador de tareas y guarda una copia protegida en Program Files\\Argus Privileged. La versión portátil no tiene entrada de desinstalación en Windows; desactívala o usa «Limpiar componentes del sistema» antes de mover o eliminar este archivo. Para uso diario se recomienda el instalador.",
@@ -832,11 +758,6 @@
   "hardwareSupport": {
     "title": "Compatibilidad de hardware",
     "none": "No se ha encontrado hardware sin compatibilidad.",
-    "found": "Aún sin compatibilidad: {items}",
-    "idle": "Los procesadores, placas base y memorias sin compatibilidad se identifican cuando los sensores del kernel están conectados.",
-    "disks": "Los discos se comprueban al abrir su página de detalles.",
-    "view": "Ver",
-    "submit": "Enviar datos del hardware",
     "table": "Los sensores extendidos de este procesador aún no son compatibles ({version}). Faltan los límites de potencia, la alimentación y las frecuencias de memoria; las demás lecturas no se ven afectadas.",
     "tableModel": "Los sensores extendidos ({version}) solo se han comprobado en otros modelos de procesador; este modelo aún no es compatible. Faltan los límites de potencia, la alimentación y las frecuencias de memoria; las demás lecturas no se ven afectadas.",
     "vendor": "Los procesadores de este fabricante aún no son compatibles. Las lecturas como la temperatura y el voltaje no están disponibles.",
@@ -846,21 +767,6 @@
     "boardChip": "El chip de sensores de esta placa base aún no es compatible ({id}). Faltan las velocidades de los ventiladores de la placa; las demás lecturas no se ven afectadas.",
     "memory": "El controlador de memoria de esta plataforma aún no es compatible ({kind}). Faltan las temporizaciones de memoria; las demás lecturas no se ven afectadas.",
     "disk": "Este modelo de SSD aún no es compatible ({model}). Faltan datos como la vida restante y el total leído y escrito; los atributos de SMART se siguen mostrando.",
-    "usbBridge": "El chip puente de este disco USB aún no es compatible ({id}). No se puede leer la información de estado de la unidad.",
-    "intro": "Este es el informe completo. No contiene números de serie, nombres de cuenta ni rutas. Argus no envía nada: copie el informe y péguelo en el formulario de GitHub.",
-    "load": "Repita el muestreo con carga alta: el informe conserva ambos conjuntos, y así es más fácil comprobar los valores en reposo y con carga.",
-    "sampling": "Muestreando…",
-    "resample": "Repetir muestreo",
-    "copy": "Copiar informe",
-    "open": "Abrir formulario de GitHub",
-    "report": "Informe de compatibilidad de hardware",
-    "updateService": "El servicio privilegiado no tiene la misma versión que Argus. Actualice primero el servicio en Configuración → Permisos.",
-    "updateArgus": "Hay una versión más reciente que quizá ya sea compatible con este hardware. Actualice Argus primero.",
-    "sampleMissing": "El informe no incluye datos sin procesar de los sensores, pero puede enviarse igualmente.",
-    "sampleBusy": "Espere 10 segundos entre muestreos y vuelva a intentarlo.",
-    "clear": "Borrar muestras",
-    "kept": "Muestras sin procesar en el informe: {groups}. Fotogramas por muestra: {frames}.",
-    "retryFailed": "El muestreo falló. El informe conserva los datos sin procesar anteriores.",
-    "recopy": "El informe ha cambiado. Revísalo y vuelve a copiarlo."
+    "usbBridge": "El chip puente de este disco USB aún no es compatible ({id}). No se puede leer la información de estado de la unidad."
   }
 }

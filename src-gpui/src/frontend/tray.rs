@@ -29,7 +29,6 @@ use super::units::{ByteUnit, ByteUnitExt, GIGA};
 use super::*;
 use crate::settings::TrayMenu;
 use crate::shell::{Anchor, WindowHandle};
-use crate::updater::UpdatePhase;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::frontend) enum Kind {
@@ -192,7 +191,6 @@ pub(in crate::frontend) struct Readings {
     sent: String,
     tiles: [Tile; 4],
     busiest: Vec<Busy>,
-    update: Option<String>,
     paused: bool,
     version: String,
     /// A right click opens the menu rather than the panel (the card's hint).
@@ -210,7 +208,6 @@ pub(in crate::frontend) struct Readings {
 #[derive(Clone)]
 enum Ask {
     Open,
-    Update,
     Pause,
     Settings,
     Quit,
@@ -827,7 +824,6 @@ impl Flyout {
         }
         match &ask {
             Ask::Quit => host.exit(0),
-            Ask::Update => host.emit(crate::native_runtime::HostEvent::ShowUpdate),
             Ask::Pause => self.readings.paused = !self.readings.paused,
             _ => {}
         }
@@ -854,7 +850,7 @@ impl Flyout {
                         cx,
                     ),
                     Ask::End(key, name) => desktop.end_application(&key, name, window, cx),
-                    Ask::Open | Ask::Update | Ask::Quit | Ask::Taskbar(_) => {}
+                    Ask::Open | Ask::Quit | Ask::Taskbar(_) => {}
                 });
             });
         });
@@ -991,19 +987,7 @@ impl Flyout {
                     .gap(px(8.))
                     .mb(px(12.))
                     .child(widgets::logo(16.))
-                    .child(div().font_weight(FontWeight::SEMIBOLD).child("Argus"))
-                    .when_some(r.update.clone(), |d, version| {
-                        d.child(
-                            div()
-                                .ml_auto()
-                                .flex()
-                                .items_center()
-                                .gap(px(5.))
-                                .text_color(p.muted)
-                                .child(div().size(px(6.)).rounded_full().bg(p.accent))
-                                .child(tr!("components.card.update", version = version)),
-                        )
-                    }),
+                    .child(div().font_weight(FontWeight::SEMIBOLD).child("Argus")),
             )
             .child(div().flex().flex_col().gap(px(9.)).children(rows))
             .child(
@@ -1237,51 +1221,6 @@ impl Flyout {
                             .child(r.version.clone()),
                     ),
             );
-        let update = r.update.clone().map(|version| {
-            div()
-                .flex()
-                .items_center()
-                .gap(px(10.))
-                .mx(px(12.))
-                .mb(px(12.))
-                .pl(px(12.))
-                .pr(px(10.))
-                .py(px(10.))
-                .rounded(px(6.))
-                .bg(p.accent.opacity(0.1))
-                .child(icon("DownloadIcon", p.accent).size(px(16.)))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .flex()
-                        .flex_col()
-                        .child(tr!("components.panel.update", version = version))
-                        .child(
-                            div()
-                                .text_size(theme::font(12.))
-                                .text_color(p.muted)
-                                .child(label("components.panel.updateHint")),
-                        ),
-                )
-                .child(
-                    self.pressable(
-                        "tray-update",
-                        label("components.panel.install"),
-                        Ask::Update,
-                        p.hover,
-                        cx,
-                    )
-                    .h(px(28.))
-                    .px(px(12.))
-                    .flex()
-                    .items_center()
-                    .border_1()
-                    .border_color(p.stroke_strong)
-                    .bg(p.control_face)
-                    .child(label("components.panel.install")),
-                )
-        });
         let tiles = div()
             .grid()
             .grid_cols(2)
@@ -1364,7 +1303,6 @@ impl Flyout {
             .flex()
             .flex_col()
             .child(header)
-            .children(update)
             .child(tiles)
             .child(
                 div()
@@ -1614,12 +1552,6 @@ impl Desktop {
         };
         let rx_text = rate(received);
         let tx_text = rate(sent);
-        let update = self
-            .held
-            .updates
-            .get()
-            .filter(|status| matches!(status.state, UpdatePhase::Ready | UpdatePhase::Available))
-            .and_then(|status| status.version.clone());
         if !full_panel {
             return Readings {
                 cpu: f64::from(sys.cpu),
@@ -1627,7 +1559,6 @@ impl Desktop {
                 gpu: gpu.map(|g| f64::from(g.util)),
                 received: rx_text,
                 sent: tx_text,
-                update,
                 paused: self.paused,
                 menu,
                 ..Default::default()
@@ -1728,7 +1659,6 @@ impl Desktop {
             sent: tx_text,
             tiles,
             busiest,
-            update,
             paused: self.paused,
             version: format!("v{}", self.shown_version()),
             menu,

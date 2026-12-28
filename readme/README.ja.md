@@ -102,7 +102,6 @@ Argus は Rust から Windows のネイティブ API を直接呼び出し、GPU
 <td width="50%" valign="top"><b>外観と言語</b><br>Mica 背景。アクセント カラーとライト・ダーク テーマは Windows に連動。14 言語に対応</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>アプリ内更新</b><br>安定版とベータ版のチャネル、バックグラウンドでのダウンロード、アプリ内での更新内容の確認</td>
 <td width="50%" valign="top"><b>権限とプライバシー</b><br>標準ユーザー権限で全プロセスを表示。特権サービスと管理者としての起動は任意。利用状況のテレメトリや自動クラッシュ レポートは含まない（<a href="../PRIVACY.md#english">プライバシー ポリシー</a>は英語）</td>
 </tr>
 </table>

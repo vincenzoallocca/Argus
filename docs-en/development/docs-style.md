@@ -114,7 +114,7 @@ For name-and-description pairs, use definition-list style with the term in bold 
 
 Procedural step rules:
 
-- One action per step, starting with an imperative verb; closely related short actions in the same location may share a step. State the location before the action (for example, `In **Settings → Updates**, click **Check for updates**`).
+- One action per step, starting with an imperative verb; closely related short actions in the same location may share a step. State the location before the action (for example, `In **Settings → Data and history**, click **Export**`).
 - State the goal before the action, and state the result in the next sentence of the same step or after the list.
 - Place prerequisites before the list. Prefix optional steps with "Optional:". Split procedures longer than 9 steps into phases.
 - Write a single-step procedure as a paragraph instead of a list.
@@ -174,7 +174,7 @@ Use step headings for multi-step procedures where each step contains paragraphs,
 ```markdown
 ## 1. Download and Install
 
-## 2. Complete the Welcome Guide
+## 2. Adjust the Essentials
 ```
 
 The step sequence ends at the first unnumbered heading at the same level. If each step is a single sentence, use an ordered list instead.

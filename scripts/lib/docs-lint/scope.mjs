@@ -19,7 +19,7 @@ export const AUTOCORRECT = ["docs/**/*.md", "README.md", "readme/README.zh-TW.md
  * generated notices, images, and the script tests, whose fixtures name pages
  * that do not exist.
  */
-export const REFERENCE_EXCLUDED = ["vendor/**", "**/*.lock", "pnpm-lock.yaml", "THIRD-PARTY-NOTICES.txt", "docs/images/**", "scripts/tests/**"];
+export const REFERENCE_EXCLUDED = ["vendor/**", "**/*.lock", "pnpm-lock.yaml", "THIRD-PARTY-NOTICES.txt", "docs/images/**", "scripts/tests/**", "changelog/**"];
 
 export const isMarkdownlintTarget = (path) => matchesAny(path, [...PAGES, ...PAGES_EN, ...PUBLIC]) && !matchesAny(path, EXCLUDED);
 export const isAutocorrectTarget = (path) => matchesAny(path, AUTOCORRECT) && !matchesAny(path, EXCLUDED);

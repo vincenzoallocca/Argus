@@ -70,7 +70,7 @@ const history = () =>
     : [];
 
 // Values that differ from the defaults, so that a reset to defaults shows.
-const SEEDED = { theme: "light", language: "en-US", closeToTray: false, updateCheck: false };
+const SEEDED = { theme: "light", language: "en-US", closeToTray: false };
 
 try {
   // An installed newer version makes the old installer refuse (exit code 2).

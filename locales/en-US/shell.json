@@ -95,7 +95,7 @@
     "holdHint": "Hold Ctrl on the Processes or Performance page to pause briefly",
     "interval": "Updates every {seconds} s",
     "version": "v{version}",
-    "versionHint": "Argus {version} · {build}\nClick to see what’s new in this version; right-click to copy the version number"
+    "versionHint": "Argus {version} · {build}\nClick to copy the version number"
   },
   "star": {
     "title": "Star Argus on GitHub",
@@ -106,8 +106,6 @@
     "settings": "Open Settings"
   },
   "portable": {
-    "title": "This is the portable version",
-    "body": "The portable build has no in-app updates, Start menu shortcut, or Windows uninstall entry. If you enable the privileged service, administrator startup, or Task Manager replacement, clean them up in Settings before deleting the executable; the installer is recommended for daily use (settings and history are preserved).",
     "website": "Download from the website",
     "github": "Download from GitHub"
   },

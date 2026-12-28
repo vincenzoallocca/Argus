@@ -7,7 +7,6 @@
     "motion": "Animationen",
     "data": "Daten und Verlauf",
     "rules": "Regeln",
-    "update": "Updates",
     "transfer": "Import und Export"
   },
   "toggle": {
@@ -247,6 +246,12 @@
       "body": "Der Berechtigungsnachweis fehlt, sodass das ursprünglich autorisierte Konto nicht geprüft werden kann. Die Reparatur installiert die Dienstdateien neu und autorisiert das aktuelle Windows-Konto (andere Programme dieses Kontos können den Dienst ebenfalls nutzen; nur auf einem persönlichen Konto ausführen). Eine aktive Task-Manager-Ersetzung wird zuvor zurückgesetzt. Administratorrechte erforderlich.",
       "confirm": "Reparieren und aktivieren",
       "action": "Dienst reparieren"
+    },
+    "serviceUpdate": {
+      "title": "Den privilegierten Dienst aktualisieren?",
+      "body": "Der privilegierte Dienst ist die Version {serviceVersion}, die nicht mit Argus {version} übereinstimmt. Einige Funktionen funktionieren möglicherweise nicht. Für die Aktualisierung ist eine Administratorberechtigung erforderlich.",
+      "bodyOlder": "Der privilegierte Dienst ist älter und mit Argus {version} nicht kompatibel. Dienstabhängige Aktionen und Daten sind bis zum Update nicht verfügbar. Administratorrechte erforderlich.",
+      "confirm": "Dienst aktualisieren"
     }
   },
   "taskManager": {
@@ -504,84 +509,11 @@
       "sentence": "{parts}."
     }
   },
-  "update": {
-    "error": "Die Update-Einstellungen konnten nicht gespeichert werden: {error}",
-    "status": {
-      "loading": "Aktualisierungsstatus wird gelesen…",
-      "disabled": "Keine Updateprüfung",
-      "idle": "Noch nicht nach Updates gesucht",
-      "checking": "Suche nach Updates…",
-      "upToDate": "Argus ist auf dem neuesten Stand",
-      "available": "Neue Version verfügbar: {version}",
-      "downloading": "{version} wird heruntergeladen",
-      "downloadingPercent": "Herunterladen von {version} · {percent} %",
-      "ready": "Argus {version} ist bereit",
-      "installing": "Installationsprogramm für {version} wird gestartet…",
-      "error": "Aktualisierung fehlgeschlagen"
-    },
-    "current": "Aktuelle Version {version} · {build}",
-    "detail": {
-      "ready": "Für die Installation ist eine Administratorberechtigung erforderlich. Argus wird währenddessen beendet und danach neu gestartet.",
-      "downloaded": "{received} von {source} heruntergeladen.",
-      "downloadedOf": "{received} von {total} von {source} heruntergeladen.",
-      "checked": "Zuletzt überprüft: {time}.",
-      "checkedFrom": "Zuletzt überprüft: {time}, von {source}.",
-      "source": "Updates kommen von GitHub-Releases oder dem offiziellen Argus-Spiegel. Argus überprüft die Signatur des Installationsprogramms vor der Installation."
-    },
-    "restart": "Neu starten und aktualisieren",
-    "download": "Herunterladen",
-    "check": "Nach Updates suchen",
-    "auto": {
-      "title": "Automatisch nach Updates suchen",
-      "desc": "Überprüft einmal täglich. Neue Versionen werden im Hintergrund heruntergeladen und erst nach Bestätigung installiert."
-    },
-    "whatsNew": {
-      "title": "Neuerungen nach dem Update anzeigen",
-      "desc": "Bei deaktivierter Option erscheint nur unten rechts ein Hinweis auf das abgeschlossene Update.",
-      "view": "Änderungen dieser Version anzeigen"
-    },
-    "channel": {
-      "label": "Updatekanal",
-      "desc": "Beta bietet neue Funktionen früher, kann aber weniger stabil als der Kanal „Stabil“ sein. Nach dem Wechsel von „Beta“ zu „Stabil“ erfolgt ein Update erst, wenn eine stabile Version eine höhere Versionsnummer als die aktuelle Version hat.",
-      "stable": "Stabil",
-      "beta": "Beta"
-    },
-    "route": {
-      "label": "Downloadquelle",
-      "desc": "GitHub-Proxys werden von Dritten betrieben. Sie können die IP-Adresse dieses PCs und die heruntergeladenen Dateien sehen. Installationspakete müssen die Signatur- und Versionsprüfung bestehen.",
-      "auto": "Automatisch (GitHub, offizieller Spiegel, dann Proxys)",
-      "direct": "Nur GitHub",
-      "proxy": "Nur über GitHub-Proxy"
-    },
-    "proxy": {
-      "label": "GitHub-Proxy",
-      "fallback": "Wenn GitHub und der offizielle Spiegel nicht verfügbar sind, versucht Argus diesen Proxy und dann die anderen integrierten Proxys.",
-      "only": "Alle Update-Anfragen laufen über diesen Proxy.",
-      "custom": "Benutzerdefiniert…"
-    },
-    "custom": {
-      "title": "Benutzerdefinierter Proxy",
-      "desc": "Ein Präfix, das vor GitHub-URLs hinzugefügt wurde. Es muss https verwenden, z. B. https://example.com/.",
-      "label": "Benutzerdefinierte Proxy-URL",
-      "save": "Speichern"
-    },
-    "star": {
-      "title": "Stern-Erinnerung",
-      "desc": "Zeigt einmal täglich unten rechts im Fenster eine Karte mit der Bitte um einen Stern auf GitHub an."
-    },
-    "notify": {
-      "title": "Bei neuen Versionen benachrichtigen",
-      "desc": "Ist das Fenster im Infobereich ausgeblendet oder nicht im Vordergrund, meldet eine Windows-Benachrichtigung neue Versionen. Ein Klick darauf zeigt die Neuerungen. Ausgeschaltet zeigt nur das Fenster den Hinweis.",
-      "manual": "Die automatische Updatesuche ist aus: Neue Versionen werden nur nach einem Klick auf „Nach Updates suchen“ gemeldet.",
-      "trayHidden": "Das Symbol im Infobereich ist ausgeblendet: Neue Versionen meldet das Fenster beim Öffnen."
-    }
-  },
   "about": {
     "tagline": "Ein schneller, moderner und informativer Task-Manager für Windows.",
     "admin": "Wird als Administrator ausgeführt.",
     "service": "Wird als Standardbenutzer ausgeführt. Der privilegierte Dienst ist verbunden und führt Aktionen aus, die Administratorrechte erfordern.",
     "standard": "Wird als Standardbenutzer ausgeführt. Informationen und Aktionen für einige Systemprozesse sind begrenzt.",
-    "whatsNew": "Neuerungen",
     "quit": "Argus beenden",
     "support": "Projekt und Support",
     "links": {
@@ -597,11 +529,6 @@
         "discussions": "Diskussionen",
         "releases": "Versionen"
       }
-    },
-    "onboarding": {
-      "title": "Einführung",
-      "desc": "Gehen Sie die wesentlichen Einstellungen und Tipps noch einmal durch.",
-      "open": "Anleitung öffnen"
     },
     "community": {
       "title": "Feedback und Community",
@@ -695,7 +622,6 @@
     "currentAdmin": "Aktueller Prozess: Administrator",
     "currentStandard": "Aktueller Prozess: Standardberechtigungen",
     "restart": "Argus startet nach dem Wechsel neu und behält Einstellungen und Verlauf bei.",
-    "afterOnboarding": "Setzen Sie die Einrichtung nach der Autorisierung fort. Argus startet mit den ausgewählten Berechtigungen neu, wenn das Setup abgeschlossen ist.",
     "portableConfirm": {
       "title": "Als Administrator ausführen in der portablen Version aktivieren?",
       "body": "Dadurch wird eine dauerhafte Aufgabe in der Aufgabenplanung registriert und eine geschützte Kopie unter Program Files\\Argus Privileged abgelegt. Die portable Version hat keinen Deinstallationseintrag; deaktivieren Sie dies oder nutzen Sie „Systemkomponenten bereinigen“, bevor Sie die Datei verschieben oder löschen. Für den Alltag wird die installierte Version empfohlen.",
@@ -824,11 +750,6 @@
   "hardwareSupport": {
     "title": "Hardwareunterstützung",
     "none": "Keine nicht unterstützte Hardware gefunden.",
-    "found": "Noch nicht unterstützt: {items}",
-    "idle": "Nicht unterstützte Prozessoren, Mainboards und Arbeitsspeicher werden erkannt, sobald die Kernelsensoren verbunden sind.",
-    "disks": "Datenträger werden geprüft, wenn ihre Detailseite geöffnet wird.",
-    "view": "Anzeigen",
-    "submit": "Hardwaredaten einreichen",
     "table": "Die erweiterten Sensoren dieses Prozessors werden noch nicht unterstützt ({version}). Leistungslimits, Versorgung und Speichertakt fehlen; andere Messwerte sind nicht betroffen.",
     "tableModel": "Die erweiterten Sensoren ({version}) wurden nur auf anderen Prozessormodellen geprüft; dieses Modell wird noch nicht unterstützt. Leistungslimits, Versorgung und Speichertakt fehlen; andere Messwerte sind nicht betroffen.",
     "vendor": "Prozessoren dieses Herstellers werden noch nicht unterstützt. Messwerte wie Temperatur und Spannung sind nicht verfügbar.",
@@ -838,21 +759,6 @@
     "boardChip": "Der Sensorchip dieses Mainboards wird noch nicht unterstützt ({id}). Die Drehzahlen der Mainboard-Lüfter fehlen; andere Messwerte sind nicht betroffen.",
     "memory": "Der Speichercontroller dieser Plattform wird noch nicht unterstützt ({kind}). Die RAM-Timings fehlen; andere Messwerte sind nicht betroffen.",
     "disk": "Dieses SSD-Modell wird noch nicht unterstützt ({model}). Angaben wie verbleibende Lebensdauer und gelesene und geschriebene Datenmenge fehlen; die SMART-Attribute werden weiterhin angezeigt.",
-    "usbBridge": "Der Bridge-Chip dieses USB-Datenträgers wird noch nicht unterstützt ({id}). Der Zustand des Laufwerks kann nicht gelesen werden.",
-    "intro": "Dies ist der vollständige Bericht. Er enthält keine Seriennummern, Kontonamen oder Pfade. Argus lädt nichts hoch: Bericht kopieren und in das GitHub-Formular einfügen.",
-    "load": "Unter hoher Last erneut abtasten: Der Bericht behält beide Datensätze, sodass sich die Werte im Leerlauf und unter Last leichter prüfen lassen.",
-    "sampling": "Abtastung läuft…",
-    "resample": "Erneut abtasten",
-    "copy": "Bericht kopieren",
-    "open": "GitHub-Formular öffnen",
-    "report": "Bericht zur Hardwareunterstützung",
-    "updateService": "Der privilegierte Dienst hat nicht dieselbe Version wie Argus. Zuerst den Dienst unter Einstellungen → Berechtigungen aktualisieren.",
-    "updateArgus": "Eine neuere Version ist verfügbar und unterstützt diese Hardware möglicherweise bereits. Zuerst Argus aktualisieren.",
-    "sampleMissing": "Der Bericht enthält keine Sensorrohdaten, kann aber trotzdem eingereicht werden.",
-    "sampleBusy": "Zwischen zwei Abtastungen 10 Sekunden warten und dann erneut versuchen.",
-    "clear": "Messungen löschen",
-    "kept": "Rohdatensätze im Bericht: {groups}. Frames je Satz: {frames}.",
-    "retryFailed": "Messung fehlgeschlagen. Die bisherigen Rohdaten sind weiter im Bericht enthalten.",
-    "recopy": "Der Bericht hat sich geändert. Prüfen und kopieren Sie ihn erneut."
+    "usbBridge": "Der Bridge-Chip dieses USB-Datenträgers wird noch nicht unterstützt ({id}). Der Zustand des Laufwerks kann nicht gelesen werden."
   }
 }

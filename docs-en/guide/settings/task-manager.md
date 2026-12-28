@@ -2,7 +2,7 @@
 
 This page describes Task Manager replacement in the **Permissions** section on the Settings page: enabling replacement, opening Windows Task Manager temporarily and restoring it, handling security software blocks, and behavior during updates and uninstallation.
 
-The **Replace Task Manager** card in the **Permissions** section shows the current replacement status, and replacement can also be enabled directly in the welcome guide. The feature is off by default; in release builds, **Enable replacement** becomes available only after the privileged service is installed and authorized for the current account.
+The **Replace Task Manager** card in the **Permissions** section shows the current replacement status. The feature is off by default; in release builds, **Enable replacement** becomes available only after the privileged service is installed and authorized for the current account.
 
 > [!IMPORTANT]
 > Replacement affects `taskmgr.exe` launch entry points across the whole PC, including Ctrl+Shift+Esc. The authorized account opens Argus, while other accounts still attempt to open Windows Task Manager.
@@ -86,7 +86,7 @@ In the following situations, Ctrl+Shift+Esc or **Task Manager** on the taskbar's
 - Replacing files manually in the portable version.
 - The installer could not finish updating the files, for example because the launcher was running at the time.
 
-In that case, open the new version directly instead of through the replacement entry point: run the replaced program file for the portable version, or open it from the Start menu for the installed version. The old copy opened through the replacement entry point does not know the program file has changed, so it keeps showing and checking for updates as the old version. Click **Update service** in the new version's privileged service card to switch it to the current version.
+In that case, open the new version directly instead of through the replacement entry point: run the replaced program file for the portable version, or open it from the Start menu for the installed version. The old copy opened through the replacement entry point does not know the program file has changed, so it keeps showing as the old version. Click **Update service** in the new version's privileged service card to switch it to the current version.
 
 > [!TIP]
 > Before upgrading, exit any older Argus instance opened through replacement, such as one running in the tray. While it remains running, opening Argus continues showing that instance; exiting it from the tray switches to the new version.

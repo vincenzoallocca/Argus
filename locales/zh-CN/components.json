@@ -476,17 +476,13 @@
     "label": "Argus 快捷面板",
     "open": "打开 Argus",
     "busiest": "占用最高",
-    "update": "新版本 {version} 已就绪",
-    "updateHint": "查看更新说明并安装",
-    "install": "更新",
     "settings": "托盘设置",
     "quit": "退出 Argus"
   },
   "card": {
     "click": "单击：显示或隐藏窗口",
     "rightPanel": "右键单击：打开快捷面板",
-    "rightMenu": "右键单击：打开菜单",
-    "update": "新版本 {version}"
+    "rightMenu": "右键单击：打开菜单"
   },
   "thresholds": {
     "title": "偏高与严重",

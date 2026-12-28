@@ -100,7 +100,6 @@ Argus 以 Rust 直接呼叫 Windows 原生介面，使用 GPUI Kit 原生元件�
 <td width="50%" valign="top"><b>外觀與語言</b><br>Mica 材質，跟隨系統強調色與淺色、深色佈景主題；支援 14 種介面語言</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>應用程式內更新</b><br>穩定版與測試版通道，背景下載，可檢視更新內容</td>
 <td width="50%" valign="top"><b>權限與隱私</b><br>以標準權限即可檢視全部處理程序；特殊權限服務與系統管理員執行可依需要開啟。不含使用遙測與自動當機回報（<a href="../PRIVACY.md#简体中文">隱私權政策</a>，簡體中文）</td>
 </tr>
 </table>

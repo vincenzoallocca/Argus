@@ -16,7 +16,6 @@
     {"control":{"data":{"settings":{"trayVisible":false,"hotkeyEnabled":false}}},"capture":"tray-hidden-relaunch-dark"},
     {"note":"Shown again at once, without asking."},
     {"control":{"clickAnchor":"trayVisible"},"inspect":"layout","label":"show-again","expect":{"dialog":null,"skippedRequest.command":"set_tray","skippedRequest.args.visible":true}},
-    {"control":{"page":"settings","settingsSection":"update","pointerOutside":true},"capture":"update-notify-hidden-dark"},
     {"control":{"theme":"light"},"wait":700},
     {"control":{"page":"components","data":{"settings":{"hotkeyEnabled":false}},"pointerOutside":true}},
     {"control":{"clickAnchor":"trayVisible"},"inspect":"layout","label":"hide-dialog-light","expect":{"dialog.kind":"hideTray"},"capture":"hide-dialog-light"},

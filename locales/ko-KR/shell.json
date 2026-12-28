@@ -92,7 +92,7 @@
     "holdHint": "프로세스 또는 성능 페이지에서 Ctrl 키를 누르고 있는 동안 새로 고침이 일시 중지됩니다.",
     "interval": "{seconds}초마다 새로 고침",
     "version": "v{version}",
-    "versionHint": "Argus {version} · {build}\n클릭하면 이 버전의 변경 사항을 볼 수 있습니다. 마우스 오른쪽 버튼을 클릭하면 버전 번호가 복사됩니다."
+    "versionHint": "Argus {version} · {build}\n클릭하면 버전 번호가 복사됩니다."
   },
   "star": {
     "title": "GitHub에서 Argus에 별을 눌러 주세요",
@@ -103,8 +103,6 @@
     "settings": "설정 열기"
   },
   "portable": {
-    "title": "포터블 버전 사용 중",
-    "body": "포터블 버전은 앱 내 업데이트, 시작 메뉴 바로 가기 및 Windows 제거 항목을 지원하지 않습니다. 권한 서비스, 관리자 실행 또는 작업 관리자 대체를 켠 경우 실행 파일을 삭제하기 전에 설정에서 시스템 구성 요소를 정리하세요. 일상 사용에는 설치 버전을 권장합니다(기존 설정과 기록은 유지됩니다).",
     "website": "공식 웹 사이트에서 다운로드",
     "github": "GitHub에서 다운로드"
   },

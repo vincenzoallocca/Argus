@@ -134,17 +134,17 @@ fn changes_do_not_wait_for_a_save_in_progress() {
         let store = store.clone();
         move || {
             let _unsaved = store.change(|s| s.theme = Theme::Dark);
-            store.amend(|s| s.whats_new = false);
+            store.amend(|s| s.tray_card = false);
             done.send(store.get()).unwrap();
         }
     });
     let seen = finished.recv_timeout(Duration::from_secs(5)).unwrap();
-    assert_eq!((seen.theme, seen.whats_new), (Theme::Dark, false));
+    assert_eq!((seen.theme, seen.tray_card), (Theme::Dark, false));
     release.send(()).unwrap();
     saver.join().unwrap().unwrap();
     let now = store.get();
     assert_eq!(
-        (now.theme, now.whats_new, now.onboarding),
+        (now.theme, now.tray_card, now.onboarding),
         (Theme::Dark, false, 1)
     );
     std::fs::remove_dir_all(directory).unwrap();
@@ -234,7 +234,7 @@ fn a_file_unread_at_start_is_not_written_in_that_run() {
     };
     refused(store.flush());
     let theme = store.change(|s| s.theme = Theme::Dark);
-    store.amend(|s| s.whats_new = false);
+    store.amend(|s| s.tray_card = false);
     assert!(store.current.lock().unwrap().since_copy.is_empty());
     for held in [Some(held), None] {
         refused(store.update(|s| s.onboarding = 1).map(drop));
@@ -245,7 +245,7 @@ fn a_file_unread_at_start_is_not_written_in_that_run() {
     }
     let now = store.get();
     assert_eq!((now.onboarding, now.theme), (0, Theme::Dark));
-    assert!(!now.whats_new);
+    assert!(!now.tray_card);
     assert_eq!(std::fs::read(&path).unwrap(), before);
     // No temporary file is left behind.
     assert_eq!(std::fs::read_dir(&directory).unwrap().count(), 1);

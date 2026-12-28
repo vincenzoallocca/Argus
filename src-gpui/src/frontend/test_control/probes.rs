@@ -97,11 +97,6 @@ impl Desktop {
                 json!({"event":"ui-vitals","label":label,"bounds":bounds})
             );
         }
-        if control["testTrayUpdate"].as_bool() == Some(true)
-            && crate::shell::test_tray_delay().is_some()
-        {
-            crate::shell::set_tray_update(&self.host, Some("test"));
-        }
         if let Some(label) = control["inspectMenu"].as_str() {
             println!(
                 "{}",

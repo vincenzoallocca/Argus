@@ -1,10 +1,10 @@
 # 适配新硬件
 
-本页面向贡献者，说明如何根据用户提交的硬件适配报告增加处理器、主板、内存、固态硬盘与 USB 硬盘盒的支持，以及合并前需要的依据。用户提交报告的方法见[硬件适配](../guide/hardware-support.md)。
+本页面向贡献者，说明如何根据用户提交的硬件适配报告增加处理器、主板、内存、固态硬盘与 USB 硬盘盒的支持，以及合并前需要的依据。本分支的应用不再生成适配报告，以下格式供核对 0.9 及之前版本生成的报告。
 
 ## 报告的格式
 
-报告由摘要与一段 JSON 组成，由 `crates/argus-view-logic/src/hardware_report.rs` 生成。JSON 的主要字段如下：
+报告由摘要与一段 JSON 组成。JSON 的主要字段如下：
 
 | 字段 | 内容 |
 | --- | --- |
@@ -20,8 +20,6 @@
 每帧的 `table` 是 SMU 表的 Base64，解码后为小端序的 32 位浮点数，长度不超过首个 4 KiB 页面。`readings` 是其他传感器的对照读数，`unverified` 是按候选布局试算的数值。
 
 `ms` 是从本组开始采样到读完该帧的毫秒数。`referenceOffsetMs` 是对照读数完成时刻减去该帧读完时刻的毫秒数，负值表示对照读数较早。`packageIntervalMs` 是封装功耗所用的两次能量计数之间的毫秒数。旧报告缺少这两个可选字段时，时间关系标为未知。
-
-报告的字段逐项列出，不整体写入快照。新增字段时，更新[报告的内容](../guide/hardware-support.md#报告的内容)与 `PRIVACY.md`，并补充隐私测试。快照的字段用 `nothing_private_of_the_snapshot_gets_in`，磁盘的字段用 `a_disk_brings_its_attributes_and_nothing_of_its_owner`。
 
 ## 核对报告
 

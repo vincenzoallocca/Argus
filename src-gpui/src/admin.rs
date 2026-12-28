@@ -3,10 +3,9 @@
 use crate::help::Guided;
 use crate::native_runtime::Host;
 use argus_service::AdminError;
-use std::sync::{Mutex, OnceLock};
+use std::sync::OnceLock;
 
 static START_ARGS: OnceLock<Vec<String>> = OnceLock::new();
-static DEFERRED: Mutex<Option<bool>> = Mutex::new(None);
 static FAILURE: OnceLock<AdminError> = OnceLock::new();
 
 /// Before single-instance ownership and before any window: relaunches through
@@ -58,12 +57,11 @@ pub fn status(app: &Host) -> argus_service::admin::Status {
     status
 }
 
-/// Turns the administrator start on or off. Unless `defer`red to the next
-/// `apply_mode`, the switch restarts Argus at once with the new privileges.
+/// Turns the administrator start on or off; the switch restarts Argus at once
+/// with the new privileges.
 pub fn set_mode(
     app: &Host,
     enabled: bool,
-    defer: bool,
     repair: Option<bool>,
 ) -> Result<argus_service::admin::Status, Guided> {
     let id = &app.config().identifier;
@@ -71,7 +69,7 @@ pub fn set_mode(
     let restart = enabled
         || argus_service::admin::can_drop_elevation()
             .map_err(|issue| crate::errors::service_failure(&issue))?;
-    let pending = if !enabled && restart && !defer {
+    let pending = if !enabled && restart {
         Some(argus_service::admin::prepare(id, &restart_args(app), false))
     } else {
         None
@@ -92,9 +90,7 @@ pub fn set_mode(
     }
     // Keep the existing Startup Apps toggle; only its target follows the policy.
     crate::autostart::follow_admin(app, old_source.as_deref());
-    if defer {
-        *DEFERRED.lock().unwrap() = Some(enabled);
-    } else if restart {
+    if restart {
         let prepared = match pending {
             Some(prepared) => prepared,
             None => argus_service::admin::prepare(id, &restart_args(app), enabled),
@@ -127,21 +123,4 @@ fn restart_args(app: &Host) -> Vec<String> {
     } else {
         Vec::new()
     }
-}
-
-/// Applies a change `set_mode` deferred (onboarding finishes first).
-pub fn apply_mode(app: &Host) -> Result<(), Guided> {
-    let desired = DEFERRED.lock().unwrap().take();
-    if let Some(enabled) = desired
-        && (enabled
-            || argus_service::admin::can_drop_elevation()
-                .map_err(|issue| crate::errors::service_failure(&issue))?)
-    {
-        argus_service::admin::prepare(&app.config().identifier, &restart_args(app), enabled)
-            .map_err(|issue| crate::errors::service_failure(&issue))?
-            .commit()
-            .map_err(|issue| crate::errors::service_failure(&issue))?;
-        app.exit(0);
-    }
-    Ok(())
 }

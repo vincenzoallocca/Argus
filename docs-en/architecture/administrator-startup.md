@@ -64,15 +64,15 @@ When a standard-permission window is already running, the administrator copy req
 
 Startup is confirmed after the first frame is painted. If preparation fails, the original UI remains open; if launching the target fails, the newly started process is cleaned up and the standard-permission UI is restored. If automatic startup detects a broken task, Settings prompts to repair it by re-requesting authorization. Launches originating from Task Manager replacement can fall back to Windows Task Manager.
 
-## Settings, Onboarding, and Maintenance
+## Settings and Maintenance
 
 Revoking authorization shares `install.lock` in the runtime directory with enabling and post-install maintenance. If another operation holds the lock, revocation reports failure so the user can retry later.
 
-### Settings and Onboarding
+### Settings
 
 Settings displays authorization state and current process permissions separately. Whether authorization exists is determined by the scheduled task, so authorization can still be turned off even if the runtime directory or grant record is damaged. When the account has no runtime directory, Task Scheduler is not contacted; when no grant record exists, an unavailable Task Scheduler is not shown as an error. Authorization and switching failures return unlocalized structured `AdminError` values from `argus-service::admin`, which are translated into UI messages at the host boundary in `src-gpui/src/errors.rs`.
 
-When a privilege switch is needed, Argus restarts after preparation completes in Settings. Authorization granted during onboarding is saved first, and the switch takes place after onboarding finishes or is skipped and its completion state is saved.
+When a privilege switch is needed, Argus restarts after preparation completes in Settings.
 
 ### Turning Off Authorization
 

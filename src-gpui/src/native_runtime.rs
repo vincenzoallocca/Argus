@@ -1,10 +1,5 @@
 //! Application services and local notifications, independent of a browser runtime.
-use crate::{
-    AppState, HistoryDir, Latest,
-    hotkey::HotkeyState,
-    settings::SettingsStore,
-    update_state::{UpdateStatus, Updates},
-};
+use crate::{AppState, HistoryDir, Latest, hotkey::HotkeyState, settings::SettingsStore};
 use argus_app::settings::DeskStyle;
 use std::{
     collections::VecDeque,
@@ -14,7 +9,6 @@ use std::{
         atomic::{AtomicI32, AtomicIsize, Ordering},
     },
 };
-pub use url::Url;
 use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::*};
 
 pub type Result<T> = anyhow::Result<T>;
@@ -110,7 +104,6 @@ pub enum WindowPickOutcome {
 
 #[derive(Clone, Debug)]
 pub enum HostEvent {
-    UpdateStatus(UpdateStatus),
     ThemeChanged {
         dark: bool,
     },
@@ -118,7 +111,6 @@ pub enum HostEvent {
     Blur,
     Restored(RestoredInfo),
     HotkeyChanged,
-    ShowUpdate,
     /// The main window was closed while that exits Argus and takes these
     /// monitors with it (`Settings::closing_takes`): the interface asks
     /// first.
@@ -170,13 +162,11 @@ pub enum HostEvent {
 impl HostEvent {
     pub fn trace_name(&self) -> &'static str {
         match self {
-            Self::UpdateStatus(_) => "update-status",
             Self::ThemeChanged { .. } => "argus-theme",
             Self::LanguageChanged => "argus-language",
             Self::Blur => "argus-blur",
             Self::Restored(_) => "argus-restored",
             Self::HotkeyChanged => "argus-hotkey-changed",
-            Self::ShowUpdate => "argus-show-update",
             Self::CloseQuits(_) => "argus-close-quits",
             Self::TrayPanel(_) => "argus-tray-panel",
             Self::TrayCard { .. } => "argus-tray-card",
@@ -201,8 +191,7 @@ impl HostEvent {
     fn dedup_matches(&self, other: &Self) -> bool {
         matches!(
             (self, other),
-            (Self::UpdateStatus(_), Self::UpdateStatus(_))
-                | (Self::ThemeChanged { .. }, Self::ThemeChanged { .. })
+            (Self::ThemeChanged { .. }, Self::ThemeChanged { .. })
                 | (Self::LanguageChanged, Self::LanguageChanged)
                 | (Self::CloseQuits(_), Self::CloseQuits(_))
                 | (Self::TaskbarCut, Self::TaskbarCut)
@@ -223,7 +212,6 @@ struct Shared {
     hotkey: HotkeyState,
     latest: Latest,
     history_dir: HistoryDir,
-    updates: Updates,
     instance_hwnd: AtomicIsize,
     hwnd: AtomicIsize,
     events: Mutex<VecDeque<HostEvent>>,
@@ -246,7 +234,6 @@ impl HostServices {
         hotkey: HotkeyState,
         latest: Latest,
         history_dir: HistoryDir,
-        updates: Updates,
     ) -> Self {
         let (wake, receiver) = smol::channel::bounded(1);
         let name = if identifier == argus_app::config::identifier() {
@@ -262,7 +249,6 @@ impl HostServices {
             hotkey,
             latest,
             history_dir,
-            updates,
             instance_hwnd: AtomicIsize::new(0),
             hwnd: AtomicIsize::new(0),
             events: Mutex::default(),
@@ -304,7 +290,6 @@ impl HostServices {
             default,
             recording_allowed,
         };
-        let (updates, _) = crate::updater::init_updates(&identifier, settings.unread());
         Self::new(
             identifier,
             app,
@@ -312,7 +297,6 @@ impl HostServices {
             HotkeyState::default(),
             Latest::default(),
             history_dir,
-            updates,
         )
     }
 
@@ -339,9 +323,6 @@ impl HostServices {
     }
     pub fn history_dir(&self) -> &HistoryDir {
         &self.0.history_dir
-    }
-    pub fn updates(&self) -> &Updates {
-        &self.0.updates
     }
     pub fn set_instance_hwnd(&self, hwnd: isize) {
         self.0.instance_hwnd.store(hwnd, Ordering::Release);

@@ -37,17 +37,13 @@ pub(in crate::frontend) enum ModalKind {
     Visibility,
     Featured,
     Note,
-    Update,
     License,
     Notices,
     Shortcuts,
     HistoryRange,
-    Onboarding,
-    WhatsNew,
     Fonts,
     HideTray,
     PortableCleanup,
-    HardwareSupport,
     CloseQuit,
 }
 
@@ -74,17 +70,13 @@ impl ModalKind {
             "visibility" => Some(Self::Visibility),
             "featured" => Some(Self::Featured),
             "note" => Some(Self::Note),
-            "update" => Some(Self::Update),
             "license" => Some(Self::License),
             "notices" => Some(Self::Notices),
             "shortcuts" => Some(Self::Shortcuts),
             "historyRange" => Some(Self::HistoryRange),
-            "onboarding" => Some(Self::Onboarding),
-            "whatsnew" => Some(Self::WhatsNew),
             "fonts" => Some(Self::Fonts),
             "hideTray" => Some(Self::HideTray),
             "portableCleanup" => Some(Self::PortableCleanup),
-            "hardwareSupport" => Some(Self::HardwareSupport),
             "closeQuit" => Some(Self::CloseQuit),
             _ => None,
         }
@@ -112,17 +104,13 @@ impl ModalKind {
             Self::Visibility => "visibility",
             Self::Featured => "featured",
             Self::Note => "note",
-            Self::Update => "update",
             Self::License => "license",
             Self::Notices => "notices",
             Self::Shortcuts => "shortcuts",
             Self::HistoryRange => "historyRange",
-            Self::Onboarding => "onboarding",
-            Self::WhatsNew => "whatsnew",
             Self::Fonts => "fonts",
             Self::HideTray => "hideTray",
             Self::PortableCleanup => "portableCleanup",
-            Self::HardwareSupport => "hardwareSupport",
             Self::CloseQuit => "closeQuit",
         }
     }
@@ -179,8 +167,8 @@ pub(in crate::frontend) struct Modal {
 }
 
 /// Where a shown dialog sits and how tall it is drawn (`Desktop::surface`).
-/// Reader dialogs stay centred as content arrives. Forms keep their initial
-/// top edge while easing to the new height. Their bodies scroll at the limit.
+/// It opens centred and keeps its top edge while easing to a new height. Its
+/// body scrolls at the limit.
 #[derive(Clone)]
 pub(in crate::frontend) struct DialogFrame {
     /// The top edge in the window.
@@ -191,8 +179,7 @@ pub(in crate::frontend) struct DialogFrame {
     from: Pixels,
     to: Pixels,
     since: Instant,
-    /// How long the height eased as last drawn: none under reduced motion,
-    /// nor while a release folds (`dialog_follow`).
+    /// How long the height eased as last drawn: none under reduced motion.
     length: Duration,
     /// What the body is held to so that it cannot scroll: the room the drawn
     /// height leaves it. `None` once its content is taller than the dialog
@@ -206,7 +193,6 @@ struct DialogLayout {
     viewport: Pixels,
     edge: Pixels,
     limit: Pixels,
-    centered: bool,
 }
 
 impl DialogFrame {
@@ -237,7 +223,6 @@ impl DialogFrame {
             viewport,
             edge,
             limit,
-            centered,
         } = layout;
         if self.viewport != viewport {
             let fits = natural.min((viewport - edge * 2.).max(px(0.))).min(limit);
@@ -246,13 +231,7 @@ impl DialogFrame {
             self.from = fits;
             self.to = fits;
         }
-        let cap = if centered {
-            viewport - edge * 2.
-        } else {
-            viewport - self.top - edge
-        }
-        .min(limit)
-        .max(px(0.));
+        let cap = (viewport - self.top - edge).min(limit).max(px(0.));
         let target = natural.min(cap);
         if target != self.to {
             self.from = self.height(now, length);
@@ -261,9 +240,6 @@ impl DialogFrame {
         }
         self.length = length;
         let height = self.height(now, length);
-        if centered {
-            self.top = ((viewport - height) / 2.).max(edge);
-        }
         (height, cap)
     }
 }
@@ -443,19 +419,6 @@ impl Desktop {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if closed.kind == ModalKind::Onboarding && cancelled {
-            self.request(
-                crate::app_command::AppCommand::CompleteOnboarding {
-                    version: welcome::configuration()["onboardingVersion"]
-                        .as_u64()
-                        .unwrap_or(0) as u32,
-                },
-                Some(Answer::Settings),
-                crate::app_command::RequestMeta::default(),
-                window,
-                cx,
-            );
-        }
         if matches!(closed.kind, ModalKind::Task | ModalKind::Columns) {
             self.overlay.input_subscriptions.clear();
             if closed.kind == ModalKind::Task {
@@ -469,24 +432,6 @@ impl Desktop {
         if closed.kind == ModalKind::Inspector {
             self.held.forget(&Answer::Inspector);
             self.overlay.inspector_table = None;
-        }
-        if !self
-            .overlay
-            .modal
-            .iter()
-            .chain(&self.overlay.below)
-            .any(|m| m.kind == ModalKind::Onboarding)
-            && !self.overlay.queued.is_empty()
-        {
-            let queued = std::mem::take(&mut self.overlay.queued);
-            let owner = cx.entity().downgrade();
-            window.defer(cx, move |window, cx| {
-                let _ = owner.update(cx, |this, cx| {
-                    for (kind, args) in queued {
-                        this.open_dialog(kind.as_str(), args, window, cx);
-                    }
-                });
-            });
         }
         window.refresh();
     }
@@ -507,13 +452,6 @@ impl Desktop {
         match modal.kind {
             ModalKind::Task => {
                 !self.overlay.busy.contains("task") && !self.overlay.busy.contains("pick")
-            }
-            ModalKind::Update => {
-                !self.overlay.busy.contains("install")
-                    && !matches!(
-                        self.held.updates.get().map(|status| status.state),
-                        Some(crate::updater::UpdatePhase::Installing)
-                    )
             }
             _ => true,
         }
@@ -629,12 +567,6 @@ impl Desktop {
 
     /// Drops what was kept for a dialog that closed.
     pub(super) fn forget_dialog(&self, id: u64) {
-        self.overlay
-            .support_preview
-            .borrow_mut()
-            .take_if(|preview| preview.id == id);
-        // A card the pointer was on as it closed is not lit when it reopens.
-        self.overlay.release_hover.take();
         self.overlay.dialog_shown.borrow_mut().remove(&id);
         self.overlay.dialog_frames.borrow_mut().remove(&id);
         let mut parts = self.overlay.dialog_parts.borrow_mut();
@@ -663,13 +595,7 @@ impl Desktop {
         };
         let frames = self.overlay.dialog_frames.borrow();
         let frame = frames.get(&modal.id);
-        // How far the onboarding's current step scrolls: it should fit.
-        let step_scroll = (modal.kind == ModalKind::Onboarding).then(|| {
-            let step = modal.args["step"].as_u64().unwrap_or(0);
-            let scroll = scrollbar::fresh_handle("onboarding-step", (modal.id << 8) | step);
-            f32::from(scroll.max_offset().y)
-        });
-        json!({"kind":modal.kind,"title":modal.title,"step":modal.args.get("step"),"stepScrollY":step_scroll,"ready":frame.is_some() && self.overlay.dialog_shown.borrow().contains_key(&modal.id),
+        json!({"kind":modal.kind,"title":modal.title,"ready":frame.is_some() && self.overlay.dialog_shown.borrow().contains_key(&modal.id),
             "hasError":modal.error.is_some(),
             "identity":modal.args.get("identity"),
             "allPrivileges":modal.args.get("allPrivileges"),
@@ -683,8 +609,8 @@ impl Desktop {
 
     /// The common dialog surface: width, colours, no close button, and its
     /// entrance and exit (`presence`). It opens centred in the window, as the interface's scrim centred
-    /// it. Release readers retain their centre during height transitions;
-    /// forms retain their top edge. Bodies scroll at the available-height limit.
+    /// it, and keeps its top edge as its height changes. Bodies scroll at the
+    /// available-height limit.
     fn surface(
         &self,
         dialog: Dialog,
@@ -724,8 +650,7 @@ impl Desktop {
                 // The tallest the component draws a dialog at this layer.
                 let limit = (viewport - px(32.) - shift).max(px(0.));
                 let now = Instant::now();
-                let following = self.overlay.dialog_follow.is_some_and(|until| now < until);
-                let length = if cx.reduce_motion() || following {
+                let length = if cx.reduce_motion() {
                     Duration::ZERO
                 } else {
                     theme::motion_duration()
@@ -741,16 +666,12 @@ impl Desktop {
                     clip: None,
                     scroll: ScrollHandle::new(),
                 });
-                let centered = self.find_modal(id).is_some_and(|modal| {
-                    matches!(modal.kind, ModalKind::Update | ModalKind::WhatsNew)
-                });
                 let (height, cap) = frame.place(
                     natural,
                     DialogLayout {
                         viewport,
                         edge,
                         limit,
-                        centered,
                     },
                     now,
                     length,
@@ -816,13 +737,8 @@ impl Desktop {
                 {
                     window.defer(cx, move |window, cx| {
                         this.update(cx, |this, cx| {
-                            match this.overlay.modal.as_ref().filter(|m| m.id == id) {
-                                // Escape counts as done, as the interface's close().
-                                Some(m) if m.kind == ModalKind::Onboarding => {
-                                    this.finish_onboarding(window, cx)
-                                }
-                                Some(_) => this.begin_leaving(true, window, cx),
-                                None => {}
+                            if this.overlay.modal.as_ref().is_some_and(|m| m.id == id) {
+                                this.begin_leaving(true, window, cx);
                             }
                         });
                     });
@@ -933,13 +849,6 @@ impl Desktop {
         // How far each dialog stays from the window's top and bottom edges
         // (the interface's `max-height`/`height` margins; 16 px by default).
         match modal.kind {
-            ModalKind::Onboarding => {
-                // Only its own buttons and Escape close the onboarding.
-                let dialog = self
-                    .surface(dialog, id, 580., 16., window, cx)
-                    .overlay_closable(false);
-                self.onboarding_dialog(dialog, &modal, window, cx)
-            }
             ModalKind::Shortcuts => {
                 let dialog = self.surface(dialog, id, 780., 24., window, cx);
                 self.shortcuts_dialog(dialog, id, cx)
@@ -975,10 +884,6 @@ impl Desktop {
                 let dialog = self.surface(dialog, id, 960., 16., window, cx);
                 self.inspector_dialog(dialog, &modal, window, cx)
             }
-            ModalKind::Update | ModalKind::WhatsNew => {
-                let dialog = self.surface(dialog, id, 620., 32., window, cx);
-                self.update_dialog(dialog, &modal, window, cx)
-            }
             ModalKind::Note => {
                 let dialog = self.surface(dialog, id, 420., 16., window, cx);
                 self.note_dialog(dialog, &modal, window, cx)
@@ -1011,10 +916,6 @@ impl Desktop {
             ModalKind::PortableCleanup => {
                 let dialog = self.surface(dialog, id, 520., 16., window, cx);
                 self.portable_cleanup_dialog(dialog, &modal, window, cx)
-            }
-            ModalKind::HardwareSupport => {
-                let dialog = self.surface(dialog, id, 640., 16., window, cx);
-                self.support_report_dialog(dialog, &modal, cx)
             }
             _ => {
                 let dialog = self.surface(dialog, id, 420., 16., window, cx);
@@ -1085,7 +986,6 @@ mod frame_tests {
             viewport: px(900.),
             edge: px(32.),
             limit: px(868.),
-            centered: false,
         };
         let mut frame = frame(now);
         frame.place(px(240.), layout, now, Duration::ZERO);
@@ -1120,43 +1020,12 @@ mod frame_tests {
     }
 
     #[test]
-    fn asynchronous_release_content_stays_centered_while_growing_and_shrinking() {
-        let now = Instant::now();
-        let motion = Duration::from_millis(200);
-        let layout = DialogLayout {
-            viewport: px(900.),
-            edge: px(32.),
-            limit: px(868.),
-            centered: true,
-        };
-        let mut frame = frame(now);
-        frame.place(px(240.), layout, now, motion);
-        assert_eq!(frame.top, px(330.));
-        frame.place(px(1800.), layout, now, motion);
-        for ms in [0, 50, 100, 200] {
-            let (height, _) =
-                frame.place(px(1800.), layout, now + Duration::from_millis(ms), motion);
-            assert!((f32::from(frame.top + height / 2.) - 450.).abs() < 0.01);
-        }
-        assert_eq!(frame.top, px(32.));
-        assert_eq!(frame.to, px(836.));
-        let (height, _) = frame.place(
-            px(240.),
-            layout,
-            now + Duration::from_secs(1),
-            Duration::ZERO,
-        );
-        assert_eq!(frame.top + height / 2., px(450.));
-    }
-
-    #[test]
     fn forms_keep_their_top_anchor_and_resize_recenters_them() {
         let now = Instant::now();
         let layout = DialogLayout {
             viewport: px(900.),
             edge: px(32.),
             limit: px(868.),
-            centered: false,
         };
         let mut frame = frame(now);
         frame.place(px(240.), layout, now, Duration::ZERO);

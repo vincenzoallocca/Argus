@@ -492,17 +492,13 @@
     "label": "Pannello rapido di Argus",
     "open": "Apri Argus",
     "busiest": "Più attivi",
-    "update": "La versione {version} è pronta",
-    "updateHint": "Vedi le novità e installa",
-    "install": "Aggiorna",
     "settings": "Impostazioni area di notifica",
     "quit": "Esci da Argus"
   },
   "card": {
     "click": "Clic: mostra o nascondi la finestra",
     "rightPanel": "Clic destro: apri il pannello rapido",
-    "rightMenu": "Clic destro: apri il menu",
-    "update": "Versione {version}"
+    "rightMenu": "Clic destro: apri il menu"
   },
   "thresholds": {
     "title": "Alto e critico",

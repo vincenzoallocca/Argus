@@ -46,7 +46,7 @@ Compact date labels on the history chart follow the display language, and the ti
 
 ## Theme and window background
 
-**Theme** defaults to following the app mode under Windows **Personalization → Colors**, and can also be chosen in the first step of the welcome guide. Selecting **Light** or **Dark** manually fixes the theme for the window content, title bar, and background, and updates the tray hover card and quick panel as well. The tray menu, system dialogs, and installer follow the Windows theme.
+**Theme** defaults to following the app mode under Windows **Personalization → Colors**. Selecting **Light** or **Dark** manually fixes the theme for the window content, title bar, and background, and updates the tray hover card and quick panel as well. The tray menu, system dialogs, and installer follow the Windows theme.
 
 Windows 11 22H2 and later keep the Mica background by default; Windows 11 21H2 and Windows 10 automatically use a solid background.
 
@@ -54,7 +54,7 @@ If chart curve brightness on a physical display differs from screenshots, exit A
 
 ## Navigation position
 
-**Navigation position** can be set to **Top** or **Side**, and can also be chosen in the welcome guide. The choice is saved locally and kept across restarts.
+**Navigation position** can be set to **Top** or **Side**. The choice is saved locally and kept across restarts.
 
 - **Top**: The navigation bar sits as tabs below the title bar. When switching pages, the new page slides in from the right or left according to tab order.
 - **Side**: The navigation bar sits on the left side of the window, and the new page slides in from below or above. By default it shows icons only; click the ☰ button in the top-left corner to expand page names. Once expanded, drag its right edge to resize and double-click to restore the default width.

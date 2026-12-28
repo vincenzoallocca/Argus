@@ -116,10 +116,6 @@ fn tray_menu(app: &Host, hwnd: HWND) {
         let show = wide(&tr!("tray.show"));
         let quit = wide(&tr!("tray.quit"));
         let _ = AppendMenuW(menu, MF_STRING, 1, PCWSTR(show.as_ptr()));
-        if let Some(version) = RUNTIME.update.lock().unwrap().as_deref() {
-            let text = wide(&tr!("tray.update", version = version));
-            let _ = AppendMenuW(menu, MF_STRING, 2, PCWSTR(text.as_ptr()));
-        }
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         let _ = AppendMenuW(menu, MF_STRING, 3, PCWSTR(quit.as_ptr()));
         let mut point = POINT::default();
@@ -140,10 +136,6 @@ fn tray_menu(app: &Host, hwnd: HWND) {
         let _ = DestroyMenu(menu);
         match selected {
             1 => show_main(app),
-            2 => {
-                show_main(app);
-                app.emit(HostEvent::ShowUpdate);
-            }
             3 => app.exit(0),
             _ => {}
         }
@@ -169,9 +161,6 @@ enum TrayAction {
     CardClose,
     /// The pointer moved over the icon: a flyout may follow.
     Warm,
-    /// A click on the icon's notification (`notify_update`), on screen or
-    /// in the notification center.
-    Notification,
 }
 
 /// The action of a tray callback's event. With version 4 a right click
@@ -186,7 +175,6 @@ fn tray_action(event: u32, version_4: bool) -> Option<TrayAction> {
         NIN_POPUPOPEN => Some(TrayAction::CardOpen),
         NIN_POPUPCLOSE => Some(TrayAction::CardClose),
         WM_MOUSEMOVE => Some(TrayAction::Warm),
-        NIN_BALLOONUSERCLICK => Some(TrayAction::Notification),
         _ => None,
     }
 }
@@ -420,13 +408,6 @@ fn tray_callback(app: &Host, hwnd: HWND, w: WPARAM, l: LPARAM) {
         TrayAction::CardClose => close_card(),
         TrayAction::Warm => warm_flyouts(true),
         TrayAction::Press => mark_right_press(),
-        TrayAction::Notification => {
-            close_card();
-            // The dialog first: the window coming back then finds it open
-            // and says nothing about the background refresh rate.
-            app.emit(HostEvent::ShowUpdate);
-            show_main(app);
-        }
     }
 }
 
@@ -546,13 +527,5 @@ mod tray_action_tests {
             tray_action(NIN_POPUPCLOSE, true),
             Some(TrayAction::CardClose)
         );
-        assert_eq!(
-            tray_action(NIN_BALLOONUSERCLICK, true),
-            Some(TrayAction::Notification)
-        );
-        // Shown, closed or timed out by itself: nothing to do.
-        for event in [NIN_BALLOONSHOW, NIN_BALLOONHIDE, NIN_BALLOONTIMEOUT] {
-            assert_eq!(tray_action(event, true), None);
-        }
     }
 }

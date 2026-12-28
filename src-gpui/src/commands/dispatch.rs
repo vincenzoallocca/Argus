@@ -149,9 +149,6 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         AppCommand::InspectProcess(request) => Ok(AppReply::Inspection(
             argus_service::inspector::query(request),
         )),
-        AppCommand::SmuTableSample => Ok(AppReply::SmuTableSample(Box::new(
-            argus_service::smu_table_sample(),
-        ))),
         AppCommand::DiskDetails { index } => Ok(AppReply::DiskDetails(Box::new(
             commands::disk_details(index),
         ))),
@@ -198,25 +195,8 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         AppCommand::AdministratorStatus => Ok(AppReply::AdministratorStatus(
             commands::administrator_status(host),
         )),
-        AppCommand::SetAdministratorMode {
-            enabled,
-            defer,
-            repair,
-        } => Ok(AppReply::AdministratorStatus(
-            commands::set_administrator_mode(host, enabled, defer, repair)?,
-        )),
-        AppCommand::ApplyAdministratorMode => {
-            commands::apply_administrator_mode(host)?;
-            Ok(AppReply::Unit)
-        }
-        AppCommand::CompleteOnboarding { version } => Ok(AppReply::Settings(
-            commands::complete_onboarding(host, version)?,
-        )),
-        AppCommand::SetWhatsNew { enabled } => {
-            Ok(AppReply::Settings(commands::set_whats_new(host, enabled)?))
-        }
-        AppCommand::SetUpdateNotify { enabled } => Ok(AppReply::Settings(
-            commands::set_update_notify(host, enabled)?,
+        AppCommand::SetAdministratorMode { enabled, repair } => Ok(AppReply::AdministratorStatus(
+            commands::set_administrator_mode(host, enabled, repair)?,
         )),
         AppCommand::SetHardwareAcceleration { enabled } => Ok(AppReply::Settings(
             commands::set_hardware_acceleration(host, enabled)?,
@@ -335,24 +315,6 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
             commands::quit(host);
             Ok(AppReply::Unit)
         }
-        AppCommand::UpdateStatus => Ok(AppReply::UpdateStatus(commands::update_status(host))),
-        AppCommand::CheckUpdate => Ok(AppReply::UpdateStatus(commands::check_update(host))),
-        AppCommand::InstallUpdate => {
-            commands::install_update(host)?;
-            Ok(AppReply::Unit)
-        }
-        AppCommand::SetUpdateSettings {
-            check,
-            channel,
-            route,
-            proxy,
-        } => Ok(AppReply::Settings(commands::set_update_settings(
-            host, check, channel, route, proxy,
-        )?)),
-        AppCommand::OpenReleasePage { version } => {
-            commands::open_release_page(version)?;
-            Ok(AppReply::Unit)
-        }
         AppCommand::OpenSensorDriverPage => {
             commands::open_sensor_driver_page()?;
             Ok(AppReply::Unit)
@@ -371,10 +333,6 @@ pub fn execute(host: &Host, command: AppCommand) -> Result<AppReply, HostActionE
         }
         AppCommand::OpenProjectPage { page } => {
             commands::open_project_page(page)?;
-            Ok(AppReply::Unit)
-        }
-        AppCommand::OpenHardwareIssue { title, code } => {
-            commands::open_hardware_issue(&title, &code)?;
             Ok(AppReply::Unit)
         }
         AppCommand::OpenHelp { help } => {
