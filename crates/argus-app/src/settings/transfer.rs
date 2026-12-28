@@ -679,7 +679,7 @@ mod tests {
         source.history = false;
         source.history_keep_days = Some(14);
         source.history_processes = 40;
-        source.update_check = false;
+        source.update_check = true;
         source.update_channel = UpdateChannel::Beta;
         source.whats_new = false;
         source.desktop_monitor.enabled = true;

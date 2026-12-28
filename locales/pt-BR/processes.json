@@ -107,11 +107,11 @@
     },
     "threads": {
       "label": "Threads",
-      "title": "Número de threads"
+      "title": "Número de threads: tarefas que o processo pode executar em paralelo"
     },
     "handles": {
       "label": "Identificadores",
-      "title": "Número de identificadores"
+      "title": "Número de identificadores: arquivos, chaves do Registro e outros objetos do sistema abertos pelo processo"
     },
     "imageName": {
       "label": "Nome da imagem",

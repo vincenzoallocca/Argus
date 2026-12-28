@@ -1,0 +1,60 @@
+{
+  "title": "Chi sta usando il file",
+  "intro": "Trascina un file o una cartella sulla finestra per controllarlo.",
+  "dropZone": "Trascina file o cartelle sulla finestra, oppure",
+  "pickFile": "Scegli file",
+  "pickFolder": "Scegli cartella",
+  "recheck": "Controlla di nuovo",
+  "checking": "Controllo…",
+  "error": {
+    "notFound": "File o cartella non trovati.",
+    "failed": "Controllo non riuscito: {error}"
+  },
+  "none": "Nessun processo sta usando questo percorso.",
+  "found": {
+    "one": "{count} processo sta usando questi file o cartelle.",
+    "many": "{count} processi stanno usando questi file o cartelle.",
+    "other": "{count} processi stanno usando questi file o cartelle."
+  },
+  "kind": {
+    "service": "Servizio",
+    "explorer": "Esplora file",
+    "console": "Console",
+    "critical": "Critico di sistema"
+  },
+  "service": "Servizio {name}",
+  "handleCount": {
+    "one": "{count} handle",
+    "many": "{count} handle",
+    "other": "{count} handle"
+  },
+  "showProcess": "Mostra in Processi",
+  "end": "Termina attività",
+  "checked": {
+    "one": "Controllato {count} file. {handles}",
+    "many": "Controllati {count} file. {handles}",
+    "other": "Controllati {count} file. {handles}"
+  },
+  "handles": {
+    "service": {
+      "one": "Il servizio privilegiato ha controllato {count} handle.",
+      "many": "Il servizio privilegiato ha controllato {count} handle.",
+      "other": "Il servizio privilegiato ha controllato {count} handle."
+    },
+    "local": {
+      "one": "Controllato {count} handle in locale.",
+      "many": "Controllati {count} handle in locale.",
+      "other": "Controllati {count} handle in locale."
+    },
+    "unfinished": "La ricerca degli handle non è terminata."
+  },
+  "incomplete": "I risultati sono incompleti. Processi non accessibili: {denied}; handle non leggibili: {skipped}; ricerche scadute: {timeouts}. {limit}",
+  "limitReached": "È stato raggiunto il limite della ricerca.",
+  "serviceHint": "Attiva il servizio privilegiato nelle Impostazioni per controllare più processi di sistema.",
+  "unchecked": {
+    "one": "Impossibile controllare {count} altro file.",
+    "many": "Impossibile controllare altri {count} file.",
+    "other": "Impossibile controllare altri {count} file."
+  },
+  "truncated": "La cartella contiene troppi file: sono stati controllati solo i primi {count}."
+}

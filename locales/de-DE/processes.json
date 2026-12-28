@@ -105,11 +105,11 @@
     },
     "threads": {
       "label": "Threads",
-      "title": "Anzahl der Threads"
+      "title": "Anzahl der Threads: Aufgaben, die der Prozess parallel ausführen kann"
     },
     "handles": {
       "label": "Handles",
-      "title": "Anzahl der Handles"
+      "title": "Anzahl der Handles: Dateien, Registrierungsschlüssel und andere Systemobjekte, die der Prozess geöffnet hat"
     },
     "imageName": {
       "label": "Abbildname",

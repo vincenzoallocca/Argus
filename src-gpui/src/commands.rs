@@ -742,12 +742,17 @@ mod tests {
         // Every language the website offers has its own address.
         let pages = Locale::ALL
             .iter()
-            .filter(|locale| !matches!(locale, Locale::PtBr | Locale::HeIl | Locale::ArSa))
+            .filter(|locale| {
+                !matches!(
+                    locale,
+                    Locale::PtBr | Locale::HeIl | Locale::ArSa | Locale::ItIt
+                )
+            })
             .map(|locale| {
                 app_commands::website_page("https://vincenzoallocca.dev", *locale, "/download/")
             })
             .collect::<std::collections::HashSet<_>>();
-        assert_eq!(pages.len(), Locale::ALL.len() - 3);
+        assert_eq!(pages.len(), Locale::ALL.len() - 4);
         assert_eq!(
             app_commands::website_page("https://vincenzoallocca.dev", Locale::KoKr, "/download/"),
             "https://vincenzoallocca.dev/ko/download/"

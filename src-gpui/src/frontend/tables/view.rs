@@ -826,7 +826,16 @@ impl Desktop {
                 Some(label("services.clearFilter")),
             ),
             Page::Startup if self.net_lists.startup.is_none() => (label("startup.loading"), None),
-            Page::Startup => (label("startup.noMatch"), None),
+            // The location filter is kept for the next start, so it may be what
+            // empties the list; nothing to clear when there are no items at all.
+            Page::Startup => (
+                label("startup.noMatch"),
+                self.net_lists
+                    .startup
+                    .as_deref()
+                    .is_some_and(|items| !items.is_empty())
+                    .then(|| label("services.clearFilter")),
+            ),
             Page::Network if self.net_lists.connections.is_none() => {
                 (label("connections.loading"), None)
             }

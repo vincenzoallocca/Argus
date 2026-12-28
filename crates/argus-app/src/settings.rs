@@ -335,7 +335,9 @@ impl Default for Settings {
             kernel_sensors: false,
             sensor_setup_pending: false,
             ai_access: false,
-            update_check: true,
+            // Off in this fork: its releases carry no signed update manifest, so a
+            // check can only fail, after asking every proxy too.
+            update_check: false,
             update_notify: true,
             update_channel: UpdateChannel::default(),
             update_route: UpdateRoute::default(),
@@ -1461,7 +1463,7 @@ mod tests {
                 "language": "system", "theme": "dark", "onboarding": 1,
                 "seenVersion": "0.5.0", "closeToTray": true, "minimizedInterval": 5000,
                 "trayInterval": 30000, "hotkey": "Ctrl+Alt+Escape", "hotkeyEnabled": true,
-                "rules": [], "history": true, "kernelSensors": false, "updateCheck": true,
+                "rules": [], "history": true, "kernelSensors": false, "updateCheck": false,
                 "updateChannel": "stable", "updateRoute": "auto",
                 "updateProxy": crate::config::PROXY_PRESETS[0], "whatsNew": true,
             }))

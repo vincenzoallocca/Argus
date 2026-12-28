@@ -1,0 +1,73 @@
+{
+  "title": "Esegui nuova attività",
+  "description": "Apri un'app, una cartella o un documento. Puoi aggiungere argomenti di avvio.",
+  "command": "Apri",
+  "placeholder": "explorer.exe o il percorso di un'app",
+  "browse": "Sfoglia…",
+  "administrator": "Esegui come amministratore",
+  "administratorHint": "Prima dell'avvio Windows chiederà l'autorizzazione.",
+  "run": "Esegui",
+  "running": "Avvio…",
+  "waiting": "In attesa che Windows avvii l'attività o chieda l'autorizzazione.",
+  "started": "Nuova attività avviata.",
+  "code": "Codice errore: {code}",
+  "explorer": {
+    "title": "Riavvia Esplora risorse",
+    "restart": "Riavvia",
+    "confirm": "Desktop e barra delle applicazioni spariranno per un attimo. Le finestre e le operazioni sui file in corso potrebbero interrompersi.",
+    "restarting": "Riavvio di Esplora risorse…",
+    "done": "Esplora risorse riavviato. Desktop e barra delle applicazioni sono pronti.",
+    "recover": "Avvia Esplora risorse",
+    "errorCode": "{error} ({code})",
+    "error": {
+      "stale": "Esplora risorse si è chiuso o è cambiato. Aggiorna l'elenco e riprova.",
+      "unsupported": "Questo Esplora risorse non permette un riavvio sicuro. Non è stato chiuso.",
+      "permission": "Impossibile accedere a Esplora risorse del desktop attuale. Non è stato chiuso.",
+      "prepare": "Impossibile preparare il riavvio di Esplora risorse. Non è stato chiuso.",
+      "shutdown": "Il riavvio di Esplora risorse non è terminato. Riprova tra poco.",
+      "restore": "Esplora risorse non è tornato. Scegli Avvia Esplora risorse per aprirlo di nuovo.",
+      "busy": "Esplora risorse si sta già riavviando. Riprova tra poco."
+    }
+  },
+  "error": {
+    "invalid": "Scrivi il nome di un'app, un percorso o un comando valido, al massimo 8192 caratteri.",
+    "emptyUser": "Scrivi un nome utente valido (ad esempio DOMINIO\\Utente o un account locale).",
+    "cancelled": "Autorizzazione di Windows annullata. L'attività non è stata avviata.",
+    "notFound": "App o percorso non trovati. Controlla quello che hai scritto o scegli Sfoglia.",
+    "accessDenied": "Windows ha negato l'avvio. Controlla le autorizzazioni.",
+    "logonFailed": "Nome utente o password errati, oppure l'account non può accedere a questo computer.",
+    "identityUnavailable": "Impossibile ottenere un token per l'identità di sistema scelta. Controlla che il suo servizio di Windows non sia disabilitato.",
+    "standardUnavailable": "Impossibile preparare l'avvio con autorizzazioni standard.",
+    "elevationRequired": "Questa app richiede l'autorizzazione di amministratore. Seleziona Esegui come amministratore e riprova.",
+    "noAssociation": "Nessuna app è associata a questo elemento.",
+    "busy": "È ancora in corso un altro avvio. Riprova tra poco.",
+    "os": "Windows non ha potuto avviare questa attività."
+  },
+  "identity": {
+    "label": "Esegui come",
+    "standard": "Utente attuale (standard)",
+    "administrator": "Utente attuale (amministratore)",
+    "otherUser": "Altro utente…",
+    "system": "SYSTEM",
+    "trustedInstaller": "TrustedInstaller"
+  },
+  "allPrivileges": "Attiva tutti i privilegi",
+  "allPrivilegesHint": "Attiva tutti i privilegi presenti nel token di destinazione (debug, backup, ripristino, acquisizione della proprietà e altri).",
+  "otherUser": {
+    "user": "Nome utente",
+    "userPlaceholder": "DOMINIO\\Utente o account locale",
+    "pickSession": "Scegli un account connesso",
+    "password": "Password",
+    "passwordPlaceholder": "Password dell'account (lascia vuoto se non c'è)",
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password",
+    "elevatedHint": "Si avvia con il token di amministratore dell'account scelto; se Argus ha diritti standard, prima Windows chiede l'autorizzazione."
+  },
+  "danger": {
+    "hint": "Questa identità può modificare file di sistema protetti e il Registro di sistema.",
+    "title": "Attenzione: privilegi elevati",
+    "intro": "Questa attività verrà eseguita con l'identità e i privilegi scelti e può modificare file di sistema protetti e il Registro di sistema. Un errore può danneggiare Windows o far perdere dati: controlla comando e argomenti qui sotto prima di continuare.",
+    "identityWithPrivileges": "{identity} · Tutti i privilegi",
+    "confirm": "Esegui comunque"
+  }
+}
