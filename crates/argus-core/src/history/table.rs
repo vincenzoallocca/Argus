@@ -173,7 +173,7 @@ pub fn table_sorted(
                 disk_write: t.write.map(bytes),
                 gpu: t.gpu / recorded as f64,
                 gpu_mem: t.gpu_mem,
-                power: (t.power_ms > 0).then(|| t.power / t.power_ms as f64),
+                power: (t.power_ms > 0).then_some(t.power / t.power_ms as f64),
                 threads: t.threads,
                 handles: t.handles,
                 first: t.first,
